@@ -1,0 +1,87 @@
+/* ===== 【v115】习惯清单 + 详情弹窗（参考滴答清单） ===== */
+.hb-list{display:flex;flex-direction:column;gap:8px}
+.hb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;
+  background:var(--bg);cursor:pointer;transition:border-color .12s ease,background .12s ease}
+.hb-row:hover{border-color:var(--bd2);background:var(--bg2)}
+.hb-row.done{opacity:.88}
+.hb-main{flex:1;min-width:0}
+.hb-name{font-size:14px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-sub{font-size:12px;color:var(--tx3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-week{display:flex;gap:4px;flex:none}
+.hb-dot{width:10px;height:10px;border-radius:50%;background:var(--graybg);border:1px solid transparent}
+.hb-dot.due{background:transparent;border-color:var(--bd2)}
+.hb-dot.on{background:var(--green);border-color:var(--green)}
+.hb-dot.today{box-shadow:0 0 0 2px var(--bluebg)}
+.hb-streak{min-width:46px;text-align:right;color:var(--tx2);font-size:12px;flex:none}
+.hb-streak b{font-size:16px;color:var(--tx)}
+.hb-streak small{margin-left:2px}
+.hb-act{width:36px;display:flex;justify-content:center;flex:none}
+.hb-check{width:30px;height:30px;border-radius:50%;border:1px solid var(--green);background:transparent;color:var(--green);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.hb-check:hover{background:var(--green);color:#fff}
+.hb-check svg{width:16px;height:16px}
+
+/* 弹窗 */
+.hb-mhead{display:flex;align-items:center;gap:12px;padding:2px 0 12px}
+.hb-mmain{flex:1;min-width:0}
+.hb-mname{font-size:19px;font-weight:700;border:0!important;background:transparent!important;padding:0!important}
+.hb-msub{font-size:12px;color:var(--tx3);margin-top:3px}
+.hb-mact{flex:none}
+.hb-mcheck{display:inline-flex;align-items:center;gap:4px}
+.hb-mcheck svg{width:14px;height:14px}
+.hb-cal{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0 12px;background:var(--bg2)}
+.hb-calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.hb-calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.hb-wd{font-size:11px;color:var(--tx3);padding:2px 0}
+.hb-cell{position:relative;height:28px;line-height:28px;border-radius:6px;font-size:12px;color:var(--tx2)}
+.hb-cell.blank{visibility:hidden}
+.hb-cell.off{color:var(--tx3);opacity:.45}
+.hb-cell.future{color:var(--tx3);opacity:.3}
+.hb-cell.due{border:1px dashed var(--bd2);cursor:pointer}
+.hb-cell.on{background:var(--green);color:#fff;cursor:pointer}
+.hb-cell.today{box-shadow:inset 0 0 0 2px var(--blue)}
+.hb-cell:not(.blank):hover{outline:1px solid var(--blue)}
+.hb-callegend{display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--tx3)}
+.hb-callegend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+.hb-callegend .dot.on{background:var(--green)}
+.hb-callegend .dot.due{border:1px dashed var(--bd2)}
+.hb-callegend .dot.off{background:var(--graybg)}
+.hb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.hb-stat{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.hb-stat .k{font-size:11px;color:var(--tx3)}
+.hb-stat .v{font-size:18px;font-weight:600;color:var(--tx);margin-top:2px}
+.hb-stat .v small{font-size:11px;font-weight:400;color:var(--tx3);margin-left:3px}
+@media (max-width:720px){
+  .hb-row{gap:8px}
+  .hb-week{display:none}
+  .hb-stats{grid-template-columns:repeat(2,1fr)}
+  .hb-streak{min-width:36px}
+}
+
+/* ===== 【v116】复盘摘要 ===== */
+.rd-card{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:0 0 12px;background:var(--bg2)}
+.rd-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rd-sec{margin-top:6px}
+.rd-sh{font-size:12px;color:var(--tx2);margin-bottom:3px}
+.rd-sh b{color:var(--tx)}
+.rd-li{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:2px 0;border-bottom:1px dashed var(--bd)}
+.rd-t{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.rd-m{color:var(--tx3);margin-left:auto;white-space:nowrap}
+.rd-empty{font-size:12px;color:var(--tx3);padding:2px 0}
+
+/* 【v117】画廊分组 */
+.nt-grp{margin-bottom:16px}
+.nt-grp-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;color:var(--tx2)}
+.nt-grp-h b{color:var(--tx);font-size:13px}
+.nt-grp-h span{color:var(--tx3)}
+
+/* 【v118】字段分类 */
+.vcols-cat{font-size:11px;color:var(--tx3);padding:7px 2px 3px;border-top:1px solid var(--bd);margin-top:4px}
+
+/* 【v120】右下角系统信息（只读） */
+.nt-sysmeta{margin:14px 0 4px;padding-top:10px;border-top:1px dashed var(--bd);display:flex;justify-content:flex-end}
+.nt-sysmeta-h{display:none}
+.nt-sysmeta-grid{display:grid;grid-template-columns:auto auto;gap:3px 10px;font-size:11px;color:var(--tx3);text-align:right;max-width:70%}
+.nt-sysmeta-grid .k{white-space:nowrap}
+.nt-sysmeta-grid .v{color:var(--tx2);white-space:nowrap}
+@media(max-width:820px){.nt-sysmeta{justify-content:flex-start}.nt-sysmeta-grid{text-align:left;max-width:100%}}

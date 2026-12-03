@@ -1,0 +1,4 @@
+/* ===== 【v71·日历】周序号小字 + 节假日 / 调休上班日标记 ===== */
+.nt-calwk{display:block;font-size:9px;line-height:1.1;color:var(--tx3);letter-spacing:-.02em}
+.nt-calcell.hol .nt-caln{color:var(--red)}
+.nt-calcell.wkday .nt-caln{color:var(--amber)}

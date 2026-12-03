@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">来点秩序</string>
+
+    <!-- 小组件在系统"添加小组件"面板里显示的名字（receiver 的 android:label） -->
+    <string name="widget_today_name">来点秩序 · 今日</string>
+
+    <!-- Android 12+ 小组件选择器里的简介（appwidget-provider 的 android:description） -->
+    <string name="widget_today_desc">行动、习惯、任务与三天内到期</string>
+</resources>

@@ -1,0 +1,17 @@
+
+:root{
+--bg:#FFFFFF;--bg2:#F7F7F5;--bg3:#F0F0EE;--tx:#37352F;--tx2:#787774;--tx3:#9B9A97;
+--bd:#EAEAE8;--bd2:#E1E0DE;--blue:#2383E2;--bluebg:#E7F1FB;
+--red:#C4554D;--redbg:#FBECEC;--green:#448361;--greenbg:#EDF3EC;
+--amber:#B07D2B;--amberbg:#FBF3DB;--purple:#6940A5;--purplebg:#F6F3F9;
+--graybg:#F1F1EF;
+/* 【2026-10-28·三态主题】把原先写死的浅色抽成令牌，深色只换令牌、不逐条改规则。
+   surface=卡片/输入框实底；topbar=顶栏半透底；hover/hover-2=悬停与选中叠加。 */
+--surface:#FFFFFF;--surface-2:#F7F7F5;--topbar:rgba(255,255,255,.88);--pop:#FFFFFF;
+--hover:rgba(0,0,0,.045);--hover-2:rgba(0,0,0,.055);
+/* 【v84·颜色三态】浅色是默认；深色令牌由 :root[data-theme="dark"] 提供。
+   特异性更高，会自动覆盖这条。不补的话：系统为深色时 input[type=date]/滚动条仍按深色渲染，
+   浅色页里冒出黑控件。 */
+color-scheme:light;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;
+}

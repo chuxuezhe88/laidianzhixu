@@ -1,0 +1,7 @@
+/* ===== 【S2·云同步 / 手机端白名单】补充样式（2026-10-13）===== */
+.nt-hintbar{background:var(--bluebg);color:var(--blue);border-radius:8px;padding:8px 10px;font-size:12px;margin:0 0 8px}
+.npcalc.ro{color:var(--tx2);white-space:pre-wrap;word-break:break-word}
+.sync-cf{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.sync-cf-t{font-size:13px;color:var(--tx)}
+.sync-cf label{font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:6px;cursor:pointer}
+

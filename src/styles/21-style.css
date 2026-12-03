@@ -1,0 +1,3 @@
+/* ===== 外观选项卡选中态（两套皮肤通用；仅作用于新增的 .appear-opt，不污染站内其它 .quick-card）===== */
+.appear-opt.on,.theme-opt.on{border-color:var(--blue);background:var(--bluebg)}
+

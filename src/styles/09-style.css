@@ -1,0 +1,93 @@
+/* ===== 收藏合并 · 类型（kind）可自扩展 =====
+   类型选项的唯一权威源是 data.settings.collectKinds；下拉旁的速加输入框与设置页增删共用它。
+   新类一律 nt- 前缀；零 blur（MEMORY 长列表禁 backdrop-filter 的同一条纪律，此处是短输入框也一并保持）。 */
+.nt-kindnew{max-width:120px}
+.nt-kinds{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nt-kindchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd2);border-radius:6px;padding:4px 8px;font-size:12px;background:var(--bg2);color:var(--tx)}
+.nt-kindchip .n{font-weight:600}
+.nt-kindchip .c{color:var(--tx3);font-size:11px}
+.nchip{cursor:pointer}
+.nchip:hover{background:var(--bg2);color:var(--tx)}
+.nchip.on{background:var(--bluebg);color:var(--blue)}
+
+.nt-vtabs{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--bd);overflow-x:auto}
+.nt-vtab{padding:7px 9px;font-size:14px;color:var(--tx2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.nt-vtab:hover{color:var(--tx)}
+.nt-vtab.on{color:var(--tx);border-bottom-color:var(--tx);font-weight:500}
+.nt-vtab .ic{width:14px;height:14px;margin-right:5px;color:var(--tx3)}
+.nt-tool{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 10px;flex-wrap:wrap}
+/* 【2026-10-27】left 允许换行：工具栏新增「筛选」组后控件变多（页级 sel + 筛选 4 个 + 计数），
+   窄屏 / 手机端必须能折行，否则会把工具栏撑出横向滚动。桌面宽度下不换行 → 视觉与原来一致。 */
+.nt-tool .left{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.nt-tool .right{display:flex;align-items:center;gap:8px}
+.nt-tb{border:0;background:transparent;color:var(--tx2);cursor:pointer;padding:4px 6px;border-radius:4px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.nt-tb:hover{background:var(--hover)}
+.nt-tsel{border:1px solid var(--bd2);background:var(--surface);border-radius:4px;padding:4px 8px;font-size:13px;color:var(--tx2);max-width:190px}
+.nt-new{background:var(--blue);color:var(--bg);border:0;border-radius:4px;padding:5px 13px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.nt-new:hover{background:#1a72c9}
+/* 【v73·记账】主按钮的禁用态：「记一笔」的保存钮在金额为空 / 0 时不可用（PRD B-02 ④）。
+   全站 .nt-new 都受益（此前没有任何地方用过 disabled，这条纯新增，不改既有观感）。 */
+.nt-new:disabled{opacity:.45;cursor:not-allowed}
+.nt-new:disabled:hover{background:var(--blue)}
+/* 【2026-10-28】网页链接字段（type:'url'）：表格单元格 / 输入框旁「打开」/ 手机只读三处共用。
+   用下划线而不是只靠颜色区分——色弱用户也能看出这是可点的。 */
+.nt-link{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.nt-link:hover{opacity:.75}
+
+.nt-tbl{width:100%;border-collapse:collapse;font-size:14px}
+/* 【2026-10-13】表格滚动容器：列多/窄卡片时横向滚动查看全部列（修复列对齐后暴露的溢出问题） */
+.nt-tblwrap{overflow-x:auto}
+.nt-tbl th{text-align:left;font-weight:400;color:var(--tx3);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;background:var(--bg2)}
+.nt-tbl td{padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
+.nt-tbl tr.row{cursor:pointer}
+/* 【2026-10-13 修复】防御复位：表格行永远 table-row——第二个保险，防任何同名工具类再次把 tr 覆盖成 flex */
+.nt-tbl tr.row{display:table-row}
+.nt-tbl tr.row:hover td{background:var(--bg2)}
+.nt-tbl .nm{color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+.nt-tbl .cb{width:24px;text-align:center;color:var(--tx3)}
+.nt-tbl .cb .ic{width:15px;height:15px}
+.nt-tbl .acts{white-space:nowrap;text-align:right;opacity:0;transition:opacity .1s}
+.nt-tbl tr.row:hover .acts{opacity:1}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--tx3)}
+
+.nt-board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:8px}
+.nt-col{flex:1 1 0;min-width:206px;background:var(--bg2);border-radius:8px;padding:8px}
+.nt-col-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;font-size:12px;color:var(--tx2)}
+.nt-card{background:var(--surface);border:1px solid var(--bd);border-radius:6px;padding:9px 10px;margin-bottom:8px;box-shadow:0 1px 1px rgba(0,0,0,.04);cursor:pointer}
+.nt-card:hover{border-color:var(--bd2)}
+.nt-card .ct{font-size:14px;line-height:1.45;margin-bottom:7px}
+.nt-card .cm{display:flex;flex-wrap:wrap;gap:5px}
+.nt-card .ca{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+/* 【v72·需求 A2】画廊形态。新开类名，**刻意不复用** .mcards（那是指标卡语义，含大数字/进度条）
+   或 .cd-grid（那是倒计时的固定 2~3 列排版）。三者的信息密度和阅读方式都不一样，
+   共用一个类名只会让后续任何一处调整都牵动另外两处。 */
+.nt-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.gl-card{background:var(--surface);border:1px solid var(--bd);border-radius:8px;padding:10px 11px;display:flex;flex-direction:column;gap:7px;min-width:0;cursor:pointer}
+.gl-card.done{opacity:.55}
+.gl-t{font-size:13px;font-weight:600;line-height:1.5;word-break:break-word}
+.gl-m{display:flex;flex-wrap:wrap;gap:4px;min-height:1px}
+.gl-a{display:flex;justify-content:flex-end;gap:4px;margin-top:auto}
+
+.nt-list{display:flex;flex-direction:column}
+.nt-li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--bd);cursor:pointer;min-width:0}
+.nt-li:hover{background:var(--bg2)}
+.nt-li:last-child{border-bottom:0}
+.nt-li .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-li.done .t{color:var(--tx3);text-decoration:line-through}
+.sp{flex:1}
+.meta{font-size:12px;color:var(--tx3);white-space:nowrap}
+.gt{font-size:12px;color:var(--tx2);background:var(--graybg);border-radius:3px;padding:2px 8px;display:inline-block}
+.gt.red{background:var(--redbg);color:var(--red)}
+.gt.blue{background:var(--bluebg);color:var(--blue)}
+.gline{margin:12px 0 4px}
+
+
+.pill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:3px;background:var(--graybg);color:var(--tx2);white-space:nowrap}
+.pill.red{background:var(--redbg);color:var(--red)}
+.pill.green{background:var(--greenbg);color:var(--green)}
+.pill.ok{background:var(--greenbg);color:var(--green)}
+.pill.warn{background:var(--amberbg);color:var(--amber)}
+.pill.blue{background:var(--bluebg);color:var(--blue)}
+.pill.purple{background:var(--purplebg);color:var(--purple)}
+.chk{width:15px;height:15px;border:1px solid var(--bd2);border-radius:3px;display:inline-block;vertical-align:-2px}
+

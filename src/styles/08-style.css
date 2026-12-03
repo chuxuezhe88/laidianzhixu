@@ -1,0 +1,6 @@
+/* ===== 多值字段（tags）搜索 + 分组 =====
+   候选平铺在收藏库上千条后会撑爆弹窗，故加搜索框；组标题从 label 的「·」前缀派生，不硬编码类别。 */
+.nt-tagq{background:var(--bg3);border-radius:6px;padding:5px 8px;font-size:12px;margin-bottom:8px;color:var(--tx)}
+.nt-tagq:focus{background:var(--surface);box-shadow:0 0 0 1px var(--blue) inset}
+.nt-tagwrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nt-taggrp{font-size:11px;color:var(--tx3);margin:2px 2px 0 0;padding-right:2px;border-left:2px solid var(--bd2);padding-left:6px;align-self:stretch;display:inline-flex;align-items:center}

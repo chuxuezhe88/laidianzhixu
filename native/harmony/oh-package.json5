@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "worklife_harmony",
+  "version": "1.0.0",
+  "description": "来点秩序 · 鸿蒙外壳（ArkTS + Web 容器 + 4 张服务卡片）",
+  "main": "",
+  "author": "xiren",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 卡片底色：与页面深色皮肤同一档，避免桌面上一块突兀的亮色 -->
+    <color name="wl_bg">#FF191919</color>
+    <color name="wl_bg_widget">#FF191919</color>
+    <color name="wl_tx">#FFFFFFFF</color>
+    <color name="wl_tx2">#FFA0A0A0</color>
+    <color name="wl_tx3">#FF6E6E6E</color>
+
+    <!-- 自适应图标背景 -->
+    <color name="ic_launcher_background">#FF191919</color>
+</resources>

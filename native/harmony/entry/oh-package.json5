@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "来点秩序 entry 模块：Web 壳 + 服务卡片",
+  "main": "",
+  "author": "xiren",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

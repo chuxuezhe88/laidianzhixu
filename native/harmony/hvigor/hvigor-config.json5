@@ -1,0 +1,16 @@
+{
+  "modelVersion": "5.0.0",
+  "dependencies": {},
+  "execution": {
+    // 本机无 SDK，这里只给一份保守默认值；首次用 DevEco Studio 打开工程时 IDE 会按本地 SDK 版本补全/重写本文件。
+  },
+  "logging": {
+    "level": "info"
+  },
+  "debugging": {
+    "stacktrace": false
+  },
+  "nodeOptions": {
+    "maxOldSpaceSize": 8192
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "format": "laidian",
+  "exportVersion": 1,
+  "appVersion": "v130",
+  "schemaVersion": 7,
+  "exportedAt": "2026-12-01T00:00:00.000Z",
+  "data": {
+    "version": 7,
+    "settings": {
+      "name": "UAT v130"
+    },
+    "dev": {
+      "tasks": [
+        {
+          "id": "uat-t1",
+          "title": "UAT 逾期进行中任务",
+          "status": "进行中",
+          "priority": "Ⅰ 重要且紧急",
+          "due": "2026-11-29",
+          "startDate": "2026-11-24",
+          "levelId": "",
+          "qualityId": ""
+        },
+        {
+          "id": "uat-t2",
+          "title": "UAT 进行中任务二",
+          "status": "进行中",
+          "priority": "Ⅱ 重要不紧急",
+          "due": "2026-12-05",
+          "startDate": "2026-11-24",
+          "levelId": "",
+          "qualityId": ""
+        },
+        {
+          "id": "uat-t3",
+          "title": "UAT 进行中任务三",
+          "status": "进行中",
+          "priority": "Ⅲ 不重要紧急",
+          "due": "2026-12-07",
+          "startDate": "2026-11-24",
+          "levelId": "",
+          "qualityId": ""
+        },
+        {
+          "id": "uat-t4",
+          "title": "UAT 已完成任务一",
+          "status": "已完成",
+          "priority": "Ⅱ 重要不紧急",
+          "due": "2026-11-28",
+          "startDate": "2026-11-24",
+          "levelId": "",
+          "qualityId": ""
+        },
+        {
+          "id": "uat-t5",
+          "title": "UAT 已完成任务二",
+          "status": "已完成",
+          "priority": "Ⅳ 不重要不紧急",
+          "due": "2026-11-27",
+          "startDate": "2026-11-24",
+          "levelId": "",
+          "qualityId": ""
+        },
+        {
+          "id": "uat-t6",
+          "title": "UAT 待开始任务",
+          "status": "待开始",
+          "priority": "Ⅱ 重要不紧急",
+          "due": "2026-12-10",
+          "startDate": "2026-11-24",
+          "levelId": "",
+          "qualityId": ""
+        }
+      ],
+      "actions": [
+        { "id": "uat-a1", "name": "UAT 待办行动一", "status": "待办", "taskId": "" },
+        { "id": "uat-a2", "name": "UAT 待办行动二", "status": "待办", "taskId": "" },
+        { "id": "uat-a3", "name": "UAT 已完成行动一", "status": "已完成", "taskId": "" },
+        { "id": "uat-a4", "name": "UAT 已完成行动二", "status": "已完成", "taskId": "" }
+      ]
+    },
+    "content": {
+      "collection": [
+        {
+          "id": "uat-c1",
+          "name": "UAT 书一",
+          "kind": "书",
+          "status": "进行中",
+          "total": 10,
+          "done": 4
+        },
+        {
+          "id": "uat-c2",
+          "name": "UAT 书二",
+          "kind": "书",
+          "status": "已完成",
+          "rating": 8
+        },
+        {
+          "id": "uat-c3",
+          "name": "UAT 剧集一",
+          "kind": "剧集",
+          "status": "进行中",
+          "total": 12,
+          "done": 2
+        },
+        {
+          "id": "uat-c4",
+          "name": "UAT 电影一",
+          "kind": "电影",
+          "status": "已完成",
+          "rating": 9
+        }
+      ],
+      "topics": [
+        { "id": "uat-tp1", "name": "UAT 主题一", "desc": "合成主题" },
+        { "id": "uat-tp2", "name": "UAT 主题二", "desc": "合成主题" },
+        { "id": "uat-tp3", "name": "UAT 主题三", "desc": "合成主题" }
+      ],
+      "notes": [
+        {
+          "id": "uat-n1",
+          "title": "UAT 笔记一",
+          "kind": "想法",
+          "body": "合成正文一",
+          "topicIds": "uat-tp1"
+        },
+        {
+          "id": "uat-n2",
+          "title": "UAT 笔记二",
+          "kind": "方法",
+          "body": "合成正文二",
+          "topicIds": "uat-tp2"
+        },
+        {
+          "id": "uat-n3",
+          "title": "UAT 未挂主题笔记",
+          "kind": "摘录",
+          "body": "合成正文三",
+          "topicIds": ""
+        }
+      ]
+    }
+  }
+}

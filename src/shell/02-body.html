@@ -1,0 +1,5 @@
+</style>
+<!-- 防闪烁：首帧前同步应用外观偏好（唯一职责，无其它逻辑） -->
+<!-- 【v84】首帧同步应用颜色偏好：读 wb_xiren_theme_v1 → 归一化 → auto 时问系统 → 同时落 appearance+theme。
+     ⚠️ 必须留在首帧（CSS 之前跑不到的属性会闪一下白底）。读不到 localStorage 时落 dark，与旧观感一致。 -->
+<script>

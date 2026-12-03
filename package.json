@@ -1,0 +1,16 @@
+{
+  "name": "laidian-zhixu",
+  "private": true,
+  "version": "131.0.0",
+  "description": "来点秩序 · 单文件个人工作台（页面 + Windows/Android/HarmonyOS 原生壳）",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "gate": "node tools/gate.mjs",
+    "gate:full": "node tools/gate.mjs --full",
+    "pack": "node tools/pack.mjs"
+  }
+}

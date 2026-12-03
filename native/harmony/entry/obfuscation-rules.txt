@@ -1,0 +1,4 @@
+# 混淆规则（release 构建）。当前关闭混淆（build-profile.json5 中 enable: false），
+# 保留此文件只为占位，避免 IDE 引用缺失。
+-enable-property-obfuscation
+-enable-toplevel-obfuscation

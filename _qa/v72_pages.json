@@ -1,0 +1,201 @@
+{
+ "pages": [
+  {
+   "id": "home",
+   "label": "仪表盘",
+   "group": "",
+   "keys": [
+    "acttoday",
+    "taskdue",
+    "weekact",
+    "todaycheck",
+    "weekhabit"
+   ]
+  },
+  {
+   "id": "action",
+   "label": "行动",
+   "group": "成长",
+   "keys": [
+    "acttoday",
+    "actions",
+    "board",
+    "altbl",
+    "cal"
+   ]
+  },
+  {
+   "id": "checkin",
+   "label": "打卡",
+   "group": "成长",
+   "keys": [
+    "logs",
+    "cal"
+   ]
+  },
+  {
+   "id": "focus",
+   "label": "番茄钟",
+   "group": "成长",
+   "keys": [
+    "timer",
+    "logs"
+   ]
+  },
+  {
+   "id": "task",
+   "label": "任务",
+   "group": "成长",
+   "keys": [
+    "tasks",
+    "board",
+    "timeline",
+    "cal"
+   ]
+  },
+  {
+   "id": "habit",
+   "label": "习惯",
+   "group": "成长",
+   "keys": [
+    "habits"
+   ]
+  },
+  {
+   "id": "routine",
+   "label": "作息",
+   "group": "成长",
+   "keys": [
+    "rplans",
+    "ritems"
+   ]
+  },
+  {
+   "id": "level",
+   "label": "关卡",
+   "group": "成长",
+   "keys": [
+    "board",
+    "list",
+    "cal"
+   ]
+  },
+  {
+   "id": "report",
+   "label": "复盘",
+   "group": "成长",
+   "keys": [
+    "daily",
+    "monthly",
+    "weekly"
+   ]
+  },
+  {
+   "id": "review",
+   "label": "校准区",
+   "group": "成长",
+   "keys": [
+    "olv",
+    "otk",
+    "ohb",
+    "oac",
+    "olg",
+    "prog"
+   ]
+  },
+  {
+   "id": "countdown",
+   "label": "倒数纪念日",
+   "group": "成长",
+   "keys": [
+    "cards"
+   ]
+  },
+  {
+   "id": "quality",
+   "label": "角色素质",
+   "group": "角色",
+   "keys": [
+    "attrs",
+    "list"
+   ]
+  },
+  {
+   "id": "achieve",
+   "label": "角色成就",
+   "group": "角色",
+   "keys": [
+    "wall",
+    "list"
+   ]
+  },
+  {
+   "id": "ending",
+   "label": "角色结局",
+   "group": "角色",
+   "keys": [
+    "board",
+    "list",
+    "timeline"
+   ]
+  },
+  {
+   "id": "library",
+   "label": "图书馆",
+   "group": "内容",
+   "keys": [
+    "all"
+   ]
+  },
+  {
+   "id": "knowledge",
+   "label": "知识库",
+   "group": "内容",
+   "keys": [
+    "notes"
+   ]
+  },
+  {
+   "id": "qa",
+   "label": "AI问答",
+   "group": "内容",
+   "keys": [
+    "all"
+   ]
+  },
+  {
+   "id": "content",
+   "label": "主题库",
+   "group": "内容",
+   "keys": [
+    "topics",
+    "back"
+   ]
+  },
+  {
+   "id": "media",
+   "label": "内容创作",
+   "group": "内容",
+   "keys": [
+    "ideas",
+    "plan",
+    "stats",
+    "platform"
+   ]
+  },
+  {
+   "id": "settings",
+   "label": "数据与设置",
+   "group": "系统",
+   "keys": [
+    "set"
+   ]
+  }
+ ],
+ "groups": [
+  "成长",
+  "角色",
+  "内容",
+  "系统"
+ ]
+}

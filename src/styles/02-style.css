@@ -1,0 +1,26 @@
+/* ===== 【2026-10-28】深色主题（data-theme="dark"）=====
+   亮度层与皮肤层正交：data-appearance 决定「哪套皮肤」，data-theme 决定「亮/暗」。
+   【2026-10-30】配色改用 Notion 官方深色的中性灰：页面 #191919 / 卡片与侧栏 #202020 /
+   次级面 #252525 / 三级面 #2A2A2A。文字同步去蓝调（#E9E9E7 / #A4A4A1 / #9A9A96）。
+   实测对比度：#E9E9E7 vs #191919 = 14.5:1；#A4A4A1 = 7.0:1；#9A9A96 = 6.2:1
+   （最差组合 #9A9A96 on #2A2A2A = 5.1:1，仍高于 4.5 的正文门槛）。
+   ⚠️ 只覆盖令牌，不改结构；浅色令牌见 22-style.css。 */
+:root[data-theme="dark"]{
+  --bg:#191919;--bg2:#202020;--bg3:#2A2A2A;
+  --tx:#E9E9E7;--tx2:#A4A4A1;--tx3:#9A9A96;
+  --bd:rgba(255,255,255,.10);--bd2:rgba(255,255,255,.18);
+  --blue:#5EA8E8;--bluebg:rgba(94,168,232,.16);
+  --red:#E0837C;--redbg:rgba(224,131,124,.15);
+  --green:#6FBF95;--greenbg:rgba(111,191,149,.15);
+  --amber:#D9A552;--amberbg:rgba(217,165,82,.15);
+  --purple:#B49BDF;--purplebg:rgba(180,155,223,.15);
+  --graybg:rgba(255,255,255,.07);
+  --surface:#202020;--surface-2:#252525;--topbar:rgba(25,25,25,.88);--pop:#252525;
+  --hover:rgba(255,255,255,.07);--hover-2:rgba(255,255,255,.11);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+.ic{width:16px;height:16px;flex:0 0 auto;display:inline-block;vertical-align:-3px}

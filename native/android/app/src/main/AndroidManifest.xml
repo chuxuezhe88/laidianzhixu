@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      2026-11-11 真机实测：不申请 INTERNET 时，页面本身能渲染，但
+        ① logcat 出现 net::ERR_CACHE_MISS(-400)（华为 WebView 对 asset loader 首个请求落空重试）
+        ② 云同步不可用 —— 页面要从 CDN 载入 WorkBuddyCloud SDK，没有网络权限必然失败
+      所以这里申请 INTERNET。它不是给本地页面用的（本地页面走 WebViewAssetLoader 拦截，不产生真实请求），
+      而是给「云端中转同步」用的；不开就等于把手机变成数据孤岛。
+      其它权限一律不申请：不做通知、不做后台服务。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WorkLife">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.WorkLife"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          桌面小组件。exported=false 是官方小组件示例的写法：
+          系统（AppWidgetService）按组件名直接投递，不依赖本 receiver 对外导出。
+
+          【v105】原四个（记账 / 今日 / 作息 / 倒数纪念日）里，后三者对应的模块已删除，
+          这里只保留「今日」；它们的 Provider、布局与快照字段一并删除 —— 见 tools/check-native.mjs。
+        -->
+        <receiver
+            android:name=".TodayWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_today_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
+    </application>
+
+</manifest>

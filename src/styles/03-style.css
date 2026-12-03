@@ -1,0 +1,4 @@
+/* ===== 外壳：两列网格（侧栏｜主区），收起态 78px ===== */
+.nt{display:grid;grid-template-columns:252px minmax(0,1fr);height:100vh;overflow:hidden;transition:grid-template-columns .18s ease}
+.nt.collapsed{grid-template-columns:78px minmax(0,1fr)}
+

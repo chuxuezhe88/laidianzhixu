@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      应用固定深色：页面自己就是深色皮肤，系统栏跟着深色，不会出现浅色栏压深色页面。
+      用 framework 的 Material 主题（不引 appcompat，少一个依赖、少一层主题继承风险）。
+      windowLightStatusBar 只在 API 23+ 存在；windowLightNavigationBar 是 API 27+，
+      故意不写——低版本无法保证，交给真机确认（README-android.md）。
+    -->
+    <style name="Theme.WorkLife" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wl_bg</item>
+        <item name="android:colorBackground">@color/wl_bg</item>
+        <item name="android:statusBarColor">@color/wl_bg</item>
+        <item name="android:navigationBarColor">@color/wl_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+</resources>

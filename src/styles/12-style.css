@@ -1,0 +1,69 @@
+/* ===== VIEWCFG-1 视图级分组/排序配置（2026-10-11 首开 action/actions；2026-10-13 滴答一期扩至 task/tasks）=====
+   设计参照滴答清单的视图右上角「分组/排序」菜单，但**只抄视图级配置，绝不抄时间维度导航**。
+   零 blur（配置条会随列表滚动重绘）；配置态用蓝边+ 浅底，与普通控件区分。 */
+.vcfg{display:inline-flex;align-items:center;gap:6px;position:relative}
+.vcfg-lab{font-size:12px;color:var(--tx3)}
+.vcfg-sel{border:1px solid var(--bd2);background:var(--bg);color:var(--tx2);border-radius:5px;
+  padding:3px 7px;font-size:12px;cursor:pointer;max-width:150px}
+.vcfg-sel:focus{border-color:var(--blue);color:var(--tx)}
+.vcfg-sel.on{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+.vcfg-btn{border:1px solid var(--bd2);background:var(--bg);color:var(--tx2);border-radius:5px;
+  padding:3px 8px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.vcfg-btn:hover{border-color:var(--blue);color:var(--blue)}
+/* 【2026-10-28】工具栏分组竖线：筛选组（.left 末尾）与分组/排序组（.right 首位）之间的分隔。
+   刻意做成独立元素而不是 .vcfg-lab 的伪元素 —— .vcfg-lab 被筛选组复用了，挂上去会多出一条线。 */
+.vcfg-sep{width:1px;height:14px;background:var(--bd2);margin:0 4px;flex:0 0 auto}
+/* 分组计数徽标沿用既有 .gline/.gt，不新增样式 */
+
+
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:4px}
+.mcard{background:var(--bg2);border-radius:8px;padding:14px 16px}
+.mcard .k{font-size:12px;color:var(--tx2);margin:0 0 6px}
+.mcard .v{font-size:19px;font-weight:600;margin:0 0 4px}
+.mcard .s{font-size:12px;color:var(--tx3);margin:0}
+.trow{display:flex;align-items:center;gap:10px;padding:6px 2px}
+.tdate{font-size:12px;color:var(--tx3);width:92px;flex:0 0 92px}
+.tbar{flex:1;height:10px;border-radius:4px;background:var(--bg3);overflow:hidden;min-width:40px}
+.tbar i{display:block;height:100%;background:var(--green);border-radius:4px}
+.tbar.over i{background:var(--red)}
+.tval{font-size:12px;color:var(--tx2);width:96px;flex:0 0 96px;text-align:right}
+.empty{padding:22px 2px;color:var(--tx3)}
+.hint{font-size:12px;color:var(--tx3)}
+.muted{color:var(--tx3)}
+/* 【2026-10-13 修复·长期潜伏 bug】原裸 .row（flex 行组件）会命中表格主行 <tr class="row">
+   （tblHTML / level 列表输出），把 tr 的 display 覆盖成 flex → 全部单元格纵向堆叠、列失去对齐。
+   自 v17 前即存在；因表格视图少被打开、且测试只扫文本 token 不查几何，长期未发现。
+   flex 行组件**限定 div**（站内 13 处使用者全为 <div class="row">）。 */
+div.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sec{margin-top:22px}
+.sec h3{font-size:15px;font-weight:600;margin:0 0 10px}
+
+.npsect{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:500;color:var(--tx2);cursor:pointer;padding:7px 0;border-bottom:1px solid var(--bd)}
+.npsect .ic{width:12px;height:12px;color:var(--tx3)}
+.nprow{display:flex;align-items:flex-start;gap:8px;padding:3px 0;min-height:30px}
+.npk{flex:0 0 92px;font-size:13px;color:var(--tx3);padding:5px 0;display:flex;align-items:center;gap:5px;line-height:1.4}
+.npk .ic{width:13px;height:13px}
+.npv{flex:1;min-width:0;font-size:13px;color:var(--tx);padding:5px 0;word-break:break-word}
+.npin{width:100%;border:0;background:transparent;border-radius:4px;padding:4px 5px;font-size:13px;outline:none;color:var(--tx)}
+.npcalc{font-size:13px;padding:5px;color:var(--tx2)}
+.npin:hover{background:var(--bg3)}
+.npin:focus{background:var(--surface);box-shadow:0 0 0 1px var(--blue) inset}
+select.npin{cursor:pointer}
+/* 【v102】下拉式多选：外框/箭头与「关联任务」的 select 同款（复用 .npin 外观），展开是勾选列表 */
+.nt-msel{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;cursor:pointer}
+.nt-msel .msel-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-msel .ic{width:12px;height:12px;color:var(--tx3);flex:none}
+.nt-msel.on{background:var(--surface);box-shadow:0 0 0 1px var(--blue) inset}
+.msel-list{margin-top:4px;border:1px solid var(--bd2);border-radius:8px;background:var(--pop,#202020);
+  max-height:240px;overflow:auto;padding:4px 6px}
+.msel-list .nt-mselq{margin:2px 0 4px}
+.msel-row{display:flex;align-items:center;gap:6px;padding:4px 2px;font-size:13px;cursor:pointer;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msel-row:hover{background:var(--bg3)}
+.msel-row .msel-cb{accent-color:var(--blue);flex:none}
+.msel-row.off{opacity:.55}
+
+/* 【角色属性】属性门槛编辑器：属性下拉 + 门槛数字 + 删除 */
+.reqrows{display:flex;flex-direction:column;gap:6px}
+.reqrow{display:flex;align-items:center;gap:6px}
+.reqrow .npin{flex:1}
+

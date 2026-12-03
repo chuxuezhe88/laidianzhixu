@@ -1,0 +1,39 @@
+{
+  "app": {
+    // 签名配置留空：由 DevEco Studio 的「自动签名」或 AGC release 证书填入。
+    // 注意：调试签名会绑定设备 UDID，换设备必须重新签名。
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        // 不写 signingConfig 字段：signingConfigs 为空时引用它会直接报错。
+        // 在 DevEco 里配好签名后，IDE 会自动补上 "signingConfig": "default"。
+        "compatibleSdkVersion": "5.0.0(12)",
+        "targetSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS"
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

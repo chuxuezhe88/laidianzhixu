@@ -1,0 +1,23 @@
+/* ===== 【第八批·第五回】番茄钟（focus 页计时器）===== */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px 0 10px}
+.fc-modes{display:flex;gap:2px;background:var(--bg3);border-radius:20px;padding:3px}
+.fc-mode{border:0;background:transparent;padding:6px 18px;border-radius:17px;font-size:13px;color:var(--tx2);cursor:pointer;font-family:inherit}
+.fc-mode.on{background:var(--bg);color:var(--tx);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* 【v96】节奏提示行：本轮时长可直接选（同一设置 data.settings.pomoFocus），右侧是休息与自动衔接摘要 */
+.fc-cfg{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  font-size:12px;color:var(--tx3);margin-top:-8px}
+.fc-cfglab{color:var(--tx2)}
+.fc-dursel{height:26px;font-size:12px;padding:0 6px;border-radius:8px;min-width:64px}
+.fc-dial{width:232px;height:232px;border-radius:50%;border:6px solid var(--bd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--bg)}
+.fc-clock{font-size:46px;font-weight:600;letter-spacing:1px;color:var(--tx);font-variant-numeric:tabular-nums}
+.fc-dialsub{font-size:12px;color:var(--tx3)}
+.fc-linkrow{display:flex;align-items:center;gap:8px;max-width:340px}
+.fc-linklab{font-size:13px;color:var(--tx3);flex:0 0 auto}
+.fc-btns{display:flex;gap:10px}
+.fc-btn{padding:9px 30px;border-radius:22px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px;cursor:pointer;font-family:inherit}
+.fc-btn:hover{border-color:var(--tx3)}
+.fc-btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.fc-btn.pri:hover{opacity:.9;border-color:var(--blue)}
+.fc-today{font-size:13px;color:var(--tx3)}
+.fc-today b{color:var(--tx2);font-weight:600}
+

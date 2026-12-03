@@ -1,0 +1,46 @@
+/* ===== 弹窗体系：记录编辑 / 搜索 / 快速新增 ===== */
+.modal-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,15,15,.42);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;z-index:80;overflow-y:auto}
+.modal{background:var(--bg);border-radius:12px;box-shadow:0 12px 48px rgba(0,0,0,.24);width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--bd)}
+.modal.modal-wide{max-width:640px}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--bd)}
+.modal-head-tx{min-width:0}
+.modal-head-tx h2{font-size:16px;font-weight:600;margin:0}
+.modal-head-tx p{font-size:12px;color:var(--tx3);margin:3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-body{padding:14px 18px;overflow-y:auto;min-height:0}
+/* 【v71·E2】底部操作栏粘底：内容超长时「删除 / 取消 / 保存」不再被滚出视野。
+   背景必须不透明（modal 的 --bg），否则滚动内容会从按钮下方透出来。 */
+.modal-footer{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--bd);position:sticky;bottom:0;background:var(--bg);z-index:1}
+.search-box{display:flex;align-items:center;gap:8px;border:1px solid var(--bd2);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.search-box .ic{color:var(--tx3);width:16px;height:16px}
+.search-box input{border:0;outline:none;background:transparent;flex:1;font-size:14px;color:var(--tx)}
+.search-box kbd{font:inherit;font-size:11px;background:var(--bg3);border-radius:3px;padding:1px 6px;color:var(--tx3)}
+.search-results{min-height:60px}
+.search-hint{color:var(--tx3);font-size:13px;padding:8px 2px}
+.search-group{margin-bottom:12px}
+.search-group-title{font-size:11px;color:var(--tx3);letter-spacing:.04em;padding:4px 2px}
+.search-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--tx)}
+.search-item:hover{background:var(--bg2)}
+.search-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-item .ic{width:14px;height:14px;color:var(--tx3)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 【v83】快速新增按组加小标题：24 类平铺找不到目标 */
+.quick-gtitle{grid-column:1/-1;font-size:12px;color:var(--tx3);margin:6px 0 -2px}
+/* 【2026-10-13 外观三选项】设置页外观专用三列栅格（窄屏回落单列，见 820 media） */
+.appear-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-card{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:12px;cursor:pointer;color:var(--tx);font-family:inherit}
+.quick-card:hover{border-color:var(--blue);background:var(--bluebg)}
+.quick-ic{width:32px;height:32px;flex:0 0 32px;border-radius:8px;background:var(--bg3);color:var(--tx2);display:flex;align-items:center;justify-content:center}
+.quick-ic .ic{width:17px;height:17px}
+.quick-tx{display:flex;flex-direction:column;min-width:0}
+.quick-tx strong{font-size:13px;font-weight:600}
+.quick-tx small{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exit-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,15,15,.5);display:flex;align-items:center;justify-content:center;z-index:90;padding:16px}
+.exit-card{background:var(--bg);border-radius:14px;padding:26px 30px;text-align:center;max-width:360px;box-shadow:0 12px 48px rgba(0,0,0,.28)}
+.exit-mark{width:44px;height:44px;border-radius:50%;background:var(--greenbg);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.exit-mark .ic{width:24px;height:24px}
+.exit-card strong{font-size:15px;font-weight:600}
+.exit-card p{font-size:12px;color:var(--tx3);margin:6px 0 16px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+

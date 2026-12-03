@@ -1,0 +1,18 @@
+# 构建产物
+/oh_modules
+/node_modules
+**/build
+/.hvigor
+/.idea
+/local.properties
+*.hap
+*.app
+
+# 签名材料：绝不进仓库
+*.p12
+*.cer
+*.p7b
+/harmony-signing
+
+# 页面 HTML 的仓库副本：由 native/sync-page.sh 拷入，不进版本库
+entry/src/main/resources/rawfile/index.html

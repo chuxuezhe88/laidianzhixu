@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"默认能力集：只开核心 API。插件权限在 M2 接入时逐条添加，不预先放开。","local":true,"windows":["main"],"permissions":["core:default"]}}

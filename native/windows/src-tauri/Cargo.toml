@@ -1,0 +1,38 @@
+[package]
+name = "worklife"
+version = "0.1.0"
+description = "来点秩序 · Windows 桌面端"
+authors = ["闲人在此"]
+edition = "2021"
+rust-version = "1.77"
+
+# 库名必须与 src/lib.rs 的 crate 名一致，且 main.rs 里以 worklife_lib::run() 调用。
+# 用 lib + main 双文件是 Tauri 2 的标准结构（移动端复用 lib.rs 的 run()）。
+[lib]
+name = "worklife_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+# 版本用 "2" 通配：Tauri 2.x 的配置 schema 与 API 在小版本内稳定，
+# 写死小版本只会在补丁更新后制造无意义的冲突。
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# M1 才会用到的插件（数据落盘前后再放开，先不加，保持首次构建的最小面）：
+# tauri-plugin-opener = "2"   # 外链走系统浏览器（M2）
+# tauri-plugin-dialog = "2"   # 导出走系统保存对话框（M2）
+# tauri-plugin-http   = "2"   # 云同步跨域（M3）
+
+[profile.release]
+# ⚠️ 首次构建**不要**开 fat LTO（`lto = true`）+ `codegen-units = 1`：
+#    2026-11-16 实测，那套组合在 Windows 上会让 rustc 长时间不产出 CPU
+#    （进程存活 19 分钟、CPU 仅 3.9 秒，target 下无新文件 —— 疑似卡在链接阶段）。
+#    同配置下 debug 构建 2 分 05 秒通过，说明代码与配置本身没问题。
+#    先用保守配置把包做出来；要压缩体积，再单独试 `lto = "thin"`。
+opt-level = "s"
+strip = true
+panic = "abort"

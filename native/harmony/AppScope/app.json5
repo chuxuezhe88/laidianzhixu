@@ -1,0 +1,11 @@
+{
+  "app": {
+    "bundleName": "com.xiren.worklife",
+    "vendor": "xiren",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    // 分层图标：前景 + 背景各 1024×1024。仓库里给的是占位图，发布前必须替换。
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

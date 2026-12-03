@@ -1,0 +1,43 @@
+# 构建产物 / 工具链 / 运行时日志：不进仓库
+# 依据：docs/BUILD-CHECKLIST.md 与 .workbuddy/memory/MEMORY.md（target 约 5-6.5 GB、.toolchain 445 MB）
+
+# 打包进来的工具链（Gradle 8.7，用时再解压）
+.toolchain/
+
+# Rust 构建产物
+native/windows/src-tauri/target/
+
+# Android / Gradle 构建产物
+native/android/.gradle/
+native/android/build/
+native/android/app/build/
+native/android/local.properties.bak
+
+# Harmony 构建产物
+native/harmony/build/
+native/harmony/.hvigor/
+native/harmony/oh_modules/
+native/harmony/entry/build/
+
+# 云 SDK：随包发布，**必须入库**（vendor/ 里的文件是产物依赖，不是可重建的缓存）
+
+# QA 运行产物（日志/临时 HTML），源码与基线 JSON 保留
+_qa/out/
+_qa/_v72qa/
+
+# 一次性抓取/导出的临时素材（已并入 docs 与 xlsx 的，不留在工作区）
+_tmp_notion/
+_tmp_notion_arch/
+_tmp_page/
+
+# 通用
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 交付包产物（tools/pack.mjs 生成）
+/dist/
+
+# 外部程序（输入法等）在仓库目录里写的日志
+debug.log

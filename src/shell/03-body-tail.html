@@ -1,0 +1,46 @@
+</script>
+</head>
+<body>
+<div class="nt" id="nt">
+  <aside class="nt-side" id="ntSide">
+    <div class="brand">
+      <span class="brand-mark" id="appAvatar">来</span>
+      <div class="brand-copy"><strong id="appName">来点秩序</strong><span>本地个人空间</span></div>
+    </div>
+    <button class="quick-create" id="btnQuickSide" title="快速新增"></button>
+    <nav class="nt-tree" id="ntTree" aria-label="主导航"></nav>
+    <div class="sidebar-foot">
+      <div class="local-state" id="localState">
+        <span class="status-dot"></span>
+        <div><strong id="localStateText">仅保存在这台电脑</strong><small id="backupTime">等待首次备份</small></div>
+      </div>
+      <div class="foot-file" id="fileName"></div>
+      <button class="nt-lbtn" id="reconnectBtn" style="display:none">恢复上次的数据文件</button>
+    </div>
+  </aside>
+  <div class="side-back" id="sideBack" data-act="sideclose" aria-hidden="true"></div>
+  <div class="nt-main">
+    <header class="nt-top">
+      <div class="topbar-left">
+        <button class="nt-ibtn nt-collapse" id="btnCollapse" title="收起/展开侧栏"></button>
+        <span class="topbar-icon" id="topIcon"></span>
+        <div class="topbar-context"><strong id="topTitle"></strong><span id="topDate"></span></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="nt-search-btn" id="btnSearch" title="搜索所有内容"><span id="searchIc"></span><span>搜索所有内容</span><kbd>⌘K</kbd></button>
+        <button class="nt-tb strong" id="btnManualSave" title="手动保存">手动保存</button>
+        <button class="nt-tb strong" id="btnSaveExit" title="保存并退出">保存并退出</button>
+        <span class="save-badge" id="saveStatusBadge">自动保存</span>
+        <button class="nt-ibtn" id="btnBackup2" title="导出 JSON"></button>
+        <button class="nt-ibtn nt-hamb" id="btnMenu" title="菜单"></button>
+      </div>
+    </header>
+    <div class="nt-scroll" id="ntScroll"><div class="nt-content" id="ntPage"></div></div>
+  </div>
+  <div id="detailPanel"></div>
+</div>
+<div id="modalRoot" style="display:none"></div>
+<div class="exit-screen" id="exitScreen" style="display:none"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+<script>

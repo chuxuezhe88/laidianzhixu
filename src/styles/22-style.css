@@ -1,0 +1,13 @@
+/* ===== Notion 笔记模式 =====
+   浅色令牌沿用 01-style.css 的 :root 底座；深色令牌由 02-style.css 提供。
+   本文件只声明“固定 notebook、不做玻璃模糊”，不重复定义调色板。
+   流光玻璃皮肤已删除。 */
+:root[data-appearance="notebook"] .nt-side,
+:root[data-appearance="notebook"] .nt-top,
+:root[data-appearance="notebook"] .sec-card,
+:root[data-appearance="notebook"] .modal,
+:root[data-appearance="notebook"] .vcols-pop,
+:root[data-appearance="notebook"] .toast{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}

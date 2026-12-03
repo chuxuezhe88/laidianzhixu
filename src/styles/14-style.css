@@ -1,0 +1,24 @@
+/* ===== 正文三段式：概览条 .overview-strip + 卡片栅格 .page-grid（主区/侧区）===== */
+/* 【v101】概览条：横排在页面主区上方（自动换行），不再占右侧 320px 栏 */
+.overview-strip{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:2px 2px 12px;background:transparent;border:0}
+.overview-strip .ov-item{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0;flex:0 0 auto}
+.overview-strip .ov-k{font-size:12px;color:var(--tx3);white-space:nowrap;flex:0 0 auto}
+.overview-strip .ov-v{font-size:16px;font-weight:600;color:var(--tx);line-height:1.2;flex:0 0 auto}
+.overview-strip .ov-v small{font-size:12px;font-weight:400;color:var(--tx3);margin-left:2px}
+.overview-strip .ov-bar{display:none}
+/* 主体栅格：主区自适应 + 侧区 320px；无侧区时单列铺满 */
+.page-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.page-grid.no-aside{grid-template-columns:minmax(0,1fr)}
+/* 【第八批·第三回】加宽侧区：校准区的全链总览（6 列表格）需要横向空间 */
+.page-grid.wide{grid-template-columns:minmax(0,1fr) 440px}
+.page-primary,.page-aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* Section 卡片：圆角 12px、1px 边、16px 内边距、标题 15px/500、描述 12px 弱色 */
+.sec-card{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:16px;min-width:0}
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sec-head .sec-tx{min-width:0}
+.sec-head h3{font-size:15px;font-weight:500;margin:0;color:var(--tx)}
+.sec-head p{font-size:12px;color:var(--tx3);margin:3px 0 0}
+.sec-action{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.sec-body{min-width:0}
+.sec-card .sec{margin-top:14px}
+/* 仪表盘：快速操作条 */

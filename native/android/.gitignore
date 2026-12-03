@@ -1,0 +1,23 @@
+# Gradle / IDE
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 页面副本不进仓库：由 native/sync-page.sh 生成（见 README-android.md）
+app/src/main/assets/index.html
+app/src/main/assets/*.htm
+
+# 签名材料绝不入库
+*.jks
+*.keystore
+signing.properties
+
+# 产物
+*.apk
+*.aab

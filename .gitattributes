@@ -1,0 +1,30 @@
+# 归一化：仓库内文本一律 LF
+# ⚠️ 本项目有硬约束「行尾纯 LF」——CRLF 会让体积 +9KB，且含 \n 的正则断言会误报。
+#    唯一例外是 native/android/gradlew.bat（cmd.exe 对 LF 批处理有兼容风险）。
+#    .ps1 保持 LF：项目既有脚本全是 LF，强行转 CRLF 会让工作区一检出就变脏。
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# 二进制：不要让 git 做换行/文本处理（做错会直接损坏）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.jar binary
+*.zip binary
+*.exe binary
+*.dll binary
+*.lib binary
+*.pdb binary
+*.rlib binary
+*.so binary
+*.woff binary
+*.woff2 binary
+
+# 文档与数据文件的 diff 可读性
+*.md text diff=markdown
+*.json text

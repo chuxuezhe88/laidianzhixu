@@ -1,0 +1,15 @@
+/* ===== 滴答式格局·一期（2026-10-13）：任务行内子行动 / 表格分组头 =====
+   纪律：与 TICK-1 同款——只借视觉与列表交互，零 blur，配色全走主题令牌。 */
+.nt-tbl .cb{white-space:nowrap}
+.nt-tbl .nt-caret{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;cursor:pointer;color:var(--tx3);vertical-align:middle;margin-right:1px}
+.nt-tbl .nt-caret:hover{background:var(--bg2);color:var(--tx)}
+.nt-tbl tr.nt-subrow td{background:var(--bg2);cursor:pointer}
+.nt-tbl tr.nt-subrow td.nm{padding-left:34px;max-width:none}
+.nt-tbl tr.nt-subrow .nt-nm-txt{font-weight:400;color:var(--tx2)}
+.nt-tbl tr.nt-subrow.done .nt-nm-txt{color:var(--tx3);text-decoration:line-through}
+.nt-tbl tr.nt-subrow .nt-sub-check{margin:0 7px 0 0;vertical-align:middle}
+.nt-tbl tr.nt-subadd td{background:var(--bg2);cursor:default}
+.nt-tbl tr.nt-subadd td.nm{padding-left:34px;max-width:none}
+.nt-tbl tr.nt-subadd .nt-qa-input{max-width:260px;padding:5px 9px;font-size:12.5px}
+.nt-tbl tr.nt-grouprow td{background:var(--bg3);border-bottom:1px solid var(--bd2);padding:6px 8px}
+

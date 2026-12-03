@@ -1,0 +1,11 @@
+/* ===== 【v71·设置页】左侧分类导航 + 右侧内容 ===== */
+/* 180px 固定宽度的竖排导航 + 弹性内容区；窄屏（≤820px）塌成上下堆叠，绝不横向溢出。 */
+.set-shell{display:flex;gap:24px;align-items:flex-start}
+.set-nav{flex:0 0 180px;display:flex;flex-direction:column;gap:2px;position:sticky;top:8px}
+.set-navitem{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-size:13px;color:var(--tx2);cursor:pointer;white-space:nowrap}
+.set-navitem:hover{background:var(--bg2);color:var(--tx)}
+.set-navitem.on{background:var(--bg3);color:var(--tx);font-weight:600}
+.set-navitem .ic{width:15px;height:15px;color:var(--tx3)}
+.set-navitem.on .ic{color:var(--blue)}
+.set-body{flex:1;min-width:0}
+.set-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--bg3);border-radius:4px;padding:2px 6px;color:var(--tx)}

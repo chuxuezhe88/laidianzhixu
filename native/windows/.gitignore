@@ -1,0 +1,13 @@
+# 构建产物与本地生成物（不入库）
+/src-tauri/target/
+/dist/
+/node_modules/
+
+# 图标源图（成品 icons/ 入库，源图不入库，避免每次换图产生 diff）
+/icon-source.png
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

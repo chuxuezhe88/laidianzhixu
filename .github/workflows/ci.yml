@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate artifacts
+        run: node tools/build.mjs
+      - name: Verify artifacts
+        run: node tools/build.mjs --check
+      - name: Source manifest
+        run: node tools/check-src.mjs
+      - name: Unit tests
+        run: node --test test/*.test.mjs

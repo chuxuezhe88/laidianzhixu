@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "来点秩序主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "来点秩序"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "来点秩序"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "桌面卡片数据提供方"
+    },
+    {
+      "name": "EntryFormAbility_label",
+      "value": "来点秩序卡片"
+    },
+    {
+      "name": "today_card_desc",
+      "value": "今日：待做行动、习惯打卡、任务完成与 3 天内到期"
+    }
+  ]
+}
