@@ -5,20 +5,22 @@
 
 ![来点秩序 · 仪表盘](docs/assets/v131-readme.png)
 
+当前公开版本：**v131.1**。v130 与 v131.1 均已发布。
+
 ## 现在是什么状态
 
 | 端 | 状态 |
 |---|---|
-| **Windows 桌面版** | **功能完成，产品化收尾中**（应用版本 v130）。日常可当主工作台使用 |
-| 移动端（Android / 鸿蒙） | 代码保留但**暂缓**，不在当前验收范围（见 `docs/roadmap.md`） |
+| **Windows 桌面版** | **v131.1 已发布**，日常可当主工作台使用 |
+| 移动端（Android） | v130 / v131.1 已发布 APK；HarmonyOS 壳代码保留 |
 
-- 19 个页面 / 23 个数据集 / 63 个视图；93 片源码纯拼接成一份 HTML（约 654 KB）
+- 19 个页面 / 23 个数据集 / 63 个视图；93 片源码纯拼接成一份 HTML（约 658 KB）
 - 桌面版：Tauri 2 + WebView2，安装包 NSIS（约 1.4 MB，文件名带版本），自签名证书（有效期到 2029-11-22）
 - 数据：`%APPDATA%\com.xiren.worklife\data.json`，原子写 + 每日快照（保留 14 份）+ 坏数据恢复态
 - 云同步：可选，需要自备 WorkBuddy 云配置（见下文「数据与隐私」）
 - 更新检查：设置 → 关于（手动，或每 24h 静默；只提示，不自动安装）
 
-> Windows 文件版本与 NSIS 安装包名由 `package.json` 注入（v106.2 起）：文件版本 `106.2.0` ↔ 应用内 `v106`（同一 major），不再停在 `0.1.0`。
+> Windows 文件版本与 NSIS 安装包名由 `package.json` 注入：文件版本 `131.1.0` ↔ 应用内 `v131`（同一 major）。
 
 ## 快速开始
 
@@ -31,7 +33,7 @@
 ```bash
 node tools/build.mjs          # 按 src/manifest.json 拼装产物（四份逐字节一致）
 node tools/build.mjs --check  # 只校验，不改文件
-node tools/gate.mjs           # 快速门禁（51 步，约 2–4 分钟）
+node tools/gate.mjs           # 快速门禁（54 步，约 2–6 分钟）
 node tools/gate.mjs --full    # 加 16 套行为回归 + 变异总审计
 ```
 
@@ -48,13 +50,13 @@ node tools/release.mjs --dry-run   # 只打印计划，零副作用
 ## 目录结构
 
 ```
-src/               源码分片（92 片，由 manifest 拼装；不是模块，是纯拼接）
+src/               源码分片（93 片，由 manifest 拼装；不是模块，是纯拼接）
 tools/             构建 / 门禁 / 发布 / 断言闸门 / 契约检查
 _qa/               断言与行为套件（data.js、v*_*.js、变异）
 test/              纯函数单测（node:test）
 native/windows/    Tauri 2 桌面壳（Rust + WebView2）
-native/android/    Android 壳（deferred）
-native/harmony/    鸿蒙壳（deferred）
+native/android/    Android 壳（v130 / v131.1 已发布）
+native/harmony/    鸿蒙壳（代码保留）
 工作生活台.html     产物（由 src 生成，永不手改）
 docs/              架构 / 测试 / 发布 / 路线与专题文档
 ```
@@ -127,4 +129,4 @@ docs/              架构 / 测试 / 发布 / 路线与专题文档
 
 ## 手机端说明
 
-Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130 已发布 Android 伴侣版；v131 公开源码基线不等同于新的二进制发布。
+Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130 与 v131.1 均已发布 Android 版本；v131.1 Release 附件包含 APK 和 Windows 安装包。
