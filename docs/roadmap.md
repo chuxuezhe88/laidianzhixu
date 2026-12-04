@@ -1,7 +1,7 @@
 # 路线图与欠账
 
 > 当前版本：**产品 v131 / 工具链 131.0**（公开基线整理中；v130 已发布）
-> 桌面端功能已完成，处于产品化收尾阶段；移动端暂缓。
+> 桌面端 v131.1 与 Android v130/v131.1 已发布；HarmonyOS 仅保留源码，未构建、未验收、未发布。
 
 ## 1 · 桌面端 v1 完成定义
 
@@ -37,12 +37,12 @@
 
 已结清的历史欠账见 [`release.md`](release.md) §4 的版本证据表（v96.x 一批）。
 
-## 4 · 移动端（deferred）
+## 4 · 移动端
 
-- 代码保留：`native/android/`、`native/harmony/`、小组件协议、手机端只读矩阵
-- 当前**不维护、不验收**：桌面端稳定后再重新评估产品形态
-- 代价：门禁仍跑 `mobile_matrix` 与 `check-native` 两步（各 <1 s），四份产物仍一起构建
-- 若决定不做移动端：删两个壳 + `check-native` + `mobile_matrix`，产物 4 → 2，门禁 32 → 30；需要时再做
+- **Android**：v130 / v131.1 已发布 APK；`native/android/`、小组件协议、手机端只读矩阵保留
+- **HarmonyOS**：`native/harmony/` 仅保留源码；未构建 HAP、未验收、未发布
+- 门禁仍跑 `mobile_matrix` 与 `check-native` 两步（各 <1 s），四份产物仍一起构建
+- 若决定不做鸿蒙：移除 `native/harmony/` 与前缀相关脚本，需单独评估产物与门禁变化
 
 ## 5 · GitHub 上线前清单
 
