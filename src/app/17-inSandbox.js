@@ -235,7 +235,7 @@ function stageImport(obj,source,draft){
   });
   ui.impPending={doc:rep.doc,rows:rows,dropped:rep.dropped,source:source||'',draft:(draft==null?'':draft)};
   openModal({type:'imp',title:'导入预览',wide:true,
-    desc:'确认后会覆盖当前数据；导入前会自动留一份快照，可在「设置 → 诊断」回滚',
+    desc:'合并会保留现有记录并加入导入记录；覆盖会替换全部数据。两种方式都会先留一份快照，可在「设置 → 诊断」回滚',
     body:impBodyHTML(),footer:impFooterHTML()});
   return true;
 }
@@ -262,16 +262,26 @@ function impBodyHTML(){
 function impFooterHTML(){
   return '<button class="nt-tb" data-act="impcancel">取消</button>'
     +'<span class="sp"></span>'
-    +'<button class="nt-new" data-act="impok">确认导入</button>';
+    +'<button class="nt-tb" data-act="impmerge" style="border:1px solid var(--bd2);padding:5px 12px">合并导入</button>'
+    +'<button class="nt-new" data-act="impok">覆盖导入</button>';
 }
-function applyImport(){
+function mergeImportedDoc(inc){
+  // 导入不是云同步：没有共同祖先，使用 updatedAt 较新者；本地设置保持不变。
+  var res=syncMerge(null,data,inc);
+  var out=res.doc;
+  if(data&&data.settings)out.settings=syncCopy(data.settings)||data.settings;
+  return out;
+}
+function applyImport(mode){
   var p=ui.impPending;
   if(!p){closeModal();return false}
-  var s=snapWrite('import');
-  data=normalize(p.doc);
+  var merge=(mode==='merge');
+  var s=snapWrite(merge?'import-merge':'import-overwrite');
+  data=normalize(merge?mergeImportedDoc(p.doc):p.doc);
   ui.impPending=null;
   scheduleSave();refreshAll();closeModal();
-  toast(s.ok?'已导入（导入前的数据已留快照，可在「设置 → 诊断」回滚）':('已导入（快照失败：'+s.err+'，请立刻导出备份）'));
+  var what=merge?'已合并导入':'已覆盖导入';
+  toast(s.ok?(what+'（导入前的数据已留快照，可在「设置 → 诊断」回滚）'):(what+'（快照失败：'+s.err+'，请立刻导出备份）'));
   return true;
 }
 function cancelImport(){

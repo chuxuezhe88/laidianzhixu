@@ -108,7 +108,7 @@ mustNot('旧状态常量已废（BOOK_STATUS/WATCH_STATUS）',/var (BOOK_STATUS|
 
 console.log('===== S1.5 来源回溯 =====');
 must('[v99] note 的「关联图书馆」单选（原来源改造）',/\{key:'collectionId',label:'关联图书馆',type:'select'/);
-must('[v99] note 三个关联一律单选',/\{key:'topicIds',label:'主题标签',type:'select'[\s\S]{0,900}\{key:'ideaIds',label:'关联内容选题',type:'select'[\s\S]{0,200}\{key:'qaIds',label:'关联AI问答',type:'select'/);
+must('[v99] note 三个关联一律单选',/\{key:'topicIds',label:'主题标签',type:'select'[\s\S]{0,900}\{key:'ideaIds',label:'关联内容选题',type:'select'[\s\S]{0,200}\{key:'qaIds',label:'关联问答库',type:'select'/);
 must('sourceOpts 函数',/function sourceOpts\(\)/);
 must('sourceIdsMatch 函数',/function sourceIdsMatch\(rec,via,parentId\)/);
 must('sourceRef 解析',/function sourceRef\(v\)/);
@@ -470,7 +470,7 @@ must('fkName 解析 ideaIds',/if\(key==='ideaIds'\)return ideaName\(id\)/);
 // C. BACKLINKS 新边
 // 【2026-10-28】task 侧第三条边（qa/taskId）追加后，本条不能再锚「数组收尾」
 must('BACKLINKS.task 追加 关联收藏 边',/task:\[\{label:'行动',ds:'action',fk:'taskId'\},\{label:'关联收藏',ds:'collection',fk:'taskIds'\},/);
-must('BACKLINKS.idea 追加 笔记/收藏/AI问答 边',/idea:\[\{label:'排期',ds:'mplan',fk:'ideaId'\}[\s\S]{0,240}\{label:'笔记',ds:'note',fk:'ideaIds'\},\{label:'收藏',ds:'collection',fk:'ideaIds'\},[\s\S]{0,80}\{label:'AI问答',ds:'qa',fk:'ideaIds'\}\]/);
+must('BACKLINKS.idea 追加 笔记/收藏/问答库 边',/idea:\[\{label:'排期',ds:'mplan',fk:'ideaId'\}[\s\S]{0,240}\{label:'笔记',ds:'note',fk:'ideaIds'\},\{label:'收藏',ds:'collection',fk:'ideaIds'\},[\s\S]{0,80}\{label:'问答库',ds:'qa',fk:'ideaIds'\}\]/);
 ok('BACKLINKS 无重复 idea 键（否则后者覆盖前者，新边静默消失）',
   (s.match(/^\s+idea:\[/gm)||[]).length===1);
 // D. PAGES 视图层
@@ -588,9 +588,9 @@ must('select 渲染为空选项 + opts 两段拼接',/var sh='<select class="npi
 must('空选项仅在选项表无私空值时补位',/var emptyOpt=hasEmptyOpt\?'':'<option value=""'\+emptyOptSel\+'><\/option>';/);
 must('空选项选中条件 = 值空/未定义',/var emptyOptSel=\(v===''\|\|v==null\)\?' selected':'';/);
 
-console.log('===== 第二批·AI问答（数据集 + 页面 + 四条关联 + 可自增模型）=====');
+console.log('===== 第二批·问答库（数据集 + 页面 + 四条关联 + 可自增模型）=====');
 // A. 数据集 / 页面 / 别名映射
-must('SCHEMA.qa 存在且 list 指向 content.qa',/qa:\{label:'AI问答',list:function\(\)\{return data\.content\.qa\},fields:function\(\)\{return\[/);
+must('SCHEMA.qa 存在且 list 指向 content.qa',/qa:\{label:'问答库',list:function\(\)\{return data\.content\.qa\},fields:function\(\)\{return\[/);
 (function(){
   const blk=schemaBlock('qa');
   const keys=(blk.match(/\{key:'([a-zA-Z]+)'/g)||[]).map(function(x){return x.replace(/\{key:'|'/g,'')});
@@ -613,9 +613,9 @@ must('CSS 有 .nt-link 样式',/\.nt-link\{color:var\(--blue\);text-decoration:u
 // 四条 select 化后的名称解析 + 新增的任务反链边（不改就是表格里显示原始 id）
 must('LABELERS.qa 解析四个 select 外键 + 关联任务',
   /qa:\{topicIds:topicName,ideaIds:ideaName,collectionIds:collectionName,levelIds:levelName,taskId:devTaskName\}/);
-must('BACKLINKS.task 新增 AI问答 边（fk=taskId）',/\{label:'AI问答',ds:'qa',fk:'taskId'\}/);
+must('BACKLINKS.task 新增 问答库 边（fk=taskId）',/\{label:'问答库',ds:'qa',fk:'taskId'\}/);
 must('qa 种子用单值关联 + taskId（link 留空）',/s\.content\.qa=\[\{[\s\S]{0,400}taskId:tk1,\n[\s\S]{0,200}topicIds:tp1,ideaIds:id1,collectionIds:co1,levelIds:relId,/);
-must('[v99] note.qaIds 改单选',/note:\{label:'笔记'[\s\S]{0,900}\{key:'qaIds',label:'关联AI问答',type:'select',options:function\(\)\{return qaOpts\(\)\}\}/);
+must('[v99] note.qaIds 改单选',/note:\{label:'笔记'[\s\S]{0,900}\{key:'qaIds',label:'关联问答库',type:'select',options:function\(\)\{return qaOpts\(\)\}\}/);
 ok('[v85] PAGES 里 knowledge → qa → content 的相对顺序不变（窗口放宽：知识库已有 5 视图）',
   (function(){var a=s.indexOf("{id:'knowledge'");var b=s.indexOf("{id:'qa'",a);
     var c=s.indexOf("{id:'content'",b);return a>0&&b>a&&c>b})());
@@ -632,8 +632,8 @@ ok('别名 DATE_F.qa（且 v85 的五个新主日期都已登记）',
 // 【v94】SECT2 四条记账键已删
 must('别名 SECT2.qa',/qa:'问答信息',[\s\S]{0,120}daily:'日报内容',monthly:'月报内容',yearly:'年度复盘内容',pomodoro:'专注信息',[\s\S]{0,120}source:'来源信息'\};/);
 must('别名 QUICKADD_PH.qa',/qa:'问答',monthly:'月报',source:'来源'\};/);
-must('QUICK_OPTS 追加 qa',/\{ds:'qa',icon:'chat',label:'AI问答',desc:'向 AI 提一个问题'/);
-must('设置页数据概览含 AI问答',/\['AI问答',data\.content\.qa\.length\]/);
+must('QUICK_OPTS 追加 qa',/\{ds:'qa',icon:'chat',label:'问答库',desc:'向 AI 提一个问题'/);
+must('设置页数据概览含 问答库',/\['问答库',data\.content\.qa\.length\]/);
 // 【2026-10-28】四个关联字段改单值 select 后，种子不再写数组（写数组会被 normSelectFields 取首元素）
 // 【2026-10-28·偏好收敛】网页链接改为**默认留空**（用户自己填「已保存在笔记里的答案」地址），种子不得预填。
 must('seed 播种一条 qa 且四个关联同挂',/s\.content\.qa=\[\{id:uid\(\),title:'如何把一周杂事自动化'[\s\S]{0,600}topicIds:tp1,ideaIds:id1,collectionIds:co1,levelIds:relId,/);
@@ -642,10 +642,10 @@ must('seed 给收藏样例具名 id co1',/var co1=uid\(\);[\s\S]{0,7600}\{id:co1
 // B. 可自增模型
 must('QA_MODELS_INIT 六项',/var QA_MODELS_INIT=\['DeepSeek','Kimi','豆包','通义','GPT','Claude'\]/);
 // C. 关联：4 条前向边 + qa 反向键
-must('BACKLINKS.level 追加 qa 边',/level:\[\{label:'任务',ds:'task',fk:'levelId'\},\{label:'习惯',ds:'habit',fk:'levelId'\},\s*\{label:'AI问答',ds:'qa',fk:'levelIds'\}\]/);
-must('BACKLINKS.topic 追加 qa 边',/topic:\[[\s\S]{0,400}\{label:'AI问答',ds:'qa',fk:'topicIds'\}/);
-must('BACKLINKS.idea 追加 qa 边',/idea:\[[\s\S]{0,400}\{label:'AI问答',ds:'qa',fk:'ideaIds'\}\]/);
-must('BACKLINKS.collection 追加 qa 边',/collection:\[[\s\S]{0,400}\{label:'AI问答',ds:'qa',fk:'collectionIds'\}\]/);
+must('BACKLINKS.level 追加 qa 边',/level:\[\{label:'任务',ds:'task',fk:'levelId'\},\{label:'习惯',ds:'habit',fk:'levelId'\},\s*\{label:'问答库',ds:'qa',fk:'levelIds'\}\]/);
+must('BACKLINKS.topic 追加 qa 边',/topic:\[[\s\S]{0,400}\{label:'问答库',ds:'qa',fk:'topicIds'\}/);
+must('BACKLINKS.idea 追加 qa 边',/idea:\[[\s\S]{0,400}\{label:'问答库',ds:'qa',fk:'ideaIds'\}\]/);
+must('BACKLINKS.collection 追加 qa 边',/collection:\[[\s\S]{0,400}\{label:'问答库',ds:'qa',fk:'collectionIds'\}\]/);
 must('BACKLINKS 新增 qa 键（笔记边）',/\n  qa:\[\{label:'笔记',ds:'note',fk:'qaIds'\}\],/);
 ok('BACKLINKS 无重复 qa 键',(s.match(/^\s+qa:\[/gm)||[]).length===1);
 must('fkName 解析 collectionIds',/if\(key==='collectionIds'\)return collectionName\(id\)/);

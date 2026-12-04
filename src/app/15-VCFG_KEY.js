@@ -265,7 +265,7 @@ function seed(){
   var lv2=uid(),lv3=uid();
   // 【2026-10-12】创作侧链路 id：选题 → 排期 → 数据（迁移函数已删，关联直接由种子写入）
   var id1=uid(),id2=uid(),id3=uid(),id4=uid(),sc1=uid(),sc2=uid(),sc3=uid();
-  // 【第二批·AI问答】链路演示所需 id：一条收藏（供 qa.collectionIds 具名引用）
+  // 【第二批·问答库】链路演示所需 id：一条收藏（供 qa.collectionIds 具名引用）
   var co1=uid();
   // 【第三批·复盘】链路演示 id：一条行动（挂日报）/ 一份日报 / 一份月报
   // ⚠️ 变量名 act1（不是 ac1）——  ac1 已被成就「初次通关」占用，重名会互相覆盖。
@@ -354,7 +354,7 @@ function seed(){
     // 【第四批·素质口径】收藏直挂 q2 仅作**归属关联**演示（行动/收藏不参与数值累加）
     {id:co1,name:'卡片笔记写作法',kind:'书',status:'进行中',total:12,done:4,rating:8.5,topicIds:[tp1],qualityId:'',finishedAt:'',pubIds:[sr1],refIds:[coDeep],note:''},
     {id:coDeep,name:'深度工作',kind:'书',status:'已完成',rating:9,topicIds:[tp3],finishedAt:'',pubIds:[sr1],note:''}];
-  // 【第二批·AI问答】一条记录演示四个关联（主题 tp1 / 选题 id1 / 图书馆 co1 / 关卡 relId）；
+  // 【第二批·问答库】一条记录演示四个关联（主题 tp1 / 选题 id1 / 图书馆 co1 / 关卡 relId）；
   // model 取 QA_MODELS_INIT 初始值之一，保证下拉里能选中（不是孤儿值）。
   s.content.qa=[{id:uid(),title:'如何把一周杂事自动化',question:'有哪些适合个人自用的自动化方案？',model:'DeepSeek',
     // 【2026-10-28】body（回答）字段已删；四关联改单值下拉；新增网页链接与关联任务。

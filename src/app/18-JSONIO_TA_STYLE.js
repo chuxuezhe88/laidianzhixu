@@ -125,6 +125,67 @@ function clearSample(){
   });
   ui.sel=null;ui.detail=null;scheduleSave();refreshAll();toast('示例数据已清空');
 }
+function resetDemo(){
+  if(!confirm('用演示数据替换当前数据？当前数据会先留一份快照。'))return;
+  var s=snapWrite('reset-demo');
+  data=normalize(seed());
+  ui.sel=null;ui.detail=null;scheduleSave();refreshAll();
+  toast(s.ok?'已重置为演示数据（可在诊断页回滚）':'已重置为演示数据（快照失败：'+s.err+'）');
+}
+function factoryReset(){
+  if(!confirm('彻底重置会删除数据、设置、快照、墓碑、视图配置和本地缓存，且不可恢复。继续？'))return;
+  if(!confirm('最后确认：彻底重置后只能靠你自己备份的 JSON 恢复。继续？'))return;
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('wb_xiren_')===0)localStorage.removeItem(k)})}catch(e){note('factory.localstorage')}
+  try{if(window.indexedDB&&indexedDB.deleteDatabase)indexedDB.deleteDatabase('wb_xiren_fs')}catch(e2){note('factory.idb')}
+  data=normalize(emptyData());
+  ui.sel=null;ui.detail=null;ui.impPending=null;
+  try{scheduleSave()}catch(e3){note('factory.save')}
+  toast('已彻底重置，正在重新载入');
+  setTimeout(function(){try{location.reload()}catch(e4){note('factory.reload')}},600);
+}
+function snapDownload(key){
+  if(!key||key.indexOf(SNAP_PREFIX)!==0){toast('快照不存在');return}
+  var raw=lsGet(key);
+  if(!raw){toast('快照不存在（可能已被更早的快照挤掉）');return}
+  try{
+    var blob=new Blob([raw],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='来点秩序-快照-'+String(key).slice(SNAP_PREFIX.length)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){note('snap.revoke')}},1000);
+    toast('已尝试下载快照');
+  }catch(e){toast('快照下载失败：'+((e&&e.message)||e))}
+}
+function diagCopy(){
+  var counts={};
+  try{
+    Object.keys(STRUCT.groups).forEach(function(g){
+      STRUCT.groups[g].forEach(function(ds){counts[g+'/'+ds]=((data[g]||{})[ds]||[]).length});
+    });
+  }catch(e){note('diag.counts')}
+  var payload={
+    app:'来点秩序',
+    version:(typeof APP_VERSION==='string'?APP_VERSION:''),
+    dataVersion:(typeof DATA_VERSION!=='undefined'?DATA_VERSION:null),
+    exportedAt:new Date().toISOString(),
+    mode:store.mode,
+    path:(store.path||''),
+    lastSaved:store.lastSaved?store.lastSaved.toISOString():null,
+    recordCounts:counts,
+    snapshots:(typeof snapList==='function'?snapList():[]).map(function(s){return {ts:s.ts,tag:s.tag,bytes:s.bytes}}),
+    errors:(typeof errList==='function'?errList().slice(0,20):[]).map(function(e){return {t:e.t,ctx:e.ctx,msg:e.msg}})
+  };
+  var txt=JSON.stringify(payload,null,2);
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e2){ok=false}
+  ta.remove();
+  if(ok){toast('已复制脱敏诊断');return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('已复制脱敏诊断')},function(){toast('复制失败，请手动导出诊断')});
+  }else{toast('复制失败，请手动导出诊断')}
+}
 
 var SCHEMA={
 // 【2026-10-11】原 SCHEMA.todayitem（待办）与 SCHEMA.bug（缺陷）两条已删除。
@@ -372,14 +433,14 @@ note:{label:'笔记',list:function(){return data.content.notes},fields:function(
   // 【v99】原「来源」指图书馆/笔记 → 改名「关联图书馆」单选；来源语义让给出版来源（收藏侧 pubIds）
   {key:'collectionId',label:'关联图书馆',type:'select',options:function(){return collectionOpts()}},
   {key:'ideaIds',label:'关联内容选题',type:'select',options:function(){return ideaOpts()}},
-  {key:'qaIds',label:'关联AI问答',type:'select',options:function(){return qaOpts()}},
+  {key:'qaIds',label:'关联问答库',type:'select',options:function(){return qaOpts()}},
   {key:'createdAt',label:'创建日',type:'date',noDue:true}]}},
 topic:{label:'主题',list:function(){return data.content.topics},fields:function(){return[
   {key:'name',label:'名称',required:true},
   {key:'desc',label:'说明',type:'textarea'},
   // 【Notion 移植·第一批】创建日期（次要日期，不进 DATE_F）
   {key:'createdAt',label:'创建日期',type:'date',noDue:true}]}},
-// 【第二批 · AI问答】对接用户原 Notion「AI问答」表：标题/问题/模型/主题/关联内容选题/关联图书馆/关联关卡。
+// 【第二批 · 问答库】对接用户原 Notion「问答库」表：标题/问题/模型/主题/关联内容选题/关联图书馆/关联关卡。
 // 全部用现有原语：模型走可自增（kindOptsOf('qa','model')）；主题/选题/图书馆/关卡都是 tags 数组外键。
 // body 与 createdAt 是「Notion 正文/创建时间不进导出」的等价物（按 note 的模式补：正文存 textarea、
 // 创建时间用 date 字段），保证回答内容与提问时间不丢。
@@ -388,7 +449,7 @@ aimodel:{label:'AI模型',list:function(){return data.content.models},fields:fun
   {key:'vendor',label:'提供方',placeholder:'如 深度求索 / OpenAI'},
   {key:'url',label:'官网 / 接口',type:'url',placeholder:'https://…'},
   {key:'note',label:'备注',type:'textarea'}]}},
-qa:{label:'AI问答',list:function(){return data.content.qa},fields:function(){return[
+qa:{label:'问答库',list:function(){return data.content.qa},fields:function(){return[
   {key:'title',label:'标题',required:true,placeholder:'这条问答的主体'},
   {key:'question',label:'问题',placeholder:'向模型提的问题'},
   {key:'model',label:'模型',type:'select',options:function(){return modelOpts()}},

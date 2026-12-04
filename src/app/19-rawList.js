@@ -66,7 +66,7 @@ function topicName(id){var n='';data.content.topics.forEach(function(t){if(t.id=
 function achieveName(id){var n='';data.achieve.items.forEach(function(a){if(a.id===id)n=a.name});return n}
 function topicOpts(){return data.content.topics.map(function(t){return{value:t.id,label:t.name||'未命名'}})}
 function achieveOpts(){return data.achieve.items.map(function(a){return{value:a.id,label:a.name||'未命名'}})}
-// 【第二批·AI问答】收藏 / 问答 的名称解析与下拉（qa 的「关联图书馆」与 note 的「关联AI问答」要用）
+// 【第二批·问答库】收藏 / 问答 的名称解析与下拉（qa 的「关联图书馆」与 note 的「关联问答库」要用）
 function collectionName(id){var n='';data.content.collection.forEach(function(x){if(x.id===id)n=x.name});return n}
 function qaName(id){var n='';data.content.qa.forEach(function(x){if(x.id===id)n=x.title});return n}
 function collectionOpts(){return data.content.collection.map(function(x){return{value:x.id,label:x.name||'未命名'}})}

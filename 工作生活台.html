@@ -1148,7 +1148,7 @@ var IC={
  moon:'<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
  tag:'<path d="M4 11V4h7l9 9-7 7z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
  chart:'<path d="M4 19.5h16"/><path d="M7 16V9M12 16V5M17 16v-5"/>',
- // 【第二批·AI问答】对话气泡（单 path，stroke 风格同全站；无 fill）
+ // 【第二批·问答库】对话气泡（单 path，stroke 风格同全站；无 fill）
  chat:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16h-6l-4.3 3.4c-.6.5-1.2.1-1.2-.6V16h-.5A2.5 2.5 0 0 1 4 13.5z"/>'
 };
 function ic(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
@@ -1544,7 +1544,7 @@ function seed(){
   var lv2=uid(),lv3=uid();
   // 【2026-10-12】创作侧链路 id：选题 → 排期 → 数据（迁移函数已删，关联直接由种子写入）
   var id1=uid(),id2=uid(),id3=uid(),id4=uid(),sc1=uid(),sc2=uid(),sc3=uid();
-  // 【第二批·AI问答】链路演示所需 id：一条收藏（供 qa.collectionIds 具名引用）
+  // 【第二批·问答库】链路演示所需 id：一条收藏（供 qa.collectionIds 具名引用）
   var co1=uid();
   // 【第三批·复盘】链路演示 id：一条行动（挂日报）/ 一份日报 / 一份月报
   // ⚠️ 变量名 act1（不是 ac1）——  ac1 已被成就「初次通关」占用，重名会互相覆盖。
@@ -1633,7 +1633,7 @@ function seed(){
     // 【第四批·素质口径】收藏直挂 q2 仅作**归属关联**演示（行动/收藏不参与数值累加）
     {id:co1,name:'卡片笔记写作法',kind:'书',status:'进行中',total:12,done:4,rating:8.5,topicIds:[tp1],qualityId:'',finishedAt:'',pubIds:[sr1],refIds:[coDeep],note:''},
     {id:coDeep,name:'深度工作',kind:'书',status:'已完成',rating:9,topicIds:[tp3],finishedAt:'',pubIds:[sr1],note:''}];
-  // 【第二批·AI问答】一条记录演示四个关联（主题 tp1 / 选题 id1 / 图书馆 co1 / 关卡 relId）；
+  // 【第二批·问答库】一条记录演示四个关联（主题 tp1 / 选题 id1 / 图书馆 co1 / 关卡 relId）；
   // model 取 QA_MODELS_INIT 初始值之一，保证下拉里能选中（不是孤儿值）。
   s.content.qa=[{id:uid(),title:'如何把一周杂事自动化',question:'有哪些适合个人自用的自动化方案？',model:'DeepSeek',
     // 【2026-10-28】body（回答）字段已删；四关联改单值下拉；新增网页链接与关联任务。
@@ -2402,7 +2402,7 @@ function stageImport(obj,source,draft){
   });
   ui.impPending={doc:rep.doc,rows:rows,dropped:rep.dropped,source:source||'',draft:(draft==null?'':draft)};
   openModal({type:'imp',title:'导入预览',wide:true,
-    desc:'确认后会覆盖当前数据；导入前会自动留一份快照，可在「设置 → 诊断」回滚',
+    desc:'合并会保留现有记录并加入导入记录；覆盖会替换全部数据。两种方式都会先留一份快照，可在「设置 → 诊断」回滚',
     body:impBodyHTML(),footer:impFooterHTML()});
   return true;
 }
@@ -2429,16 +2429,26 @@ function impBodyHTML(){
 function impFooterHTML(){
   return '<button class="nt-tb" data-act="impcancel">取消</button>'
     +'<span class="sp"></span>'
-    +'<button class="nt-new" data-act="impok">确认导入</button>';
+    +'<button class="nt-tb" data-act="impmerge" style="border:1px solid var(--bd2);padding:5px 12px">合并导入</button>'
+    +'<button class="nt-new" data-act="impok">覆盖导入</button>';
 }
-function applyImport(){
+function mergeImportedDoc(inc){
+  // 导入不是云同步：没有共同祖先，使用 updatedAt 较新者；本地设置保持不变。
+  var res=syncMerge(null,data,inc);
+  var out=res.doc;
+  if(data&&data.settings)out.settings=syncCopy(data.settings)||data.settings;
+  return out;
+}
+function applyImport(mode){
   var p=ui.impPending;
   if(!p){closeModal();return false}
-  var s=snapWrite('import');
-  data=normalize(p.doc);
+  var merge=(mode==='merge');
+  var s=snapWrite(merge?'import-merge':'import-overwrite');
+  data=normalize(merge?mergeImportedDoc(p.doc):p.doc);
   ui.impPending=null;
   scheduleSave();refreshAll();closeModal();
-  toast(s.ok?'已导入（导入前的数据已留快照，可在「设置 → 诊断」回滚）':('已导入（快照失败：'+s.err+'，请立刻导出备份）'));
+  var what=merge?'已合并导入':'已覆盖导入';
+  toast(s.ok?(what+'（导入前的数据已留快照，可在「设置 → 诊断」回滚）'):(what+'（快照失败：'+s.err+'，请立刻导出备份）'));
   return true;
 }
 function cancelImport(){
@@ -2597,6 +2607,67 @@ function clearSample(){
     STRUCT.groups[g].forEach(function(k){data[g][k]=data[g][k].filter(function(x){return !x.sample})});
   });
   ui.sel=null;ui.detail=null;scheduleSave();refreshAll();toast('示例数据已清空');
+}
+function resetDemo(){
+  if(!confirm('用演示数据替换当前数据？当前数据会先留一份快照。'))return;
+  var s=snapWrite('reset-demo');
+  data=normalize(seed());
+  ui.sel=null;ui.detail=null;scheduleSave();refreshAll();
+  toast(s.ok?'已重置为演示数据（可在诊断页回滚）':'已重置为演示数据（快照失败：'+s.err+'）');
+}
+function factoryReset(){
+  if(!confirm('彻底重置会删除数据、设置、快照、墓碑、视图配置和本地缓存，且不可恢复。继续？'))return;
+  if(!confirm('最后确认：彻底重置后只能靠你自己备份的 JSON 恢复。继续？'))return;
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('wb_xiren_')===0)localStorage.removeItem(k)})}catch(e){note('factory.localstorage')}
+  try{if(window.indexedDB&&indexedDB.deleteDatabase)indexedDB.deleteDatabase('wb_xiren_fs')}catch(e2){note('factory.idb')}
+  data=normalize(emptyData());
+  ui.sel=null;ui.detail=null;ui.impPending=null;
+  try{scheduleSave()}catch(e3){note('factory.save')}
+  toast('已彻底重置，正在重新载入');
+  setTimeout(function(){try{location.reload()}catch(e4){note('factory.reload')}},600);
+}
+function snapDownload(key){
+  if(!key||key.indexOf(SNAP_PREFIX)!==0){toast('快照不存在');return}
+  var raw=lsGet(key);
+  if(!raw){toast('快照不存在（可能已被更早的快照挤掉）');return}
+  try{
+    var blob=new Blob([raw],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='来点秩序-快照-'+String(key).slice(SNAP_PREFIX.length)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){note('snap.revoke')}},1000);
+    toast('已尝试下载快照');
+  }catch(e){toast('快照下载失败：'+((e&&e.message)||e))}
+}
+function diagCopy(){
+  var counts={};
+  try{
+    Object.keys(STRUCT.groups).forEach(function(g){
+      STRUCT.groups[g].forEach(function(ds){counts[g+'/'+ds]=((data[g]||{})[ds]||[]).length});
+    });
+  }catch(e){note('diag.counts')}
+  var payload={
+    app:'来点秩序',
+    version:(typeof APP_VERSION==='string'?APP_VERSION:''),
+    dataVersion:(typeof DATA_VERSION!=='undefined'?DATA_VERSION:null),
+    exportedAt:new Date().toISOString(),
+    mode:store.mode,
+    path:(store.path||''),
+    lastSaved:store.lastSaved?store.lastSaved.toISOString():null,
+    recordCounts:counts,
+    snapshots:(typeof snapList==='function'?snapList():[]).map(function(s){return {ts:s.ts,tag:s.tag,bytes:s.bytes}}),
+    errors:(typeof errList==='function'?errList().slice(0,20):[]).map(function(e){return {t:e.t,ctx:e.ctx,msg:e.msg}})
+  };
+  var txt=JSON.stringify(payload,null,2);
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e2){ok=false}
+  ta.remove();
+  if(ok){toast('已复制脱敏诊断');return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('已复制脱敏诊断')},function(){toast('复制失败，请手动导出诊断')});
+  }else{toast('复制失败，请手动导出诊断')}
 }
 
 var SCHEMA={
@@ -2845,14 +2916,14 @@ note:{label:'笔记',list:function(){return data.content.notes},fields:function(
   // 【v99】原「来源」指图书馆/笔记 → 改名「关联图书馆」单选；来源语义让给出版来源（收藏侧 pubIds）
   {key:'collectionId',label:'关联图书馆',type:'select',options:function(){return collectionOpts()}},
   {key:'ideaIds',label:'关联内容选题',type:'select',options:function(){return ideaOpts()}},
-  {key:'qaIds',label:'关联AI问答',type:'select',options:function(){return qaOpts()}},
+  {key:'qaIds',label:'关联问答库',type:'select',options:function(){return qaOpts()}},
   {key:'createdAt',label:'创建日',type:'date',noDue:true}]}},
 topic:{label:'主题',list:function(){return data.content.topics},fields:function(){return[
   {key:'name',label:'名称',required:true},
   {key:'desc',label:'说明',type:'textarea'},
   // 【Notion 移植·第一批】创建日期（次要日期，不进 DATE_F）
   {key:'createdAt',label:'创建日期',type:'date',noDue:true}]}},
-// 【第二批 · AI问答】对接用户原 Notion「AI问答」表：标题/问题/模型/主题/关联内容选题/关联图书馆/关联关卡。
+// 【第二批 · 问答库】对接用户原 Notion「问答库」表：标题/问题/模型/主题/关联内容选题/关联图书馆/关联关卡。
 // 全部用现有原语：模型走可自增（kindOptsOf('qa','model')）；主题/选题/图书馆/关卡都是 tags 数组外键。
 // body 与 createdAt 是「Notion 正文/创建时间不进导出」的等价物（按 note 的模式补：正文存 textarea、
 // 创建时间用 date 字段），保证回答内容与提问时间不丢。
@@ -2861,7 +2932,7 @@ aimodel:{label:'AI模型',list:function(){return data.content.models},fields:fun
   {key:'vendor',label:'提供方',placeholder:'如 深度求索 / OpenAI'},
   {key:'url',label:'官网 / 接口',type:'url',placeholder:'https://…'},
   {key:'note',label:'备注',type:'textarea'}]}},
-qa:{label:'AI问答',list:function(){return data.content.qa},fields:function(){return[
+qa:{label:'问答库',list:function(){return data.content.qa},fields:function(){return[
   {key:'title',label:'标题',required:true,placeholder:'这条问答的主体'},
   {key:'question',label:'问题',placeholder:'向模型提的问题'},
   {key:'model',label:'模型',type:'select',options:function(){return modelOpts()}},
@@ -2993,7 +3064,7 @@ function topicName(id){var n='';data.content.topics.forEach(function(t){if(t.id=
 function achieveName(id){var n='';data.achieve.items.forEach(function(a){if(a.id===id)n=a.name});return n}
 function topicOpts(){return data.content.topics.map(function(t){return{value:t.id,label:t.name||'未命名'}})}
 function achieveOpts(){return data.achieve.items.map(function(a){return{value:a.id,label:a.name||'未命名'}})}
-// 【第二批·AI问答】收藏 / 问答 的名称解析与下拉（qa 的「关联图书馆」与 note 的「关联AI问答」要用）
+// 【第二批·问答库】收藏 / 问答 的名称解析与下拉（qa 的「关联图书馆」与 note 的「关联问答库」要用）
 function collectionName(id){var n='';data.content.collection.forEach(function(x){if(x.id===id)n=x.name});return n}
 function qaName(id){var n='';data.content.qa.forEach(function(x){if(x.id===id)n=x.title});return n}
 function collectionOpts(){return data.content.collection.map(function(x){return{value:x.id,label:x.name||'未命名'}})}
@@ -3533,13 +3604,13 @@ var PAGES=[
   {key:'kno_gal',label:'画廊',type:'gallery',ds:'note'},
 ]},
 
-{id:'aimodel',label:'AI模型',icon:'chat',group:'内容',eyebrow:'模型清单',desc:'AI问答使用的模型清单：名称 / 提供方 / 官网',views:[
+{id:'aimodel',label:'AI模型',icon:'chat',group:'内容',eyebrow:'模型清单',desc:'问答库使用的模型清单：名称 / 提供方 / 官网',views:[
   {key:'aim_tbl',label:'模型列表',type:'table',ds:'aimodel',cols:['vendor','url'],newDef:function(){return{}}},
   {key:'aim_gal',label:'画廊',type:'gallery',ds:'aimodel'} ]},
 
-// 【第二批·AI问答】新页插在 知识库 与 主题库 之间（视图数 31 → 32，页数 13 → 14）。
+// 【第二批·问答库】新页插在 知识库 与 主题库 之间（视图数 31 → 32，页数 13 → 14）。
 // sel 分组：内容组第 3 位，与 PAGES 顺序一致；_qa 里有按顺序对账的断言，勿随意挪位。
-{id:'qa',label:'AI问答',icon:'chat',group:'内容',eyebrow:'问答归档',desc:'向 AI 提问的问答归档：一个问题一条记录，可关联主题 / 选题 / 图书馆 / 关卡',views:[
+{id:'qa',label:'问答库',icon:'chat',group:'内容',eyebrow:'问答归档',desc:'向 AI 提问的问答归档：一个问题一条记录，可关联主题 / 选题 / 图书馆 / 关卡',views:[
   {key:'qa_tbl',label:'问答库',type:'table',ds:'qa',cols:['model','createdAt','topicIds'],
     newDef:function(){return{model:'',createdAt:todayStr()}}},
   {key:'qa_brd',label:'看板',type:'board',ds:'qa',boardBy:'model'},
@@ -3553,7 +3624,7 @@ var PAGES=[
       {label:'选题',get:function(r){return topicLinkText('idea',r.id)}},
       {label:'排期',get:function(r){return topicLinkText('mplan',r.id)}},
       {label:'数据',get:function(r){return topicLinkText('mstat',r.id)}},
-      {label:'AI问答',get:function(r){return topicLinkText('qa',r.id)}}],
+      {label:'问答库',get:function(r){return topicLinkText('qa',r.id)}}],
     newDef:function(){return{}}},
   {key:'cnt_gal',label:'画廊',type:'gallery',ds:'topic'},
 ]},
@@ -3587,7 +3658,7 @@ var DATE_F={task:'due',release:'planDate',
   // 【S1.3】补键：让整个收藏库有时间维度，「本月完成 2 个」「最近在读什么」才算得出来。
   // finishedAt 为主线（合并后统一叫「完成日」＝读完日 / 看完日）。
   collection:'finishedAt',
-  // 【第二批·AI问答】提问日为主线日期（进 DATE_F 才能排序 / 判「本周新增」）
+  // 【第二批·问答库】提问日为主线日期（进 DATE_F 才能排序 / 判「本周新增」）
   qa:'createdAt',
   // 【第三批·复盘】日报 / 番茄钟以日期为主线（月报的 month 是「2026-10」非日期，故不进 DATE_F）
   // 【v71】纪念日的日子是主日期（noDue → 仅用于排序 / 日历落格，不判逾期）。
@@ -3642,14 +3713,14 @@ var ROLLUPS={
 // —— 反向链接登记表：父表 → 出边清单（运行时反转成「子表→入边」）——
 // 三种模式：fk（子表单值外键 === 父 id）· ids（父持有数组，子 id 在其中，走 linkMatch）· match（子字段 === 父标题，弱关联）
 var BACKLINKS={
-  // 【第二批·AI问答】qa 持 topicIds/ideaIds/collectionIds/levelIds 四个数组外键（子持外键）
+  // 【第二批·问答库】qa 持 topicIds/ideaIds/collectionIds/levelIds 四个数组外键（子持外键）
   // → 按方向铁律，四条边只登记在**父**（level/topic/idea/collection）上，qa 侧不反向登记。
   level:[{label:'任务',ds:'task',fk:'levelId'},{label:'习惯',ds:'habit',fk:'levelId'},
-         {label:'AI问答',ds:'qa',fk:'levelIds'}],
+         {label:'问答库',ds:'qa',fk:'levelIds'}],
   task:[{label:'行动',ds:'action',fk:'taskId'},{label:'关联收藏',ds:'collection',fk:'taskIds'},
         // 【2026-10-28】qa 新增 taskId（子持外键）→ 按方向铁律，边登记在父（task）侧，
         //   任务详情里能看到「从这条任务发散出去问了哪些问题」。
-        {label:'AI问答',ds:'qa',fk:'taskId'}],
+        {label:'问答库',ds:'qa',fk:'taskId'}],
   habit:[{label:'打卡',ds:'habitlog',fk:'habitId'}],
   // 【第四批·素质口径】直挂优先：子持 qualityId 指向本属性 → 边登记在属性侧（父看子）。
   // task 参与数值累加（直挂时计入本属性）；action / collection 仅作归属关联，不计数值。
@@ -3666,7 +3737,7 @@ var BACKLINKS={
   topic:[{label:'笔记',ds:'note',fk:'topicIds'},{label:'收藏',ds:'collection',fk:'topicIds'},
          {label:'选题',ds:'idea',fk:'topicIds'},
          {label:'排期',ds:'mplan',fk:'topicIds'},{label:'数据',ds:'mstat',fk:'topicIds'},
-         {label:'AI问答',ds:'qa',fk:'topicIds'}],
+         {label:'问答库',ds:'qa',fk:'topicIds'}],
   // 【S1.5】来源回溯反链：sourceIds 编码为 "类型:id"，走自定义匹配 sourceIdsMatch（非 linkMatch）
   // 【收藏合并】原 book/watch 两条边合并为一条 collection：同一批记录合并后不应在弹窗里出现
   // 「笔记 / 收藏 / 收藏」这种重复项。note 侧的 book+watch 两条同理收敛为一条。
@@ -3677,7 +3748,7 @@ var BACKLINKS={
   collection:[{label:'笔记',ds:'note',fk:'collectionId'},
         // 【v99】自反边语义随字段改名：refIds 是「参考文献」，反查出来的就是「引证文献」
         {label:'引证文献',ds:'collection',fk:'refIds'},
-        {label:'AI问答',ds:'qa',fk:'collectionIds'}],
+        {label:'问答库',ds:'qa',fk:'collectionIds'}],
   // 【v99】来源库 ← 收藏的「来源」多选（pubIds）
   source:[{label:'收藏',ds:'collection',fk:'pubIds'}],
   // ⚠️ 行动侧**不**登记反向边。sourceIds 由子（收藏/笔记/选题）持有，父不持有，
@@ -3686,8 +3757,8 @@ var BACKLINKS={
   // 【Notion 移植·第一批】内容选题反链：笔记 / 收藏 均持 ideaIds 数组外键（fk 模式，linkMatch 内部吃数组）
   idea:[{label:'排期',ds:'mplan',fk:'ideaId'},
         {label:'笔记',ds:'note',fk:'ideaIds'},{label:'收藏',ds:'collection',fk:'ideaIds'},
-        {label:'AI问答',ds:'qa',fk:'ideaIds'}],
-  // 【第二批·AI问答】qa 侧只登记「笔记」一条入边：反向由 note.qaIds 持有（同 idea 侧的道理）。
+        {label:'问答库',ds:'qa',fk:'ideaIds'}],
+  // 【第二批·问答库】qa 侧只登记「笔记」一条入边：反向由 note.qaIds 持有（同 idea 侧的道理）。
   qa:[{label:'笔记',ds:'note',fk:'qaIds'}],
   // 【第三批·复盘】日报 / 月报 / 番茄钟 的反向边（一律「子持外键 → 边登记在父」）
   monthly:[{label:'任务',ds:'task',fk:'monthlyIds'},{label:'关卡',ds:'level',fk:'monthlyIds'}],
@@ -3893,7 +3964,7 @@ function fkName(key,id){
   // 【Notion 移植·第一批】收藏/笔记 → 任务 / 内容选题 的 tags 字段名称解析
   if(key==='taskIds')return devTaskName(id);
   if(key==='ideaIds')return ideaName(id);
-  // 【第二批·AI问答】qa 的「关联图书馆」与 note 的「关联AI问答」
+  // 【第二批·问答库】qa 的「关联图书馆」与 note 的「关联问答库」
   if(key==='collectionIds')return collectionName(id);
   if(key==='refIds')return collectionName(id);
   if(key==='qaIds')return qaName(id);
@@ -5697,7 +5768,7 @@ function pageStats(pid){
     out.push(['主题',data.content.topics.length+' 个']);
     out.push(['已挂标签',tn+' 项']);
   }else if(pid==='qa'){
-    // 【第二批·AI问答】问答总数 / 本周新增（createdAt >= 本周一）/ 关联主题去重数
+    // 【第二批·问答库】问答总数 / 本周新增（createdAt >= 本周一）/ 关联主题去重数
     // 【2026-10-28 修复】topicIds 已由多选 tags 改为单值 select，这里原写法「(x.topicIds||[]).forEach(…)」
     //   会把字符串当数组用 → 直接 TypeError（整块概览渲染中断）。单值只需判断非空。
     var qn=data.content.qa,tk={};
@@ -7027,7 +7098,9 @@ function setDataHTML(){
     +(nf?'':'<button class="nt-new" data-act="pickfile">选择数据文件</button>')
     +'<button class="nt-tb" data-act="export" style="border:1px solid var(--bd2);padding:5px 12px">导出 JSON</button>'
     +'<button class="nt-tb" data-act="import" style="border:1px solid var(--bd2);padding:5px 12px">导入 JSON</button>'
-    +'<button class="nt-tb" data-act="clear" style="border:1px solid var(--red);color:var(--red);padding:5px 12px">清空数据</button></div>'
+    +'<button class="nt-tb" data-act="clear" style="border:1px solid var(--red);color:var(--red);padding:5px 12px">清空数据</button>'
+    +'<button class="nt-tb" data-act="resetdemo" style="border:1px solid var(--bd2);padding:5px 12px">重置演示数据</button>'
+    +'<button class="nt-tb" data-act="factoryreset" style="border:1px solid var(--red);color:var(--red);padding:5px 12px">彻底重置</button></div>'
     +sbxNote
     +'<p class="hint" style="margin-top:12px;line-height:1.7">'
     +((store.mode==='file'||store.mode==='host')?('当前数据文件：<b>'+esc(store.path)+'</b>　每次改动都会自动写入它；要备份就直接复制这个文件。')
@@ -7049,7 +7122,7 @@ function setOverHTML(){
     // 【第十批】作息（设置页数据概览）
     ['成就',data.achieve.items.length],['结局',data.ending.items.length],['角色属性',data.quality.items.length],
     ['收藏',data.content.collection.length],['笔记',data.content.notes.length],['主题',data.content.topics.length],
-    ['来源',data.content.sources.length],['AI问答',data.content.qa.length],
+    ['来源',data.content.sources.length],['问答库',data.content.qa.length],
     ['日报',data.report.daily.length],['月报',data.report.monthly.length],['番茄钟',data.report.pomodoro.length],
     // 【v71】周报 / 倒数纪念日（新增数据集必须在概览里可见 —— 这是「全链路登记」的最后一环）
     ['年报',data.report.yearly.length],
@@ -7171,14 +7244,17 @@ function diagTimeText(ts){
 }
 function setDiagHTML(){
   var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
-    +'<h3>诊断</h3><p>存储状态、可回滚快照、损坏隔离副本、最近的错误留痕</p></div></div><div class="sec-body">';
+    +'<h3>诊断</h3><p>存储状态、可回滚快照、损坏隔离副本、最近的错误留痕</p></div>'
+    +'<button class="nt-tb" data-act="diagcopy">复制脱敏诊断</button></div><div class="sec-body">';
   // ① 存储
   var ptr=slotCur(),raw=ptr?lsGet(slotKey(ptr)):'';
   h+=setRowHTML('存储',
     '<b>'+esc(store.mode==='host'?'宿主数据文件':(store.mode==='file'?'数据文件':'浏览器本地'))+'</b>'
       +(store.error?(' · <b style="color:var(--red)">'+esc(store.error)+'</b>'):''),
     '槽位 '+esc(ptr||'未初始化')+(raw?(' · '+Math.round(raw.length/1024)+' KB'):'')
-      +' · 墓碑 '+(typeof tombstoneCount==='function'?tombstoneCount():0)+' 条');
+      +' · 墓碑 '+(typeof tombstoneCount==='function'?tombstoneCount():0)+' 条'
+      +' · 上次保存 '+(store.lastSaved?esc(diagTimeText(store.lastSaved.getTime())):'—')
+      +' · 快照占用 '+(typeof snapSize==='function'?Math.round(snapSize()/1024):0)+' KB');
   // ①.5 数据结构迁移（v106）：本次会话最近一次迁移的 from/to、逐条改了多少、原文是否留档
   var mig=store.migrated;
   h+=setRowHTML('数据结构',
@@ -7195,7 +7271,9 @@ function setDiagHTML(){
     snaps.length?('<div style="display:grid;gap:6px">'+snaps.map(function(s){
       return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
         +'<span>'+esc(diagTimeText(s.ts))+' · '+esc(s.tag||'op')+' · '+Math.round(s.bytes/1024)+' KB</span>'
-        +'<button class="nt-tb" data-act="snaprestore" data-key="'+esc(s.key)+'">恢复</button></div>';
+        +'<span style="display:flex;gap:6px">'
+        +'<button class="nt-tb" data-act="snapdownload" data-key="'+esc(s.key)+'">下载</button>'
+        +'<button class="nt-tb" data-act="snaprestore" data-key="'+esc(s.key)+'">恢复</button></span></div>';
     }).join('')+'</div>')
       :'<span class="muted">还没有快照（导入 / 清空 / 恢复前会自动留一份）</span>');
   // ③ 损坏隔离副本（只可能在"数据读不出来"时产生）
@@ -8243,7 +8321,7 @@ var QUICK_OPTS=[
   // —— 内容 ——
   {ds:'collection',icon:'db',label:'图书馆',desc:'一本收藏的书 / 影音',g:'内容'},
   {ds:'note',icon:'page',label:'笔记',desc:'记一条知识笔记',g:'内容'},
-  {ds:'qa',icon:'chat',label:'AI问答',desc:'向 AI 提一个问题',g:'内容'},
+  {ds:'qa',icon:'chat',label:'问答库',desc:'向 AI 提一个问题',g:'内容'},
   {ds:'source',icon:'tag',label:'来源',desc:'出版社 / 期刊 / 公众号',g:'内容'},
   {ds:'topic',icon:'tag',label:'主题',desc:'一个新的主题词',g:'内容'},
   {ds:'idea',icon:'pen',label:'选题',desc:'一个待写的选题',g:'内容'},
@@ -8678,7 +8756,8 @@ function dispatchAction(a,act){
   if(a==='modalsave'){doSave();closeModal();toast('已保存');return}
   if(a==='modaldel')return modalDelete(ds,id);
   // 【P0-B/P0-C】导入预览 / 快照回滚 / 隔离副本导出 / 错误日志
-  if(a==='impok')return applyImport();
+  if(a==='impok')return applyImport('overwrite');
+  if(a==='impmerge')return applyImport('merge');
   if(a==='impcancel')return cancelImport();
   if(a==='snaprestore')return snapRestore(act.getAttribute('data-key'));
   if(a==='corruptexport')return exportCorrupt(act.getAttribute('data-key'));
@@ -8715,6 +8794,10 @@ function dispatchAction(a,act){
   if(a==='jsondl')return jsonDownload();
   if(a==='jsonload')return jsonLoadText();
   if(a==='clear')return clearAll();
+  if(a==='resetdemo')return resetDemo();
+  if(a==='factoryreset')return factoryReset();
+  if(a==='diagcopy')return diagCopy();
+  if(a==='snapdownload')return snapDownload(key);
   if(a==='clearsample')return clearSample();
   // 【E2】清理 90 天前的删除标记（墓碑）。只在「从未同步过」时暴露，理由见函数头注释。
   if(a==='compact')return compactTombstonesUI();
@@ -10134,7 +10217,7 @@ function syncDataSet(o){data=normalize(o);scheduleSave();refreshAll();syncStatus
 
 // ============================================================================
 // 【阶段2·S2.5】手机端字段级写权限白名单（≤820px 窄屏）
-// 口径（开发计划 S2.5）：可写=行动/打卡/笔记/AI问答 + 收藏的状态与进度 + 任务的完成态；
+// 口径（开发计划 S2.5）：可写=行动/打卡/笔记/问答库 + 收藏的状态与进度 + 任务的完成态；
 // 【第八批】原「随手记」=memo 数据集，随数据集整套删除而从两张白名单里移除（留着 = 永不命中的死键）。
 // 其余（含 ending/level/quality/topic 的结构与门槛、以及各表的结构字段）手机上只读——
 // 控件层渲染为纯文本、写入层双重设防、新建/删除按 ds 再收紧。同一渲染器按宽度降级，不做两套代码。

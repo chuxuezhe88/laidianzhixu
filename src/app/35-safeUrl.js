@@ -354,7 +354,7 @@ function pageStats(pid){
     out.push(['主题',data.content.topics.length+' 个']);
     out.push(['已挂标签',tn+' 项']);
   }else if(pid==='qa'){
-    // 【第二批·AI问答】问答总数 / 本周新增（createdAt >= 本周一）/ 关联主题去重数
+    // 【第二批·问答库】问答总数 / 本周新增（createdAt >= 本周一）/ 关联主题去重数
     // 【2026-10-28 修复】topicIds 已由多选 tags 改为单值 select，这里原写法「(x.topicIds||[]).forEach(…)」
     //   会把字符串当数组用 → 直接 TypeError（整块概览渲染中断）。单值只需判断非空。
     var qn=data.content.qa,tk={};

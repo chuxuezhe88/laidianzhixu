@@ -91,7 +91,8 @@ function dispatchAction(a,act){
   if(a==='modalsave'){doSave();closeModal();toast('已保存');return}
   if(a==='modaldel')return modalDelete(ds,id);
   // 【P0-B/P0-C】导入预览 / 快照回滚 / 隔离副本导出 / 错误日志
-  if(a==='impok')return applyImport();
+  if(a==='impok')return applyImport('overwrite');
+  if(a==='impmerge')return applyImport('merge');
   if(a==='impcancel')return cancelImport();
   if(a==='snaprestore')return snapRestore(act.getAttribute('data-key'));
   if(a==='corruptexport')return exportCorrupt(act.getAttribute('data-key'));
@@ -128,6 +129,10 @@ function dispatchAction(a,act){
   if(a==='jsondl')return jsonDownload();
   if(a==='jsonload')return jsonLoadText();
   if(a==='clear')return clearAll();
+  if(a==='resetdemo')return resetDemo();
+  if(a==='factoryreset')return factoryReset();
+  if(a==='diagcopy')return diagCopy();
+  if(a==='snapdownload')return snapDownload(key);
   if(a==='clearsample')return clearSample();
   // 【E2】清理 90 天前的删除标记（墓碑）。只在「从未同步过」时暴露，理由见函数头注释。
   if(a==='compact')return compactTombstonesUI();

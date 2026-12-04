@@ -21,6 +21,6 @@ ok('③ Windows CSP 不包含作者域名',!leak.test(win),'win='+leak.test(win)
 ok('④ Android ASSET_HOST 不包含作者域名',!leak.test(android),'android='+leak.test(android));
 ok('⑤ README 含“输入 / 输出示例”章节',/##\s*输入\s*\/\s*输出示例/.test(readme));
 ok('⑥ README 示例包含 laidian / exportVersion 与 JSON',/format/.test(readme)&&/exportVersion/.test(readme)&&/JSON/.test(readme));
-ok('⑦ Android versionCode/versionName 与 v131 对齐',/versionCode\s*=\s*1310000/.test(gradle)&&/versionName\s*=\s*"131\.0\.0"/.test(gradle),gradle.match(/versionCode[^\n]*|versionName[^\n]*/g));
+ok('⑦ Android versionCode/versionName 与 v131.1 对齐',/versionCode\s*=\s*1310001/.test(gradle)&&/versionName\s*=\s*"131\.1\.0"/.test(gradle),gradle.match(/versionCode[^\n]*|versionName[^\n]*/g));
 console.log('===== 结果: '+pass+' 通过 / '+fail+' 失败 =====');
 process.exit(fail?1:0);

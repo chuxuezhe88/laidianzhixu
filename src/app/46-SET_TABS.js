@@ -152,7 +152,9 @@ function setDataHTML(){
     +(nf?'':'<button class="nt-new" data-act="pickfile">选择数据文件</button>')
     +'<button class="nt-tb" data-act="export" style="border:1px solid var(--bd2);padding:5px 12px">导出 JSON</button>'
     +'<button class="nt-tb" data-act="import" style="border:1px solid var(--bd2);padding:5px 12px">导入 JSON</button>'
-    +'<button class="nt-tb" data-act="clear" style="border:1px solid var(--red);color:var(--red);padding:5px 12px">清空数据</button></div>'
+    +'<button class="nt-tb" data-act="clear" style="border:1px solid var(--red);color:var(--red);padding:5px 12px">清空数据</button>'
+    +'<button class="nt-tb" data-act="resetdemo" style="border:1px solid var(--bd2);padding:5px 12px">重置演示数据</button>'
+    +'<button class="nt-tb" data-act="factoryreset" style="border:1px solid var(--red);color:var(--red);padding:5px 12px">彻底重置</button></div>'
     +sbxNote
     +'<p class="hint" style="margin-top:12px;line-height:1.7">'
     +((store.mode==='file'||store.mode==='host')?('当前数据文件：<b>'+esc(store.path)+'</b>　每次改动都会自动写入它；要备份就直接复制这个文件。')
@@ -174,7 +176,7 @@ function setOverHTML(){
     // 【第十批】作息（设置页数据概览）
     ['成就',data.achieve.items.length],['结局',data.ending.items.length],['角色属性',data.quality.items.length],
     ['收藏',data.content.collection.length],['笔记',data.content.notes.length],['主题',data.content.topics.length],
-    ['来源',data.content.sources.length],['AI问答',data.content.qa.length],
+    ['来源',data.content.sources.length],['问答库',data.content.qa.length],
     ['日报',data.report.daily.length],['月报',data.report.monthly.length],['番茄钟',data.report.pomodoro.length],
     // 【v71】周报 / 倒数纪念日（新增数据集必须在概览里可见 —— 这是「全链路登记」的最后一环）
     ['年报',data.report.yearly.length],
@@ -296,14 +298,17 @@ function diagTimeText(ts){
 }
 function setDiagHTML(){
   var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
-    +'<h3>诊断</h3><p>存储状态、可回滚快照、损坏隔离副本、最近的错误留痕</p></div></div><div class="sec-body">';
+    +'<h3>诊断</h3><p>存储状态、可回滚快照、损坏隔离副本、最近的错误留痕</p></div>'
+    +'<button class="nt-tb" data-act="diagcopy">复制脱敏诊断</button></div><div class="sec-body">';
   // ① 存储
   var ptr=slotCur(),raw=ptr?lsGet(slotKey(ptr)):'';
   h+=setRowHTML('存储',
     '<b>'+esc(store.mode==='host'?'宿主数据文件':(store.mode==='file'?'数据文件':'浏览器本地'))+'</b>'
       +(store.error?(' · <b style="color:var(--red)">'+esc(store.error)+'</b>'):''),
     '槽位 '+esc(ptr||'未初始化')+(raw?(' · '+Math.round(raw.length/1024)+' KB'):'')
-      +' · 墓碑 '+(typeof tombstoneCount==='function'?tombstoneCount():0)+' 条');
+      +' · 墓碑 '+(typeof tombstoneCount==='function'?tombstoneCount():0)+' 条'
+      +' · 上次保存 '+(store.lastSaved?esc(diagTimeText(store.lastSaved.getTime())):'—')
+      +' · 快照占用 '+(typeof snapSize==='function'?Math.round(snapSize()/1024):0)+' KB');
   // ①.5 数据结构迁移（v106）：本次会话最近一次迁移的 from/to、逐条改了多少、原文是否留档
   var mig=store.migrated;
   h+=setRowHTML('数据结构',
@@ -320,7 +325,9 @@ function setDiagHTML(){
     snaps.length?('<div style="display:grid;gap:6px">'+snaps.map(function(s){
       return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
         +'<span>'+esc(diagTimeText(s.ts))+' · '+esc(s.tag||'op')+' · '+Math.round(s.bytes/1024)+' KB</span>'
-        +'<button class="nt-tb" data-act="snaprestore" data-key="'+esc(s.key)+'">恢复</button></div>';
+        +'<span style="display:flex;gap:6px">'
+        +'<button class="nt-tb" data-act="snapdownload" data-key="'+esc(s.key)+'">下载</button>'
+        +'<button class="nt-tb" data-act="snaprestore" data-key="'+esc(s.key)+'">恢复</button></span></div>';
     }).join('')+'</div>')
       :'<span class="muted">还没有快照（导入 / 清空 / 恢复前会自动留一份）</span>');
   // ③ 损坏隔离副本（只可能在"数据读不出来"时产生）

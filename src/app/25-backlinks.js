@@ -4,14 +4,14 @@
 // —— 反向链接登记表：父表 → 出边清单（运行时反转成「子表→入边」）——
 // 三种模式：fk（子表单值外键 === 父 id）· ids（父持有数组，子 id 在其中，走 linkMatch）· match（子字段 === 父标题，弱关联）
 var BACKLINKS={
-  // 【第二批·AI问答】qa 持 topicIds/ideaIds/collectionIds/levelIds 四个数组外键（子持外键）
+  // 【第二批·问答库】qa 持 topicIds/ideaIds/collectionIds/levelIds 四个数组外键（子持外键）
   // → 按方向铁律，四条边只登记在**父**（level/topic/idea/collection）上，qa 侧不反向登记。
   level:[{label:'任务',ds:'task',fk:'levelId'},{label:'习惯',ds:'habit',fk:'levelId'},
-         {label:'AI问答',ds:'qa',fk:'levelIds'}],
+         {label:'问答库',ds:'qa',fk:'levelIds'}],
   task:[{label:'行动',ds:'action',fk:'taskId'},{label:'关联收藏',ds:'collection',fk:'taskIds'},
         // 【2026-10-28】qa 新增 taskId（子持外键）→ 按方向铁律，边登记在父（task）侧，
         //   任务详情里能看到「从这条任务发散出去问了哪些问题」。
-        {label:'AI问答',ds:'qa',fk:'taskId'}],
+        {label:'问答库',ds:'qa',fk:'taskId'}],
   habit:[{label:'打卡',ds:'habitlog',fk:'habitId'}],
   // 【第四批·素质口径】直挂优先：子持 qualityId 指向本属性 → 边登记在属性侧（父看子）。
   // task 参与数值累加（直挂时计入本属性）；action / collection 仅作归属关联，不计数值。
@@ -28,7 +28,7 @@ var BACKLINKS={
   topic:[{label:'笔记',ds:'note',fk:'topicIds'},{label:'收藏',ds:'collection',fk:'topicIds'},
          {label:'选题',ds:'idea',fk:'topicIds'},
          {label:'排期',ds:'mplan',fk:'topicIds'},{label:'数据',ds:'mstat',fk:'topicIds'},
-         {label:'AI问答',ds:'qa',fk:'topicIds'}],
+         {label:'问答库',ds:'qa',fk:'topicIds'}],
   // 【S1.5】来源回溯反链：sourceIds 编码为 "类型:id"，走自定义匹配 sourceIdsMatch（非 linkMatch）
   // 【收藏合并】原 book/watch 两条边合并为一条 collection：同一批记录合并后不应在弹窗里出现
   // 「笔记 / 收藏 / 收藏」这种重复项。note 侧的 book+watch 两条同理收敛为一条。
@@ -39,7 +39,7 @@ var BACKLINKS={
   collection:[{label:'笔记',ds:'note',fk:'collectionId'},
         // 【v99】自反边语义随字段改名：refIds 是「参考文献」，反查出来的就是「引证文献」
         {label:'引证文献',ds:'collection',fk:'refIds'},
-        {label:'AI问答',ds:'qa',fk:'collectionIds'}],
+        {label:'问答库',ds:'qa',fk:'collectionIds'}],
   // 【v99】来源库 ← 收藏的「来源」多选（pubIds）
   source:[{label:'收藏',ds:'collection',fk:'pubIds'}],
   // ⚠️ 行动侧**不**登记反向边。sourceIds 由子（收藏/笔记/选题）持有，父不持有，
@@ -48,8 +48,8 @@ var BACKLINKS={
   // 【Notion 移植·第一批】内容选题反链：笔记 / 收藏 均持 ideaIds 数组外键（fk 模式，linkMatch 内部吃数组）
   idea:[{label:'排期',ds:'mplan',fk:'ideaId'},
         {label:'笔记',ds:'note',fk:'ideaIds'},{label:'收藏',ds:'collection',fk:'ideaIds'},
-        {label:'AI问答',ds:'qa',fk:'ideaIds'}],
-  // 【第二批·AI问答】qa 侧只登记「笔记」一条入边：反向由 note.qaIds 持有（同 idea 侧的道理）。
+        {label:'问答库',ds:'qa',fk:'ideaIds'}],
+  // 【第二批·问答库】qa 侧只登记「笔记」一条入边：反向由 note.qaIds 持有（同 idea 侧的道理）。
   qa:[{label:'笔记',ds:'note',fk:'qaIds'}],
   // 【第三批·复盘】日报 / 月报 / 番茄钟 的反向边（一律「子持外键 → 边登记在父」）
   monthly:[{label:'任务',ds:'task',fk:'monthlyIds'},{label:'关卡',ds:'level',fk:'monthlyIds'}],

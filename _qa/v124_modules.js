@@ -44,7 +44,7 @@ ready(function(){var A=window.__api;try{
   ck('⑨ 主题颜色字段与看板已删',!A.fieldByKey('topic','color')&&A.PAGES.filter(function(p){return p.id==='content'})[0].views.every(function(v){return v.key!=='cnt_brd'}),'');
   go('content');A.refreshAll();
   var ths=qa('#ntPage .nt-tbl th').map(txt);
-  ck('⑩ 主题表直接显示关联列',['笔记','收藏','选题','排期','数据','AI问答'].every(function(x){return ths.indexOf(x)>=0}),ths.join('|'));
+  ck('⑩ 主题表直接显示关联列',['笔记','收藏','选题','排期','数据','问答库'].every(function(x){return ths.indexOf(x)>=0}),ths.join('|'));
   // 选题关联图书馆多选
   var src=A.fieldByKey('idea','sourceIds');
   ck('⑪ 选题关联图书馆为多选下拉',src.label==='关联图书馆'&&src.type==='tags'&&src.selbox===true&&src.options().length>=0,'');

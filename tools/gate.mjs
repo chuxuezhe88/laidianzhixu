@@ -76,6 +76,7 @@ const FAST = [
   // 【v131】公开基线：云配置清空 / 无作者域名 / README 输入输出示例
   { name: '公开基线 v131_public.js', file: '_qa/v131_public.js', budget: 120, expect: /结果:\s*7\s*通过\s*\/\s*0\s*失败/ },
   { name: '非file状态栏 v131_status.js', file: '_qa/v131_status.js', budget: 120, expect: /结果:\s*2\s*通过\s*\/\s*0\s*失败/ },
+  { name: 'v131.1 数据设置 v13111.js', file: '_qa/v13111.js', budget: 120, expect: /结果:\s*6\s*通过\s*\/\s*0\s*失败/ },
   // 【v125】单一快速新增 / 主题多选 / 数据趋势
   { name: '快速入口与趋势 v125_quick_trend.js', file: '_qa/v125_quick_trend.js', budget: 300, expect: /结果:\s*8\s*通过\s*\/\s*0\s*失败/ },
   // 【v124】结局/图书馆勾选、字段删除、AI模型、主题关联

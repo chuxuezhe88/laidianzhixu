@@ -433,7 +433,7 @@
       chk('⑦ 导入先进预览（P0-B）', !!(A.ui.modal && A.ui.modal.type === 'imp'), A.ui.modal && A.ui.modal.type);
       importConfirm();
       chk('⑦ 数据已按文本载入（settings.name 变更）', A.getData().settings.name === 'QA沙箱导入', A.getData().settings.name);
-      chk('⑦ 提示「已导入」（并指出可回滚）', /^已导入/.test(toastText()), toastText());
+      chk('⑦ 提示「已导入」（并指出可回滚）', /^(已导入|已覆盖导入)/.test(toastText()), toastText());
       chk('⑦ 面板已关闭', A.ui.modal === null, A.ui.modal && A.ui.modal.type);
       next();
     } },

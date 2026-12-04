@@ -1,62 +1,76 @@
-# 来点秩序
+# 来点秩序 · 工作生活台
 
-本地优先的单文件工作台：任务、行动、习惯、专注、关卡、图书馆、知识库与内容创作。
-数据默认只保存在本机，不依赖后端也能使用。
+> 单文件个人工作台：任务 / 行动 / 习惯 / 专注 / 关卡 / 成就 / 图书馆 / 知识库 / 问答库 / 内容创作，
+> 数据全在本地，**不依赖任何后端也能用**。
 
-当前公开基线：**v131（整理中）**。v130 的 Windows 桌面版与 Android 伴侣版已发布。
+![来点秩序 · 仪表盘](docs/assets/v131-readme.png)
 
-## 特性
+## 现在是什么状态
 
-- **单文件页面**：`src/` 分片拼接成一份 HTML，浏览器可直接打开
-- **本地优先**：localStorage / 桌面数据文件 / Android 私有影子
-- **JSON 导入导出**：统一包装 `format=laidian`、`exportVersion=1`
-- **移动伴侣**：卡片、底部筛选抽屉、SAF 文件通道、返回键逐级关闭
-- **可验证**：构建检查、静态断言、行为测试、变异审计、用户 UAT
+| 端 | 状态 |
+|---|---|
+| **Windows 桌面版** | **功能完成，产品化收尾中**（应用版本 v130）。日常可当主工作台使用 |
+| 移动端（Android / 鸿蒙） | 代码保留但**暂缓**，不在当前验收范围（见 `docs/roadmap.md`） |
+
+- 19 个页面 / 23 个数据集 / 63 个视图；93 片源码纯拼接成一份 HTML（约 654 KB）
+- 桌面版：Tauri 2 + WebView2，安装包 NSIS（约 1.4 MB，文件名带版本），自签名证书（有效期到 2029-11-22）
+- 数据：`%APPDATA%\com.xiren.worklife\data.json`，原子写 + 每日快照（保留 14 份）+ 坏数据恢复态
+- 云同步：可选，需要自备 WorkBuddy 云配置（见下文「数据与隐私」）
+- 更新检查：设置 → 关于（手动，或每 24h 静默；只提示，不自动安装）
+
+> Windows 文件版本与 NSIS 安装包名由 `package.json` 注入（v106.2 起）：文件版本 `106.2.0` ↔ 应用内 `v106`（同一 major），不再停在 `0.1.0`。
 
 ## 快速开始
 
-### 直接打开
+### 直接运行页面
 
-用 Chrome 或 Edge 打开 `工作生活台.html`。
+用 Chrome / Edge 打开仓库根的 `工作生活台.html` 即可（数据存 localStorage）。
 
-### 从源码构建
-
-```bash
-node tools/build.mjs          # 拼装四份逐字节一致的制品
-node tools/build.mjs --check  # 只校验，不写入
-node tools/check-src.mjs      # 片单完整性 / 编号 / 外壳配平 / 内联脚本语法
-node tools/gate.mjs           # 快速门禁
-node tools/gate.mjs --full    # 全量套件 + 变异审计
-```
-
-要求：Node.js ≥ 18；完整门禁还需要 Edge/Chromium 与对应测试环境。
-
-### Android
-
-`native/android/` 是 WebView 外壳。页面先构建，再同步到 assets：
+### 从源码构建与校验
 
 ```bash
-node tools/build.mjs
-bash native/sync-page.sh
-cd native/android
-./gradlew :app:assembleDebug
+node tools/build.mjs          # 按 src/manifest.json 拼装产物（四份逐字节一致）
+node tools/build.mjs --check  # 只校验，不改文件
+node tools/gate.mjs           # 快速门禁（51 步，约 2–4 分钟）
+node tools/gate.mjs --full    # 加 16 套行为回归 + 变异总审计
 ```
 
-正式签名材料不进入仓库；参考 `native/android/signing.properties.example`。
+### 发布 Windows 安装包
 
-## 目录
-
-```text
-src/               源码分片与 manifest
-tools/             构建、门禁、发布、打包、断言闸门
-_qa/               静态断言、行为套件、变异审计
-test/              纯函数单测
-native/windows/    Tauri 2 桌面壳
-native/android/    Android WebView 壳
-demo/              确定性 UAT 夹具
-docs/              架构、测试、发布与路线
-工作生活台.html     构建产物（勿手改）
+```bash
+node tools/release.mjs        # 预检 → 构建 → 门禁 → 打包 → 签名 → 安装 → 验签 → CDP 冒烟
+node tools/release.mjs --dry-run   # 只打印计划，零副作用
 ```
+
+前置：Node ≥ 18、Rust 工具链、Tauri CLI（`npx @tauri-apps/cli@2`）、Windows SDK 的 `signtool.exe`。
+发布细节与失败模式见 `docs/release.md`。
+
+## 目录结构
+
+```
+src/               源码分片（92 片，由 manifest 拼装；不是模块，是纯拼接）
+tools/             构建 / 门禁 / 发布 / 断言闸门 / 契约检查
+_qa/               断言与行为套件（data.js、v*_*.js、变异）
+test/              纯函数单测（node:test）
+native/windows/    Tauri 2 桌面壳（Rust + WebView2）
+native/android/    Android 壳（deferred）
+native/harmony/    鸿蒙壳（deferred）
+工作生活台.html     产物（由 src 生成，永不手改）
+docs/              架构 / 测试 / 发布 / 路线与专题文档
+```
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [`docs/architecture.md`](docs/architecture.md) | 单文件架构、片单、数据模型、变更作业规程 |
+| [`docs/testing.md`](docs/testing.md) | 三层测试、断言闸门、门禁步骤、变异体系 |
+| [`docs/release.md`](docs/release.md) | 版本协议、发布流程、签名、数据位置与版本证据 |
+| [`docs/roadmap.md`](docs/roadmap.md) | 桌面 v1 完成定义、待办、移动端 deferred、GitHub 上线清单 |
+| [`docs/变异套件体系.md`](docs/变异套件体系.md) | 变异测试专题（testing.md 的展开） |
+| [`docs/年度维护清单.md`](docs/年度维护清单.md) | 日常/年度维护动作 |
+| [`docs/手机端开发文档.md`](docs/手机端开发文档.md) | 手机端矩阵（由 `_qa/mobile_matrix.js` 生成，不手改） |
+| [`docs/开发文档.md`](docs/开发文档.md) | 旧入口，已拆分为上面四份，保留跳转 |
 
 ## 输入 / 输出示例
 
@@ -99,22 +113,10 @@ docs/              架构、测试、发布与路线
 
 ## 数据与隐私
 
-- 桌面数据默认在 `%APPDATA%\com.xiren.worklife\data.json`
-- 网页数据在浏览器 localStorage
-- Android 数据在应用私有存储，并保留私有影子副本
-- **明文存储，没有应用锁**；敏感数据请自行评估
-- 云同步是可选功能，需要自行配置；默认不联网
-
-公开仓库不包含任何个人数据、真实备份或签名材料。
-
-## 测试与验收
-
-- `node tools/build.mjs --check`
-- `node tools/check-src.mjs`
-- `node tools/gate.mjs`
-- `node tools/gate.mjs --full`
-
-用户 UAT 由使用者本人完成；详细流程见 `docs/`。
+- 数据默认落在 `%APPDATA%\com.xiren.worklife\data.json`；同目录 `data.bak.json` 与 `backups/` 是自动备份
+- **明文存储**：没有加密、没有应用锁。敏感数据请自行评估风险（`docs/roadmap.md` P2）
+- 云同步是可选功能：公开源码中的 `CLOUD_CFG` 默认留空，部署者需自行填写
+- 本仓库采用 MIT 许可证，见 `LICENSE`
 
 ## 参与与安全
 
@@ -123,6 +125,6 @@ docs/              架构、测试、发布与路线
 - 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 第三方组件：[NOTICE](NOTICE)
 
-## License
+## 手机端说明
 
-[MIT](LICENSE)
+Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130 已发布 Android 伴侣版；v131 公开源码基线不等同于新的二进制发布。

@@ -101,7 +101,7 @@ function fkName(key,id){
   // 【Notion 移植·第一批】收藏/笔记 → 任务 / 内容选题 的 tags 字段名称解析
   if(key==='taskIds')return devTaskName(id);
   if(key==='ideaIds')return ideaName(id);
-  // 【第二批·AI问答】qa 的「关联图书馆」与 note 的「关联AI问答」
+  // 【第二批·问答库】qa 的「关联图书馆」与 note 的「关联问答库」
   if(key==='collectionIds')return collectionName(id);
   if(key==='refIds')return collectionName(id);
   if(key==='qaIds')return qaName(id);

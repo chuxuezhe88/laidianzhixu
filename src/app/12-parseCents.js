@@ -89,7 +89,7 @@ var IC={
  moon:'<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
  tag:'<path d="M4 11V4h7l9 9-7 7z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
  chart:'<path d="M4 19.5h16"/><path d="M7 16V9M12 16V5M17 16v-5"/>',
- // 【第二批·AI问答】对话气泡（单 path，stroke 风格同全站；无 fill）
+ // 【第二批·问答库】对话气泡（单 path，stroke 风格同全站；无 fill）
  chat:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16h-6l-4.3 3.4c-.6.5-1.2.1-1.2-.6V16h-.5A2.5 2.5 0 0 1 4 13.5z"/>'
 };
 function ic(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}

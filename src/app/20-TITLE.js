@@ -337,13 +337,13 @@ var PAGES=[
   {key:'kno_gal',label:'画廊',type:'gallery',ds:'note'},
 ]},
 
-{id:'aimodel',label:'AI模型',icon:'chat',group:'内容',eyebrow:'模型清单',desc:'AI问答使用的模型清单：名称 / 提供方 / 官网',views:[
+{id:'aimodel',label:'AI模型',icon:'chat',group:'内容',eyebrow:'模型清单',desc:'问答库使用的模型清单：名称 / 提供方 / 官网',views:[
   {key:'aim_tbl',label:'模型列表',type:'table',ds:'aimodel',cols:['vendor','url'],newDef:function(){return{}}},
   {key:'aim_gal',label:'画廊',type:'gallery',ds:'aimodel'} ]},
 
-// 【第二批·AI问答】新页插在 知识库 与 主题库 之间（视图数 31 → 32，页数 13 → 14）。
+// 【第二批·问答库】新页插在 知识库 与 主题库 之间（视图数 31 → 32，页数 13 → 14）。
 // sel 分组：内容组第 3 位，与 PAGES 顺序一致；_qa 里有按顺序对账的断言，勿随意挪位。
-{id:'qa',label:'AI问答',icon:'chat',group:'内容',eyebrow:'问答归档',desc:'向 AI 提问的问答归档：一个问题一条记录，可关联主题 / 选题 / 图书馆 / 关卡',views:[
+{id:'qa',label:'问答库',icon:'chat',group:'内容',eyebrow:'问答归档',desc:'向 AI 提问的问答归档：一个问题一条记录，可关联主题 / 选题 / 图书馆 / 关卡',views:[
   {key:'qa_tbl',label:'问答库',type:'table',ds:'qa',cols:['model','createdAt','topicIds'],
     newDef:function(){return{model:'',createdAt:todayStr()}}},
   {key:'qa_brd',label:'看板',type:'board',ds:'qa',boardBy:'model'},
@@ -357,7 +357,7 @@ var PAGES=[
       {label:'选题',get:function(r){return topicLinkText('idea',r.id)}},
       {label:'排期',get:function(r){return topicLinkText('mplan',r.id)}},
       {label:'数据',get:function(r){return topicLinkText('mstat',r.id)}},
-      {label:'AI问答',get:function(r){return topicLinkText('qa',r.id)}}],
+      {label:'问答库',get:function(r){return topicLinkText('qa',r.id)}}],
     newDef:function(){return{}}},
   {key:'cnt_gal',label:'画廊',type:'gallery',ds:'topic'},
 ]},

@@ -101,7 +101,7 @@ var QUICK_OPTS=[
   // —— 内容 ——
   {ds:'collection',icon:'db',label:'图书馆',desc:'一本收藏的书 / 影音',g:'内容'},
   {ds:'note',icon:'page',label:'笔记',desc:'记一条知识笔记',g:'内容'},
-  {ds:'qa',icon:'chat',label:'AI问答',desc:'向 AI 提一个问题',g:'内容'},
+  {ds:'qa',icon:'chat',label:'问答库',desc:'向 AI 提一个问题',g:'内容'},
   {ds:'source',icon:'tag',label:'来源',desc:'出版社 / 期刊 / 公众号',g:'内容'},
   {ds:'topic',icon:'tag',label:'主题',desc:'一个新的主题词',g:'内容'},
   {ds:'idea',icon:'pen',label:'选题',desc:'一个待写的选题',g:'内容'},
