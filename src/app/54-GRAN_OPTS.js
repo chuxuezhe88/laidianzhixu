@@ -247,6 +247,7 @@ function viewBodyHTML(p,v){
 //   竖排 1×N；命令条 / 快速新增按钮（home 专用）保留在主区上方。
 function bodyHTML(p,v){
   var h='';
+  if(p.id==='home')h+=capturePanelHTML()+executionPanelHTML();
   if(p.id==='quality')h+=qualityHeadHTML();   // 【v85】属性面板并入页头
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。

@@ -3,16 +3,16 @@
 > 单文件个人工作台：任务 / 行动 / 习惯 / 专注 / 关卡 / 成就 / 图书馆 / 知识库 / 问答库 / 内容创作，
 > 数据全在本地，**不依赖任何后端也能用**。
 
-![来点秩序 · 仪表盘](docs/assets/v131-readme.png)
+![来点秩序 · 仪表盘](docs/assets/v132-readme.png)
 
-当前公开版本：**v131.1**。v130 与 v131.1 均已发布。
+当前公开版本：**v132**。v130、v131.1 与 v132 均已发布。
 
 ## 现在是什么状态
 
 | 端 | 状态 |
 |---|---|
-| **Windows 桌面版** | **v131.1 已发布**，日常可当主工作台使用 |
-| **Android** | v130 / v131.1 已发布 APK |
+| **Windows 桌面版** | **v132 已发布**，日常可当主工作台使用 |
+| **Android** | v130 / v131.1 / v132 已发布 APK |
 | **HarmonyOS** | **仅保留源码**；未构建、未验收、未发布 |
 
 - 19 个页面 / 23 个数据集 / 63 个视图；93 片源码纯拼接成一份 HTML（约 658 KB）
@@ -21,7 +21,7 @@
 - 云同步：可选，**默认关闭**；公开源码不包含作者云配置，部署者需自行填写（第三方 SDK 许可状态见 `NOTICE`）
 - 更新检查：设置 → 关于（手动，或每 24h 静默；只提示，不自动安装）
 
-> Windows 文件版本与 NSIS 安装包名由 `package.json` 注入：文件版本 `131.1.0` ↔ 应用内 `v131`（同一 major）。
+> Windows 文件版本与 NSIS 安装包名由 `package.json` 注入：文件版本 `132.0.0` ↔ 应用内 `v132`（同一 major）。
 
 ## 快速开始
 
@@ -56,7 +56,7 @@ tools/             构建 / 门禁 / 发布 / 断言闸门 / 契约检查
 _qa/               断言与行为套件（data.js、v*_*.js、变异）
 test/              纯函数单测（node:test）
 native/windows/    Tauri 2 桌面壳（Rust + WebView2）
-native/android/    Android 壳（v130 / v131.1 已发布）
+native/android/    Android 壳（v130 / v131.1 / v132 已发布）
 native/harmony/    鸿蒙壳（仅源码保留，未构建/未验收/未发布）
 工作生活台.html     产物（由 src 生成，永不手改）
 docs/              架构 / 测试 / 发布 / 路线与专题文档
@@ -130,4 +130,4 @@ docs/              架构 / 测试 / 发布 / 路线与专题文档
 
 ## 手机端说明
 
-Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130 与 v131.1 均已发布 Android 版本；HarmonyOS **只有源码保留，未发布**；v131.1 Release 附件包含 APK 和 Windows 安装包。
+Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130、v131.1 与 v132 均已发布 Android 版本；HarmonyOS **只有源码保留，未发布**；v132 Release 附件包含 APK 和 Windows 安装包。

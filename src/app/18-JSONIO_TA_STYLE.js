@@ -426,7 +426,7 @@ quality:{label:'角色属性',list:function(){return data.quality.items},fields:
 note:{label:'笔记',list:function(){return data.content.notes},fields:function(){return[
   {key:'title',label:'标题',required:true},
   // 【v99】笔记类型提到第一行（用户要求：先分类，再写正文）。单值 select 仍是看板分列依据。
-  {key:'kind',label:'笔记类型',type:'select',options:[{value:'未分类',label:'未分类'},{value:'摘录',label:'摘录'},{value:'想法',label:'想法'},{value:'方法',label:'方法'},{value:'资料',label:'资料'}]},
+  {key:'kind',label:'笔记类型',type:'select',options:[{value:'未分类',label:'未分类'},{value:'摘录',label:'摘录'},{value:'想法',label:'想法'},{value:'方法',label:'方法'},{value:'资料',label:'资料'},{value:'收集箱',label:'收集箱'}]},
   {key:'body',label:'正文',type:'textarea'},
   // 【v99】三个关联一律单选（与 qa 侧四字段同口径），表格/卡片里显示名字而不是 id
   {key:'topicIds',label:'主题标签',type:'select',options:function(){return topicOpts()}},

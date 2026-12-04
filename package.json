@@ -1,7 +1,7 @@
 {
   "name": "laidian-zhixu",
   "private": true,
-  "version": "131.1.0",
+  "version": "132.0.0",
   "description": "来点秩序 · 单文件个人工作台（页面 + Windows/Android/HarmonyOS 原生壳）",
   "license": "MIT",
   "repository": {

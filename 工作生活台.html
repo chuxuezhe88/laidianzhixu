@@ -833,7 +833,7 @@ function prioShort(v){
 }
 // 应用版本号：此前版本号只活在注释里（对话里说 v70 而界面无从查证）。
 // 放在「关于」分区展示，也是排查「用户说的是哪一版」的唯一权威。
-var APP_VERSION='v131';
+var APP_VERSION='v132';
 // 产品名：用户看得见的名字只有一个来源，其余位置一律引用它。
 //   ⚠️ 静态首帧（<title> / 侧栏 DOM 字面量）引用不到常量，必须写死并靠 data.js 的一条
 //      「字面量 === APP_NAME」断言锁住 —— 否则改了常量 title 会永久停在旧名
@@ -2909,7 +2909,7 @@ quality:{label:'角色属性',list:function(){return data.quality.items},fields:
 note:{label:'笔记',list:function(){return data.content.notes},fields:function(){return[
   {key:'title',label:'标题',required:true},
   // 【v99】笔记类型提到第一行（用户要求：先分类，再写正文）。单值 select 仍是看板分列依据。
-  {key:'kind',label:'笔记类型',type:'select',options:[{value:'未分类',label:'未分类'},{value:'摘录',label:'摘录'},{value:'想法',label:'想法'},{value:'方法',label:'方法'},{value:'资料',label:'资料'}]},
+  {key:'kind',label:'笔记类型',type:'select',options:[{value:'未分类',label:'未分类'},{value:'摘录',label:'摘录'},{value:'想法',label:'想法'},{value:'方法',label:'方法'},{value:'资料',label:'资料'},{value:'收集箱',label:'收集箱'}]},
   {key:'body',label:'正文',type:'textarea'},
   // 【v99】三个关联一律单选（与 qa 侧四字段同口径），表格/卡片里显示名字而不是 id
   {key:'topicIds',label:'主题标签',type:'select',options:function(){return topicOpts()}},
@@ -3373,7 +3373,7 @@ var PAGES=[
 //   前两者仍是可编辑的记录列表；后三者是只读聚合视图（**不挂 ds**，避免抢走 pageForDs('habitlog'/'habit')
 //   的归属页 —— 打卡归属页仍是 checkin/logs、习惯归属页仍是 habit/habits）。
 // ⚠️ 带 ds + filter 的视图（acttoday / taskdue / weekact）工具栏「共 N 条」与渲染器共用 rowsOf(view)，口径唯一。
-{id:'home',label:'仪表盘',icon:'home',group:'',eyebrow:'今天',desc:'自动汇总今天要处理的事，不用重复录入（只读聚合）',views:[
+{id:'home',label:'仪表盘',icon:'home',group:'',eyebrow:'今天',desc:'捕获、执行与汇总今天要处理的事',views:[
   {key:'acttoday',label:'今日行动',type:'actToday',ds:'action',filter:function(r){return actTodayFilter(r)},
     // 【2026-10-21】默认排序：截止日升序（逾期最早 → 今天 → 未来 → 无日期最后）。
     //   ⚠️ 只做默认值：rowsOf 里 VCFG 的 sortBy 分支先于 view.sortFn，用户显式选排序仍覆盖本处。
@@ -6531,6 +6531,113 @@ function migrateDoc(o){
   note('data.migrate');
   return o;
 }
+// v132 捕获解析：纯函数，不读写 DOM / localStorage / 网络。
+// 设计原则：能确定才归类；不确定进入收集箱，绝不猜成任务/行动。
+function parseCapture(input,today){
+  if(typeof input!=='string')return null;
+  var raw=input;
+  var text=input.replace(/^\s+|\s+$/g,'');
+  if(!text)return null;
+  var base=/^\d{4}-\d{2}-\d{2}$/.test(String(today||''))?today:todayStr();
+  var kind='',explicit=false,inbox=false,due='',priority='',tags=[];
+  var confidence=0.4;
+
+  // 显式前缀优先
+  var pm=text.match(/^(任务|行动|笔记|记录|备忘)\s*[:：]\s*/);
+  if(pm){
+    explicit=true;
+    kind=(pm[1]==='任务'?'task':(pm[1]==='行动'?'action':'note'));
+    text=text.slice(pm[0].length);
+  }
+
+  // 优先级
+  var pri=text.match(/!(重要且紧急|重要不紧急|不重要紧急|不重要不紧急)/);
+  if(pri){
+    var PM={'重要且紧急':'Ⅰ 重要且紧急','重要不紧急':'Ⅱ 重要不紧急','不重要紧急':'Ⅲ 不重要紧急','不重要不紧急':'Ⅳ 不重要不紧急'};
+    priority=PM[pri[1]];
+    text=text.replace(pri[0],' ');
+  }
+
+  // 标签：去重且保持首次出现顺序
+  text=text.replace(/#([^\s#!，。；,;]+)/g,function(all,tag){
+    if(tags.indexOf(tag)<0)tags.push(tag);
+    return ' ';
+  });
+  if(tags.length)confidence=0.8;
+
+  // 相对日期：今天 / 明天 / 后天 / 大后天
+  var dm=text.match(/(大后天|后天|明天|今天)/);
+  if(dm){
+    var n={'今天':0,'明天':1,'后天':2,'大后天':3}[dm[1]];
+    due=addDays(base,n);
+    text=text.replace(dm[0],' ');
+    confidence=Math.max(confidence,0.85);
+  }
+
+  // 绝对日期：只接受常见的 YYYY-MM-DD / YYYY/MM/DD
+  if(!due){
+    var im=text.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+    if(im){
+      var mm=Number(im[2]),dd=Number(im[3]);
+      if(mm>=1&&mm<=12&&dd>=1&&dd<=31){
+        due=im[1]+'-'+pad(mm)+'-'+pad(dd);
+        text=text.replace(im[0],' ');
+        confidence=Math.max(confidence,0.85);
+      }
+    }
+  }
+
+  // 去掉时间提示：v132 没有时间字段，只保留日期；raw 仍保留原文
+  text=text.replace(/(凌晨|早上|上午|中午|下午|晚上)\s*\d{1,2}(?:\s*[:：]\s*\d{2})?\s*(?:点|时)?/g,' ');
+  text=text.replace(/(^|\s)\d{1,2}\s*(?:点|时)(?=\s|$)/g,' ');
+
+  // 行动词
+  var am=text.match(/^(现在|马上|立刻|立即)\s*/);
+  if(am){
+    if(!kind)kind='action';
+    text=text.slice(am[0].length);
+    due=due||base;
+    confidence=Math.max(confidence,0.8);
+  }
+
+  // 记录词（没有显式前缀时）
+  if(!kind){
+    var nm=text.match(/^(记一下|记录|备忘)\s*[:：]?\s*/);
+    if(nm){
+      kind='note';
+      text=text.slice(nm[0].length);
+      confidence=Math.max(confidence,0.8);
+    }
+  }
+
+  // 有日期/优先级/标签的普通句子按任务处理；其余不确定内容进收集箱
+  if(!kind){
+    if(due||priority||tags.length){kind='task';}
+    else{kind='note';inbox=true;confidence=0.4;}
+  }
+
+  var title=text.replace(/\s+/g,' ').replace(/^[\s:：,，。.;；]+|[\s:：,，。.;；]+$/g,'').trim();
+  if(!title){
+    title=raw.replace(/^\s+|\s+$/g,'');
+    inbox=true;
+    confidence=Math.min(confidence,0.5);
+  }
+  if(explicit&&!inbox)confidence=Math.max(confidence,0.9);
+  if(inbox)confidence=Math.min(confidence,0.59);
+  else if(confidence<0.6)confidence=0.6;
+
+  return {
+    kind:kind,
+    inbox:inbox,
+    title:title,
+    body:(kind==='note'?title:''),
+    due:due,
+    priority:priority,
+    tags:tags,
+    confidence:confidence,
+    raw:raw
+  };
+}
 // ============================================================================
 // 【v107】更新检查：只做「提示」，不自动下载 / 不自动安装。
 //
@@ -7603,6 +7710,196 @@ function focusHTML(){
   h+='</div>';
   return h;
 }
+// v132 收集箱：低置信度捕获复用 note；转任务/行动/选题/笔记。
+function inboxNoteFromCapture(p,id,date){
+  return {
+    id:id,
+    title:(p&&p.title)||((p&&p.raw)||''),
+    body:(p&&p.body)||((p&&p.raw)||''),
+    kind:'收集箱',
+    createdAt:date,
+    updatedAt:nowMs()
+  };
+}
+function inboxConversion(note,target,id,today){
+  if(!note)return null;
+  var title=note.title||'';
+  var body=note.body||'';
+  if(target==='task'){
+    return {target:'task',rec:{id:id,title:title,status:'待开始',due:note.due||'',priority:note.priority||'',startDate:today,note:body,createdAt:today,updatedAt:nowMs()}};
+  }
+  if(target==='action'){
+    return {target:'action',rec:{id:id,name:title,status:'待办',dueDate:note.due||'',priority:note.priority||'',startDate:today,note:body,createdAt:today,updatedAt:nowMs()}};
+  }
+  if(target==='idea'){
+    return {target:'idea',rec:{id:id,title:title,stage:'灵感',platformId:'',note:body,createdAt:today,updatedAt:nowMs()}};
+  }
+  if(target==='note'){
+    return {target:'note',rec:{id:note.id,kind:'未分类'},note:note};
+  }
+  return null;
+}
+function inboxNotes(){
+  return (data.content.notes||[]).filter(function(n){return n&&!isGone(n)&&n.kind==='收集箱'});
+}
+function capturePanelHTML(){
+  var list=inboxNotes();
+  var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
+    +'<h3>捕获</h3><p>一条文本 → 任务 / 行动 / 笔记；不确定的内容先进入收集箱</p></div></div><div class="sec-body">'
+    +'<div class="row" style="align-items:flex-start;gap:8px">'
+    +'<textarea id="captureText" class="npin" data-autofocus="1" rows="2" placeholder="例如：明天 写周报 #工作 !重要且紧急；或 记一下：想读《深度工作》" style="flex:1;min-height:52px"></textarea>'
+    +'<button class="nt-new" data-act="captureadd">捕获</button></div>'
+    +'<p class="hint" style="margin-top:6px">低置信度内容不会自动变成任务，只进收集箱。</p>';
+  if(list.length){
+    h+='<div style="display:grid;gap:6px;margin-top:12px">'+list.map(function(n){
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--bd);padding:6px 0">'
+        +'<div><b>'+esc(n.title||'')+'</b>'+(n.body&&n.body!==n.title?('<div class="hint">'+esc(n.body)+'</div>'):'')+'</div>'
+        +'<span style="display:flex;gap:4px;flex-wrap:wrap">'
+        +'<button class="nt-tb" data-act="inboxconvert" data-target="task" data-id="'+esc(n.id)+'">转任务</button>'
+        +'<button class="nt-tb" data-act="inboxconvert" data-target="action" data-id="'+esc(n.id)+'">转行动</button>'
+        +'<button class="nt-tb" data-act="inboxconvert" data-target="idea" data-id="'+esc(n.id)+'">转选题</button>'
+        +'<button class="nt-tb" data-act="inboxconvert" data-target="note" data-id="'+esc(n.id)+'">转笔记</button>'
+        +'</span></div>';
+    }).join('')+'</div>';
+  }else{
+    h+='<p class="hint" style="margin-top:10px">收集箱为空。</p>';
+  }
+  h+='</div></section>';
+  return h;
+}
+function captureSubmit(){
+  var el=$('#captureText');if(!el)return;
+  var p=parseCapture(String(el.value||''),todayStr());
+  if(!p){toast('还没有可捕获的内容');return}
+  var today=todayStr(),id=uid();
+  if(p.inbox){
+    data.content.notes.push(inboxNoteFromCapture(p,id,today));
+    scheduleSave();refreshAll();toast('已放入收集箱');
+    return;
+  }
+  if(p.kind==='note'){
+    data.content.notes.push({id:id,title:p.title,body:p.body||p.title,kind:'未分类',createdAt:today,updatedAt:nowMs()});
+    scheduleSave();refreshAll();toast('已保存为笔记');
+    return;
+  }
+  var converted=inboxConversion({title:p.title,body:p.body,due:p.due,priority:p.priority},p.kind,id,today);
+  if(!converted){toast('无法捕获这条内容');return}
+  if(p.kind==='task')data.dev.tasks.push(converted.rec);
+  else if(p.kind==='action')data.dev.actions.push(converted.rec);
+  scheduleSave();refreshAll();toast(p.kind==='task'?'已创建任务':'已创建行动');
+}
+function inboxConvertUI(id,target){
+  var note=null;
+  (data.content.notes||[]).some(function(n){if(n.id===id){note=n;return true}return false});
+  if(!note){toast('收集箱记录不存在');return}
+  var today=todayStr(),r=inboxConversion(note,target,uid(),today);
+  if(!r){toast('不支持的转换类型');return}
+  if(target==='task')data.dev.tasks.push(r.rec);
+  else if(target==='action')data.dev.actions.push(r.rec);
+  else if(target==='idea')data.media.ideas.push(r.rec);
+  note.kind='未分类';
+  note.updatedAt=nowMs();
+  scheduleSave();refreshAll();
+  toast('已转换');
+}
+
+// ===== v132 今日执行台 =====
+function _execHasLog(doc,habitId,date){
+  return ((doc&&doc.habit&&doc.habit.logs)||[]).some(function(l){return l&&l.habitId===habitId&&l.date===date});
+}
+function executionNowItems(doc,today){
+  doc=doc||data;
+  var out=[];
+  ((doc.dev&&doc.dev.tasks)||[]).forEach(function(t){
+    if(t&&t.status!=='已完成'&&t.due&&t.due<=today)out.push({type:'task',id:t.id,title:t.title||'',due:t.due,priority:t.priority||''});
+  });
+  ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
+    if(a&&!isClosed(a)&&a.dueDate&&a.dueDate<=today)out.push({type:'action',id:a.id,title:a.name||'',due:a.dueDate,priority:a.priority||''});
+  });
+  ((doc.habit&&doc.habit.defs)||[]).forEach(function(hb){
+    if(hb&&hb.status!=='暂停'&&!_execHasLog(doc,hb.id,today))out.push({type:'habit',id:hb.id,title:hb.name||'',due:'',priority:''});
+  });
+  out.sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'))});
+  return out;
+}
+function executionTimeline(doc,today){
+  doc=doc||data;
+  var out=[];
+  ((doc.dev&&doc.dev.tasks)||[]).forEach(function(t){
+    if(!t)return;
+    if(t.completedAt===today)out.push({kind:'done',type:'task',id:t.id,title:t.title||'',label:'完成任务'});
+    else if(t.due===today&&t.status!=='已完成')out.push({kind:'due',type:'task',id:t.id,title:t.title||'',label:'今日截止'});
+  });
+  ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
+    if(!a)return;
+    if(a.completedAt===today)out.push({kind:'done',type:'action',id:a.id,title:a.name||'',label:'完成行动'});
+    else if(a.dueDate===today&&!isClosed(a))out.push({kind:'due',type:'action',id:a.id,title:a.name||'',label:'今日行动'});
+  });
+  ((doc.habit&&doc.habit.logs)||[]).forEach(function(l){
+    if(!l||l.date!==today)return;
+    var hb=((doc.habit.defs)||[]).filter(function(x){return x.id===l.habitId})[0];
+    out.push({kind:'habit',type:'habit',id:l.habitId,title:(hb&&hb.name)||'习惯',label:'打卡'});
+  });
+  ((doc.content&&doc.content.notes)||[]).forEach(function(n){
+    if(n&&n.kind==='收集箱'&&!isGone(n))out.push({kind:'inbox',type:'note',id:n.id,title:n.title||'',label:'收集箱'});
+  });
+  return out;
+}
+function executionSummary(doc,today){
+  doc=doc||data;
+  var tasks=(doc.dev&&doc.dev.tasks)||[],actions=(doc.dev&&doc.dev.actions)||[],defs=(doc.habit&&doc.habit.defs)||[];
+  var doneToday=tasks.filter(function(t){return t&&t.status==='已完成'&&t.completedAt===today}).length
+    +actions.filter(function(a){return a&&(a.status==='已完成'||a.status==='放弃')&&a.completedAt===today}).length;
+  var inbox=((doc.content&&doc.content.notes)||[]).filter(function(n){return n&&n.kind==='收集箱'&&!isGone(n)}).length;
+  var habitsDone=defs.filter(function(hb){return hb&&_execHasLog(doc,hb.id,today)}).length;
+  return {doneToday:doneToday,openNow:executionNowItems(doc,today).length,inbox:inbox,habitsDone:habitsDone,habitsTotal:defs.length};
+}
+function executionPanelHTML(){
+  var today=todayStr(),now=executionNowItems(data,today),timeline=executionTimeline(data,today),sum=executionSummary(data,today);
+  var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
+    +'<h3>今日执行台</h3><p>现在做、今日时间线、日终收尾</p></div></div><div class="sec-body">';
+  h+='<h4 style="margin:0 0 6px">现在做</h4>';
+  if(now.length){
+    h+='<div style="display:grid;gap:4px">'+now.slice(0,8).map(function(x){
+      var btn=x.type==='habit'
+        ?'<button class="nt-tb" data-act="checkin" data-habit="'+esc(x.id)+'">打卡</button>'
+        :'<button class="nt-tb" data-act="execdone" data-type="'+esc(x.type)+'" data-id="'+esc(x.id)+'">完成</button>';
+      return '<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:5px 0">'
+        +'<span><b>'+esc(x.title)+'</b>'+(x.due?' <span class="hint">'+esc(x.due)+'</span>':'')+'</span>'+btn+'</div>';
+    }).join('')+'</div>';
+  }else h+='<p class="hint">现在没有待处理的行动。</p>';
+  h+='<h4 style="margin:14px 0 6px">今日时间线</h4>';
+  h+=timeline.length?('<div style="display:grid;gap:4px">'+timeline.slice(0,12).map(function(x){
+    return '<div style="font-size:13px;border-bottom:1px dashed var(--bd);padding:4px 0"><span class="hint">'+esc(x.label)+'</span> '+esc(x.title)+'</div>';
+  }).join('')+'</div>'):'<p class="hint">今天还没有记录。</p>';
+  h+='<h4 style="margin:14px 0 6px">日终收尾</h4>'
+    +'<p class="hint">完成 '+sum.doneToday+' · 待处理 '+sum.openNow+' · 收集箱 '+sum.inbox+' · 习惯 '+sum.habitsDone+'/'+sum.habitsTotal+'</p>'
+    +'<button class="nt-tb" data-act="dayclose">生成今日收尾</button>';
+  h+='</div></section>';
+  return h;
+}
+function completeNow(type,id){
+  var today=todayStr();
+  if(type==='task'){
+    var t=findById(data.dev.tasks,id);if(!t)return;
+    t.status='已完成';taskCompleteLink(t);
+  }else if(type==='action'){
+    var a=findById(data.dev.actions,id);if(!a)return;
+    a.status='已完成';actionCompleteLink(a);
+  }else if(type==='habit'){
+    checkinHabit(id);return;
+  }else return;
+  scheduleSave();refreshAll();toast('已完成');
+}
+function dayCloseFill(){
+  var today=todayStr(),sum=executionSummary(data,today),txt='今日收尾：完成 '+sum.doneToday+' 项，待处理 '+sum.openNow+' 项，收集箱 '+sum.inbox+' 项。';
+  var d=liveList('daily').filter(function(x){return x.date===today})[0];
+  if(!d){ensureDailyReport();d=liveList('daily').filter(function(x){return x.date===today})[0];}
+  if(!d){toast('无法创建今日日报');return}
+  d.summary=d.summary?(String(d.summary).replace(/\s+$/,'')+'\n'+txt):txt;
+  d.updatedAt=nowMs();scheduleSave();refreshAll();toast('已写入今日收尾');
+}
+
 // ============================================================================
 // 【v73·记账】四个专用渲染器
 // ----------------------------------------------------------------------------
@@ -7949,6 +8246,7 @@ function viewBodyHTML(p,v){
 //   竖排 1×N；命令条 / 快速新增按钮（home 专用）保留在主区上方。
 function bodyHTML(p,v){
   var h='';
+  if(p.id==='home')h+=capturePanelHTML()+executionPanelHTML();
   if(p.id==='quality')h+=qualityHeadHTML();   // 【v85】属性面板并入页头
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
@@ -8796,6 +9094,10 @@ function dispatchAction(a,act){
   if(a==='clear')return clearAll();
   if(a==='resetdemo')return resetDemo();
   if(a==='factoryreset')return factoryReset();
+  if(a==='captureadd')return captureSubmit();
+  if(a==='inboxconvert')return inboxConvertUI(id,act.getAttribute('data-target'));
+  if(a==='execdone')return completeNow(act.getAttribute('data-type'),id);
+  if(a==='dayclose')return dayCloseFill();
   if(a==='diagcopy')return diagCopy();
   if(a==='snapdownload')return snapDownload(key);
   if(a==='clearsample')return clearSample();
@@ -10595,7 +10897,9 @@ function qaExpose(){
     safe:safe,pushErr:pushErr,errList:errList,errClear:errClear,
     note:note,noteList:noteList,noteClear:noteClear,
     snapWrite:snapWrite,snapList:snapList,snapRestore:snapRestore,snapKeys:snapKeys,
-    normalizeReport:normalizeReport,stageImport:stageImport,applyImport:applyImport,
+    normalizeReport:normalizeReport,stageImport:stageImport,applyImport:applyImport,parseCapture:parseCapture,
+    inboxNoteFromCapture:inboxNoteFromCapture,inboxConversion:inboxConversion,captureSubmit:captureSubmit,
+    executionNowItems:executionNowItems,executionTimeline:executionTimeline,executionSummary:executionSummary,
     migrateReport:function(){return store.migrated},migrateParseProgress:migrateParseProgress,
     update:{check:updCheck,state:UPDATE,src:updSrc,setUrl:updSetUrl,compare:updIsNewer,major:updMajor,should:updShouldAutoCheck},
     cancelImport:cancelImport,setDiagHTML:setDiagHTML,

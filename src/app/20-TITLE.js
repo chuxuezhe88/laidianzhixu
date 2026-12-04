@@ -106,7 +106,7 @@ var PAGES=[
 //   前两者仍是可编辑的记录列表；后三者是只读聚合视图（**不挂 ds**，避免抢走 pageForDs('habitlog'/'habit')
 //   的归属页 —— 打卡归属页仍是 checkin/logs、习惯归属页仍是 habit/habits）。
 // ⚠️ 带 ds + filter 的视图（acttoday / taskdue / weekact）工具栏「共 N 条」与渲染器共用 rowsOf(view)，口径唯一。
-{id:'home',label:'仪表盘',icon:'home',group:'',eyebrow:'今天',desc:'自动汇总今天要处理的事，不用重复录入（只读聚合）',views:[
+{id:'home',label:'仪表盘',icon:'home',group:'',eyebrow:'今天',desc:'捕获、执行与汇总今天要处理的事',views:[
   {key:'acttoday',label:'今日行动',type:'actToday',ds:'action',filter:function(r){return actTodayFilter(r)},
     // 【2026-10-21】默认排序：截止日升序（逾期最早 → 今天 → 未来 → 无日期最后）。
     //   ⚠️ 只做默认值：rowsOf 里 VCFG 的 sortBy 分支先于 view.sortFn，用户显式选排序仍覆盖本处。

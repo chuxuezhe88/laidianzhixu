@@ -131,6 +131,10 @@ function dispatchAction(a,act){
   if(a==='clear')return clearAll();
   if(a==='resetdemo')return resetDemo();
   if(a==='factoryreset')return factoryReset();
+  if(a==='captureadd')return captureSubmit();
+  if(a==='inboxconvert')return inboxConvertUI(id,act.getAttribute('data-target'));
+  if(a==='execdone')return completeNow(act.getAttribute('data-type'),id);
+  if(a==='dayclose')return dayCloseFill();
   if(a==='diagcopy')return diagCopy();
   if(a==='snapdownload')return snapDownload(key);
   if(a==='clearsample')return clearSample();
