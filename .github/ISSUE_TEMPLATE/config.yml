@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com/chuxuezhe88/laidianzhixu/security/advisories/new
+    about: 私密报告安全漏洞，不要公开粘贴敏感信息
+  - name: 使用文档
+    url: https://github.com/chuxuezhe88/laidianzhixu#readme
+    about: 先看 README 和开发文档

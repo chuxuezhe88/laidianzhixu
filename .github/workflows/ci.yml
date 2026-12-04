@@ -4,15 +4,23 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -22,5 +30,11 @@ jobs:
         run: node tools/build.mjs --check
       - name: Source manifest
         run: node tools/check-src.mjs
+      - name: Schema check
+        run: node tools/gen-schema.mjs --check
+      - name: Data assertions
+        run: node _qa/data.js
+      - name: Assertion gate
+        run: node tools/check-assertions.mjs --check
       - name: Unit tests
         run: node --test test/*.test.mjs

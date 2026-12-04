@@ -1,0 +1,39 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  full-gate:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build
+        run: node tools/build.mjs
+      - name: Artifact check
+        run: node tools/build.mjs --check
+      - name: Source manifest
+        run: node tools/check-src.mjs
+      - name: Schema check
+        run: node tools/gen-schema.mjs --check
+      - name: Data assertions
+        run: node _qa/data.js
+      - name: Assertion gate
+        run: node tools/check-assertions.mjs --check
+      - name: Full gate
+        run: node tools/gate.mjs --full
+      - name: Unit tests
+        run: node --test test/*.test.mjs

@@ -116,6 +116,13 @@ docs/              架构、测试、发布与路线
 
 用户 UAT 由使用者本人完成；详细流程见 `docs/`。
 
+## 参与与安全
+
+- 安全问题：[SECURITY.md](SECURITY.md)
+- 隐私说明：[PRIVACY.md](PRIVACY.md)
+- 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 第三方组件：[NOTICE](NOTICE)
+
 ## License
 
 [MIT](LICENSE)

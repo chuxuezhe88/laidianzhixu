@@ -3,6 +3,15 @@
   "private": true,
   "version": "131.0.0",
   "description": "来点秩序 · 单文件个人工作台（页面 + Windows/Android/HarmonyOS 原生壳）",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chuxuezhe88/laidianzhixu.git"
+  },
+  "homepage": "https://github.com/chuxuezhe88/laidianzhixu#readme",
+  "bugs": {
+    "url": "https://github.com/chuxuezhe88/laidianzhixu/issues"
+  },
   "engines": {
     "node": ">=18"
   },
