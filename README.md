@@ -12,12 +12,13 @@
 | 端 | 状态 |
 |---|---|
 | **Windows 桌面版** | **v131.1 已发布**，日常可当主工作台使用 |
-| 移动端（Android） | v130 / v131.1 已发布 APK；HarmonyOS 壳代码保留 |
+| **Android** | v130 / v131.1 已发布 APK |
+| **HarmonyOS** | **仅保留源码**；未构建、未验收、未发布 |
 
 - 19 个页面 / 23 个数据集 / 63 个视图；93 片源码纯拼接成一份 HTML（约 658 KB）
 - 桌面版：Tauri 2 + WebView2，安装包 NSIS（约 1.4 MB，文件名带版本），自签名证书（有效期到 2029-11-22）
 - 数据：`%APPDATA%\com.xiren.worklife\data.json`，原子写 + 每日快照（保留 14 份）+ 坏数据恢复态
-- 云同步：可选，需要自备 WorkBuddy 云配置（见下文「数据与隐私」）
+- 云同步：可选，**默认关闭**；公开源码不包含作者云配置，部署者需自行填写（第三方 SDK 许可状态见 `NOTICE`）
 - 更新检查：设置 → 关于（手动，或每 24h 静默；只提示，不自动安装）
 
 > Windows 文件版本与 NSIS 安装包名由 `package.json` 注入：文件版本 `131.1.0` ↔ 应用内 `v131`（同一 major）。
@@ -56,7 +57,7 @@ _qa/               断言与行为套件（data.js、v*_*.js、变异）
 test/              纯函数单测（node:test）
 native/windows/    Tauri 2 桌面壳（Rust + WebView2）
 native/android/    Android 壳（v130 / v131.1 已发布）
-native/harmony/    鸿蒙壳（代码保留）
+native/harmony/    鸿蒙壳（仅源码保留，未构建/未验收/未发布）
 工作生活台.html     产物（由 src 生成，永不手改）
 docs/              架构 / 测试 / 发布 / 路线与专题文档
 ```
@@ -117,7 +118,7 @@ docs/              架构 / 测试 / 发布 / 路线与专题文档
 
 - 数据默认落在 `%APPDATA%\com.xiren.worklife\data.json`；同目录 `data.bak.json` 与 `backups/` 是自动备份
 - **明文存储**：没有加密、没有应用锁。敏感数据请自行评估风险（`docs/roadmap.md` P2）
-- 云同步是可选功能：公开源码中的 `CLOUD_CFG` 默认留空，部署者需自行填写
+- 云同步是可选功能：公开源码中的 `CLOUD_CFG` 默认留空，**默认关闭**；部署者需自行填写
 - 本仓库采用 MIT 许可证，见 `LICENSE`
 
 ## 参与与安全
@@ -129,4 +130,4 @@ docs/              架构 / 测试 / 发布 / 路线与专题文档
 
 ## 手机端说明
 
-Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130 与 v131.1 均已发布 Android 版本；v131.1 Release 附件包含 APK 和 Windows 安装包。
+Android / HarmonyOS 壳、桌面小组件协议与相关测试仍保留在仓库。v130 与 v131.1 均已发布 Android 版本；HarmonyOS **只有源码保留，未发布**；v131.1 Release 附件包含 APK 和 Windows 安装包。
