@@ -235,12 +235,19 @@ function qualityTrendHTML(){
   return '<div style="border:1px solid var(--bd);border-radius:10px;padding:14px;margin-top:14px">'
     +'<div class="hint" style="margin-bottom:8px">属性总分趋势（近 30 天）</div>'+qualTrendSVG(30)+'</div>';
 }
+// 风格卡的缩略排版图：只用 CSS 画“骨骼”，不截图、不引外链。
+//   t1=顶部日条 / t2=捕获 / t3~t5=正文块 / t6=底部；具体格线由 27-home-desk.css 按风格给。
+function styleThumbHTML(v){
+  var h='<span class="style-thumb th-'+esc(v)+'" aria-hidden="true">';
+  for(var i=1;i<=6;i++)h+='<i class="t'+i+'"></i>';
+  return h+'</span>';
+}
 function setAppearHTML(){
   // 【v84·颜色三态】「主题」改名「颜色」，三档可点（用户拍板）。
   //   三张卡的顺序/文案/图标全部取自 THEME_OPTS —— 不要在模板里再写一份，
   //   否则加一档时两处必漂移。
   //   外观固定为 Notion 笔记，保持只读说明卡；不再提供流光玻璃皮肤。
-  var tp=themePref(),h='';
+  var tp=themePref(),hs=homeStylePref(),h='';
   h+='<section class="sec-card" style="margin-bottom:16px">'
     +'<div class="sec-head"><div class="sec-tx"><h3>颜色</h3><p>深色 / 浅色 / 跟随系统</p></div></div>'
     +'<div class="sec-body"><div class="quick-grid appear-grid">';
@@ -253,6 +260,20 @@ function setAppearHTML(){
   });
   h+='</div><p class="hint" style="margin-top:10px">'
     +'「跟随系统」会随操作系统的亮色 / 暗色自动切换。仅影响外观，不影响数据。</p></div></section>';
+  // 【v132.2】风格：第三档外观偏好，顺序/文案/缩略图全部取自 HOME_STYLE_OPTS。
+  //   选中只写 localStorage 并切 .home 的排版 class，不改数据、不刷新整页。
+  h+='<section class="sec-card" style="margin-bottom:16px">'
+    +'<div class="sec-head"><div class="sec-tx"><h3>风格</h3><p>首页排版方式；三档共用同一份数据</p></div></div>'
+    +'<div class="sec-body"><div class="style-grid">';
+  HOME_STYLE_OPTS.forEach(function(o){
+    var son=(o.v===hs);
+    h+='<button class="quick-card style-opt'+(son?' on':'')+'" data-act="hstyle" data-v="'+o.v+'"'
+      +' aria-pressed="'+(son?'true':'false')+'">'
+      +styleThumbHTML(o.v)
+      +'<span class="quick-tx"><strong>'+esc(o.label)+'</strong><small>'+esc(o.desc)+'</small></span></button>';
+  });
+  h+='</div><p class="hint" style="margin-top:10px">当前：<b id="styleNow">'+esc(homeStyleLabel(hs))+'</b>。'
+    +'选中即保存，回「仪表盘」即可看到新排版。仅影响外观，不影响数据。</p></div></section>';
   h+='<section class="sec-card" style="margin-bottom:16px">'
     +'<div class="sec-head"><div class="sec-tx"><h3>外观</h3><p>固定 Notion 笔记模式</p></div></div>'
     +'<div class="sec-body"><div class="quick-grid appear-grid">'
@@ -260,7 +281,7 @@ function setAppearHTML(){
     +'<span class="quick-ic">'+ic('page')+'</span>'
     +'<span class="quick-tx"><strong>Notion 笔记</strong><small>中性底色 + 细线框 + 无玻璃模糊</small></span></div>'
     +'</div><p class="hint" style="margin-top:10px">'
-    +'界面固定 Notion 笔记模式；亮 / 暗由上方「颜色」决定。仅影响外观，不影响数据。</p></div></section>'
+    +'基础皮肤固定为 Notion 笔记：亮 / 暗由上方「颜色」决定，首页排版由上方「风格」决定。仅影响外观，不影响数据。</p></div></section>'
     +'<div class="row">工作台名称 <input class="nt-tsel" id="setName" value="'+esc(data.settings.name||'')+'"><button class="nt-new" data-act="savename">保存名称</button></div>'
     +'<div class="row" style="margin-top:16px"><button class="nt-tb" data-act="clearsample" style="border:1px solid var(--bd2);padding:5px 12px">清空示例数据</button><span class="hint">只删示例，你自己录入的内容不受影响</span></div>';
   return h;

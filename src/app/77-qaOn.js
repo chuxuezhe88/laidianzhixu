@@ -41,6 +41,7 @@ function qaExpose(){
 /* #endif */
 function boot(){
   applyTheme(themePref());   // 【v84】首帧脚本已落过一次，这里兜住「首帧读不到 localStorage」的情况
+  applyHomeStyle(homeStylePref());   // 【v132.2】首页风格：根属性兜底（首帧不读它，避免多一次 localStorage 访问）
   bindSystemTheme();        // 【v84】跟随系统：只在 auto 下生效，幂等
   bindStatic();
   // 【P0-A】加载守卫：读不出来就进恢复态 —— 绝不 seed 顶替、绝不写盘、不连云。

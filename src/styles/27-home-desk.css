@@ -1,0 +1,229 @@
+/* ============================================================================
+   v132.2 首页「指挥台」：一条日 → 一个捕获口 → 现在做 / 时间线 / 收集箱 → 日终收尾。
+   设计约定：
+     · 只用现有 Notion 令牌（--bg/--surface/--bd/--blue…），不新增色板；
+     · 层级靠分隔线和留白，不再卡片套卡片；卡片感只在「卡片墙」风格里出现；
+     · 三种风格 = .home.hs-desk / .hs-cards / .hs-flow，同一份 DOM，只换排版；
+     · 断点 820px 统一塌成单列（与全站移动端断点一致）。
+   ============================================================================ */
+
+/* —— 顶部日条：日期 + 问候 + 今日四个数 —— */
+.home{min-width:0;margin:0 0 22px;color:var(--tx)}
+.home-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:0 2px 16px;border-bottom:1px solid var(--bd)}
+.home-day{display:flex;align-items:baseline;gap:12px;min-width:0}
+.home-day-date{font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--tx);margin:0}
+.home-day-hi{font-size:12px;color:var(--tx2)}
+.home-figures{display:flex;align-items:flex-end;gap:26px}
+.home-fig{display:flex;flex-direction:column;align-items:flex-end;gap:0;min-width:0}
+.home-fig b{font-size:17px;font-weight:600;line-height:1.25;color:var(--tx);font-variant-numeric:tabular-nums}
+.home-fig small{font-size:11px;line-height:1.3;color:var(--tx2);white-space:nowrap}
+
+/* —— 捕获：单行输入 + 解析预览（预览只换 chips，不重绘输入框）—— */
+.home-composer{margin:16px 0 0}
+.home-compose{display:flex;align-items:center;gap:10px;min-height:48px;padding:3px 5px 3px 14px;border:1px solid var(--bd2);border-radius:10px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.home-compose:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluebg)}
+.home-compose-ic{display:inline-flex;flex:0 0 auto;color:var(--tx3)}
+.home-compose-ic .ic{width:16px;height:16px}
+.home-compose-input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:14px;line-height:1.45;padding:11px 0}
+.home-compose-input::placeholder{color:var(--tx3)}
+.home-compose-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;background:var(--blue);color:var(--bg);font:inherit;font-size:13px;font-weight:500;padding:8px 12px;cursor:pointer}
+.home-compose-btn:hover{filter:brightness(1.05)}
+.home-compose-btn kbd{font:inherit;font-size:10px;font-weight:400;opacity:.72;border:1px solid currentColor;border-radius:3px;padding:0 4px;line-height:1.5}
+.home-compose-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:24px;padding:7px 4px 0;font-size:11px;line-height:1.5;color:var(--tx2)}
+.cap-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:4px;background:var(--graybg);color:var(--tx2);font-size:11px;line-height:1.7;white-space:nowrap}
+.cap-chip.k-task{background:var(--bluebg);color:var(--blue)}
+.cap-chip.k-action{background:var(--greenbg);color:var(--green)}
+.cap-chip.k-note{background:var(--purplebg);color:var(--purple)}
+.cap-chip.warn{background:var(--amberbg);color:var(--amber)}
+
+/* —— 正文：左「现在做」 / 右「时间线 + 收集箱」—— */
+.home-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr);margin-top:18px;border-top:1px solid var(--bd);align-items:stretch}
+.home-panel{min-width:0;padding:16px 0 2px}
+.home-now{padding-right:26px;border-right:1px solid var(--bd)}
+.home-side{display:flex;flex-direction:column;min-width:0;padding-left:26px}
+.home-side .home-panel{padding-top:16px}
+.home-inbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.home-panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.home-panel-t{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--tx)}
+.home-panel-t .ic{width:14px;height:14px;color:var(--tx3)}
+.home-panel-c{font-size:11px;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.home-empty{padding:8px 0 4px;font-size:12px;line-height:1.6;color:var(--tx2)}
+.home-more{padding-top:8px;font-size:11px;line-height:1.5;color:var(--tx2)}
+
+/* 现在做：圆圈一键完成，标题可打开详情 */
+.home-list{display:flex;flex-direction:column}
+.home-item{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--bd);min-width:0}
+.home-item:last-child{border-bottom:0;padding-bottom:2px}
+.home-check{position:relative;flex:0 0 18px;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--bd2);border-radius:50%;background:transparent;color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;transition:border-color .12s,color .12s,background .12s}
+.home-check:after{content:"";position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px;border-radius:50%}
+.home-check .ic{width:11px;height:11px}
+.home-check:hover{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.home-check:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.home-item-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.home-item-t{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-size:14px;line-height:1.45;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-item-t:hover{color:var(--blue)}
+.home-item-t:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+.home-item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:15px;font-size:11px;color:var(--tx2)}
+.home-item-meta .today{color:var(--amber)}
+.home-item-meta .over{color:var(--red)}
+.home-prio{display:inline-flex;align-items:center;gap:4px;color:var(--tx2);white-space:nowrap}
+.home-prio i{width:5px;height:5px;border-radius:2px;background:var(--tx3)}
+.home-prio.p-red i{background:var(--red)}
+.home-prio.p-warn i{background:var(--amber)}
+.home-prio.p-green i{background:var(--green)}
+.home-prio.p-blue i{background:var(--blue)}
+
+/* 今日时间线：状态点 + 类别 + 标题；整行可点开记录 */
+.home-tl{display:flex;flex-direction:column}
+.home-tl-row{display:flex;align-items:baseline;gap:8px;min-width:0}
+.home-tl-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--tx3);align-self:center}
+.home-tl-row.done .home-tl-dot{background:var(--green)}
+.home-tl-row.due .home-tl-dot{background:var(--amber)}
+.home-tl-row.habit .home-tl-dot{background:var(--blue)}
+.home-tl-row.inbox .home-tl-dot{background:var(--purple)}
+.home-tl-main{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:8px;margin:0;padding:6px 0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit;border-radius:4px}
+.home-tl-main:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.home-tl-label{flex:0 0 52px;font-size:11px;color:var(--tx2);white-space:nowrap}
+.home-tl-t{min-width:0;flex:1 1 auto;font-size:13px;line-height:1.5;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-tl-main:hover .home-tl-t{color:var(--tx)}
+.home-tl-row.done .home-tl-t{color:var(--tx3);text-decoration:line-through}
+
+/* 收集箱：转换动作平时压低，悬停/聚焦时露出（触屏常显，见 820 断点） */
+.home-inbox-list{display:flex;flex-direction:column}
+.home-inbox-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);min-width:0}
+.home-inbox-item:last-child{border-bottom:0}
+.home-inbox-t{flex:1 1 auto;min-width:0;border:0;background:none;margin:0;padding:0;font:inherit;font-size:13px;line-height:1.45;color:var(--tx);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-inbox-t:hover{color:var(--blue)}
+.home-inbox-t:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+.home-inbox-acts{display:inline-flex;align-items:center;gap:1px;flex:0 0 auto;opacity:.45;transition:opacity .12s}
+.home-inbox-item:hover .home-inbox-acts,.home-inbox-item:focus-within .home-inbox-acts{opacity:1}
+.home-inbox-btn{border:0;background:transparent;color:var(--tx2);font:inherit;font-size:11px;line-height:1.6;padding:2px 5px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.home-inbox-btn:hover{background:var(--hover-2);color:var(--tx)}
+.home-inbox-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* 日终收尾：一条底栏，不再是又一张大卡 */
+.home-close{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px;padding:14px 0 0;border-top:1px solid var(--bd)}
+.home-close-main{display:flex;align-items:baseline;gap:10px;min-width:0}
+.home-close-main b{font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap}
+.home-close-main span{font-size:11px;line-height:1.5;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-close-btn{flex:0 0 auto;border:1px solid var(--bd2);background:transparent;color:var(--tx2);border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.home-close-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+
+/* —— 今日汇总：与执行台的分界标题（筛选条只作用于下面这一块）—— */
+.home-summary-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:var(--tx2);font-size:11px}
+.home-summary-head>span:first-child{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)}
+.home-summary-note{font-size:11px;color:var(--tx2)}
+.home-summary-head:after{content:"";flex:1;height:1px;background:var(--bd)}
+#ntPage.home-live .nt-vtabs{margin-top:0}
+/* 极简风格：窄栏要对齐，汇总区也收进同一条 780px 阅读列（否则半页空白） */
+:root[data-home-style="flow"] #ntPage.home-live > .home-summary-head,
+:root[data-home-style="flow"] #ntPage.home-live > .nt-vtabs,
+:root[data-home-style="flow"] #ntPage.home-live > .nt-tool,
+:root[data-home-style="flow"] #ntPage.home-live > .page-grid{max-width:780px;margin-left:auto;margin-right:auto}
+
+/* ============================================================================
+   风格一：指挥台（默认） —— 上面的基础规则即是。
+   风格二：卡片墙 —— 三张等宽卡片，统计也变成小卡片。
+   ============================================================================ */
+.home.hs-cards .home-top{border-bottom:0;padding-bottom:8px}
+.home.hs-cards .home-figures{gap:8px}
+.home.hs-cards .home-fig{align-items:flex-start;padding:7px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--surface)}
+.home.hs-cards .home-fig b{font-size:16px}
+.home.hs-cards .home-composer{margin-top:12px}
+.home.hs-cards .home-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;border-top:0;align-items:start}
+.home.hs-cards .home-side{display:contents}
+.home.hs-cards .home-panel{padding:14px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--surface)}
+.home.hs-cards .home-now{padding-right:16px;border-right:1px solid var(--bd)}
+.home.hs-cards .home-inbox{margin-top:0;padding-top:14px;border-top:1px solid var(--bd)}
+.home.hs-cards .home-close{margin-top:14px;border-top:0;padding-top:0}
+
+/* ============================================================================
+   风格三：极简 —— 窄单列、无卡片、用分隔线组织；捕获框只留下划线。
+   ============================================================================ */
+.home.hs-flow{max-width:780px;margin-left:auto;margin-right:auto}
+.home.hs-flow .home-top{border-bottom:0;padding-bottom:6px}
+.home.hs-flow .home-day-date{font-size:21px}
+.home.hs-flow .home-figures{gap:18px}
+.home.hs-flow .home-composer{margin-top:10px}
+.home.hs-flow .home-compose{border:0;border-bottom:1px solid var(--bd2);border-radius:0;background:transparent;padding-left:0;padding-right:0}
+.home.hs-flow .home-compose:focus-within{box-shadow:none;border-color:var(--blue)}
+.home.hs-flow .home-main{display:block;margin-top:14px;border-top:1px solid var(--bd)}
+.home.hs-flow .home-now{padding:16px 0 10px;border-right:0}
+.home.hs-flow .home-side{display:block;padding-left:0}
+.home.hs-flow .home-timeline{padding:14px 0 8px;border-top:1px solid var(--bd)}
+.home.hs-flow .home-inbox{margin-top:0;padding:14px 0 8px;border-top:1px solid var(--bd)}
+.home.hs-flow .home-close{margin-top:6px}
+
+/* ============================================================================
+   外观 → 风格选择卡：缩略图是 CSS 画的排版骨骼（不截图、不引外链）。
+   ============================================================================ */
+.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.style-opt{flex-direction:column;align-items:stretch;gap:10px;padding:10px;text-align:left}
+.style-opt:hover{border-color:var(--blue);background:var(--bg)}
+.style-opt.on{border-color:var(--blue);background:var(--bluebg)}
+.style-opt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.style-opt .quick-tx{gap:1px;width:100%}
+.style-opt .quick-tx strong{font-size:13px}
+.style-opt .quick-tx small{white-space:normal;line-height:1.45}
+.style-thumb{display:grid;gap:3px;width:100%;height:72px;padding:6px;border:1px solid var(--bd2);border-radius:7px;background:var(--bg2);overflow:hidden;transition:border-color .12s}
+.style-opt.on .style-thumb{border-color:var(--blue)}
+.style-thumb i{display:block;min-width:0;min-height:0;border-radius:2px;background:var(--bd2)}
+.style-thumb .t3{background:var(--blue);opacity:.5}
+.th-desk{grid-template-columns:1.5fr 1fr;grid-template-rows:repeat(5,1fr);grid-template-areas:"h h" "c c" "n t" "n i" "f f"}
+.th-desk .t1{grid-area:h}
+.th-desk .t2{grid-area:c}
+.th-desk .t3{grid-area:n}
+.th-desk .t4{grid-area:t}
+.th-desk .t5{grid-area:i}
+.th-desk .t6{grid-area:f}
+.th-cards{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);grid-template-areas:"h h h" "c c c" "a b d" "f f f"}
+.th-cards .t1{grid-area:h}
+.th-cards .t2{grid-area:c}
+.th-cards .t3{grid-area:a}
+.th-cards .t4{grid-area:b}
+.th-cards .t5{grid-area:d}
+.th-cards .t6{grid-area:f}
+.th-flow{grid-template-columns:1fr;grid-template-rows:repeat(6,1fr);grid-template-areas:"h" "c" "l1" "l2" "l3" "f"}
+.th-flow .t1{grid-area:h}
+.th-flow .t2{grid-area:c}
+.th-flow .t3{grid-area:l1}
+.th-flow .t4{grid-area:l2}
+.th-flow .t5{grid-area:l3}
+.th-flow .t6{grid-area:f}
+
+/* ============================================================================
+   窄屏：所有风格统一塌成单列；触屏没有 hover，收集箱的转换动作常显。
+   ============================================================================ */
+@media(max-width:1080px){
+  /* 三栏卡片在 1024 附近只有 ~220px 宽：收集箱标题让位给转换动作时会被截成两三个字，
+     改为标题独占一行、动作另起一行。只作用于卡片墙，不影响默认两栏。 */
+  .home.hs-cards .home-inbox-item{flex-wrap:wrap;row-gap:2px}
+  .home.hs-cards .home-inbox-t{flex:1 1 100%}
+  .home.hs-cards .home-inbox-acts{width:100%;justify-content:flex-end;opacity:1}
+}
+@media(max-width:820px){
+  .home-top{gap:10px 16px;padding-bottom:12px}
+  .home-day-date{font-size:20px}
+  .home-figures{gap:18px;flex-wrap:wrap}
+  .home-compose-input{font-size:16px}
+  .home-main{grid-template-columns:minmax(0,1fr)}
+  .home-now{padding-right:0;border-right:0}
+  .home-side{padding-left:0;margin-top:6px;border-top:1px solid var(--bd)}
+  .home-side .home-panel{padding-top:14px}
+  .home.hs-cards .home-figures{gap:8px}
+  .home.hs-cards .home-main{grid-template-columns:minmax(0,1fr);gap:10px}
+  .home.hs-cards .home-side{display:block;padding-left:0;margin-top:0;border-top:0}
+  .home.hs-flow{max-width:none;margin-left:0;margin-right:0}
+  .home-close{flex-wrap:wrap;align-items:flex-start}
+  .home-close-main{display:block}
+  .home-close-main span{display:block;white-space:normal;margin-top:2px}
+  .home-inbox-acts{opacity:1}
+  .home-tl-label{flex-basis:48px}
+  .style-grid{grid-template-columns:1fr}
+}
+/* 760 以下再收一档：统计与时间线类别缩紧，给标题留出宽度 */
+@media(max-width:760px){
+  .home-day{gap:8px}
+  .home-figures{gap:14px}
+  .home-tl-label{flex-basis:44px}
+}

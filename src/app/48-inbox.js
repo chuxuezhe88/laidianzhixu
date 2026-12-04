@@ -30,30 +30,34 @@ function inboxConversion(note,target,id,today){
 function inboxNotes(){
   return (data.content.notes||[]).filter(function(n){return n&&!isGone(n)&&n.kind==='收集箱'});
 }
-function capturePanelHTML(){
-  var list=inboxNotes();
-  var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
-    +'<h3>捕获</h3><p>一条文本 → 任务 / 行动 / 笔记；不确定的内容先进入收集箱</p></div></div><div class="sec-body">'
-    +'<div class="row" style="align-items:flex-start;gap:8px">'
-    +'<textarea id="captureText" class="npin" data-autofocus="1" rows="2" placeholder="例如：明天 写周报 #工作 !重要且紧急；或 记一下：想读《深度工作》" style="flex:1;min-height:52px"></textarea>'
-    +'<button class="nt-new" data-act="captureadd">捕获</button></div>'
-    +'<p class="hint" style="margin-top:6px">低置信度内容不会自动变成任务，只进收集箱。</p>';
-  if(list.length){
-    h+='<div style="display:grid;gap:6px;margin-top:12px">'+list.map(function(n){
-      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--bd);padding:6px 0">'
-        +'<div><b>'+esc(n.title||'')+'</b>'+(n.body&&n.body!==n.title?('<div class="hint">'+esc(n.body)+'</div>'):'')+'</div>'
-        +'<span style="display:flex;gap:4px;flex-wrap:wrap">'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="task" data-id="'+esc(n.id)+'">转任务</button>'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="action" data-id="'+esc(n.id)+'">转行动</button>'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="idea" data-id="'+esc(n.id)+'">转选题</button>'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="note" data-id="'+esc(n.id)+'">转笔记</button>'
-        +'</span></div>';
-    }).join('')+'</div>';
-  }else{
-    h+='<p class="hint" style="margin-top:10px">收集箱为空。</p>';
-  }
-  h+='</div></section>';
+// 捕获预览：把 parseCapture 的结果翻成 chips。纯函数（输入已解析对象，输出 HTML），
+// 供输入时局部刷新 —— 不整页重绘，避免打断中文输入法。
+function capturePreviewHTML(p){
+  if(!p)return '<span>支持 #标签 / 明天 / !重要且紧急；低置信度只进收集箱</span>';
+  if(p.inbox)return '<span class="cap-chip warn">收集箱</span>'
+    +'<span>低置信度：先收着，之后再归到任务 / 行动</span>';
+  var lab={task:'任务',action:'行动',note:'笔记'}[p.kind]||'笔记';
+  var h='<span class="cap-chip k-'+esc(p.kind)+'">'+esc(lab)+'</span>';
+  if(p.due)h+='<span class="cap-chip">截止 '+esc(mmdd(p.due))+'</span>';
+  if(p.priority)h+='<span class="cap-chip">'+esc(p.priority)+'</span>';
+  (p.tags||[]).forEach(function(t){h+='<span class="cap-chip">#'+esc(t)+'</span>'});
+  h+='<span>按 Enter 直接捕获</span>';
   return h;
+}
+function capturePanelHTML(){
+  return '<div class="home-composer">'
+    +'<div class="home-compose">'
+    +'<span class="home-compose-ic">'+ic('pen')+'</span>'
+    +'<input id="captureText" class="home-compose-input" type="text" autocomplete="off" aria-label="捕获内容" placeholder="记一条：任务 / 行动 / 笔记…">'
+    +'<button class="home-compose-btn" data-act="captureadd" type="button">捕获<kbd>Enter</kbd></button>'
+    +'</div>'
+    +'<div class="home-compose-hint" id="capturePreview" aria-live="polite">'+capturePreviewHTML(null)+'</div>'
+    +'</div>';
+}
+// 捕获后把焦点还给输入框：连续记几条时不用每次重新点一下。
+function focusCapture(){
+  var el=$('#captureText');
+  if(el&&el.focus){try{el.focus()}catch(e){note('capture.focus')}}
 }
 function captureSubmit(){
   var el=$('#captureText');if(!el)return;
@@ -62,19 +66,19 @@ function captureSubmit(){
   var today=todayStr(),id=uid();
   if(p.inbox){
     data.content.notes.push(inboxNoteFromCapture(p,id,today));
-    scheduleSave();refreshAll();toast('已放入收集箱');
+    scheduleSave();refreshAll();focusCapture();toast('已放入收集箱');
     return;
   }
   if(p.kind==='note'){
     data.content.notes.push({id:id,title:p.title,body:p.body||p.title,kind:'未分类',createdAt:today,updatedAt:nowMs()});
-    scheduleSave();refreshAll();toast('已保存为笔记');
+    scheduleSave();refreshAll();focusCapture();toast('已保存为笔记');
     return;
   }
   var converted=inboxConversion({title:p.title,body:p.body,due:p.due,priority:p.priority},p.kind,id,today);
   if(!converted){toast('无法捕获这条内容');return}
   if(p.kind==='task')data.dev.tasks.push(converted.rec);
   else if(p.kind==='action')data.dev.actions.push(converted.rec);
-  scheduleSave();refreshAll();toast(p.kind==='task'?'已创建任务':'已创建行动');
+  scheduleSave();refreshAll();focusCapture();toast(p.kind==='task'?'已创建任务':'已创建行动');
 }
 function inboxConvertUI(id,target){
   var note=null;
@@ -142,29 +146,103 @@ function executionSummary(doc,today){
   var habitsDone=defs.filter(function(hb){return hb&&_execHasLog(doc,hb.id,today)}).length;
   return {doneToday:doneToday,openNow:executionNowItems(doc,today).length,inbox:inbox,habitsDone:habitsDone,habitsTotal:defs.length};
 }
-function executionPanelHTML(){
-  var today=todayStr(),now=executionNowItems(data,today),timeline=executionTimeline(data,today),sum=executionSummary(data,today);
-  var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
-    +'<h3>今日执行台</h3><p>现在做、今日时间线、日终收尾</p></div></div><div class="sec-body">';
-  h+='<h4 style="margin:0 0 6px">现在做</h4>';
-  if(now.length){
-    h+='<div style="display:grid;gap:4px">'+now.slice(0,8).map(function(x){
-      var btn=x.type==='habit'
-        ?'<button class="nt-tb" data-act="checkin" data-habit="'+esc(x.id)+'">打卡</button>'
-        :'<button class="nt-tb" data-act="execdone" data-type="'+esc(x.type)+'" data-id="'+esc(x.id)+'">完成</button>';
-      return '<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:5px 0">'
-        +'<span><b>'+esc(x.title)+'</b>'+(x.due?' <span class="hint">'+esc(x.due)+'</span>':'')+'</span>'+btn+'</div>';
-    }).join('')+'</div>';
-  }else h+='<p class="hint">现在没有待处理的行动。</p>';
-  h+='<h4 style="margin:14px 0 6px">今日时间线</h4>';
-  h+=timeline.length?('<div style="display:grid;gap:4px">'+timeline.slice(0,12).map(function(x){
-    return '<div style="font-size:13px;border-bottom:1px dashed var(--bd);padding:4px 0"><span class="hint">'+esc(x.label)+'</span> '+esc(x.title)+'</div>';
-  }).join('')+'</div>'):'<p class="hint">今天还没有记录。</p>';
-  h+='<h4 style="margin:14px 0 6px">日终收尾</h4>'
-    +'<p class="hint">完成 '+sum.doneToday+' · 待处理 '+sum.openNow+' · 收集箱 '+sum.inbox+' · 习惯 '+sum.habitsDone+'/'+sum.habitsTotal+'</p>'
-    +'<button class="nt-tb" data-act="dayclose">生成今日收尾</button>';
-  h+='</div></section>';
+// ——— 首页执行台（v132.2 重排）———
+// 三种风格共用这一份 DOM 语义：home-top（日期/统计）→ 捕获 → 现在做 + 今日时间线 + 收集箱 → 日终收尾。
+// 风格只换 .home 容器上的 hs-* class（见 27-home-desk.css），不改数据、不复制渲染逻辑。
+function homeGreeting(){
+  var hr=new Date().getHours();
+  if(hr<5)return '夜深了';
+  if(hr<9)return '早上好';
+  if(hr<12)return '上午好';
+  if(hr<14)return '中午好';
+  if(hr<18)return '下午好';
+  return '晚上好';
+}
+function homeNowHTML(now){
+  var t=todayStr();
+  var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('check')+'现在做</span>'
+    +'<span class="home-panel-c">'+(now.length?(now.length+' 项'):'清空')+'</span></div>';
+  if(!now.length)return h+'<div class="home-empty">现在没有待处理的事。</div>';
+  h+='<div class="home-list">';
+  now.slice(0,5).forEach(function(x){
+    var isH=x.type==='habit',meta='';
+    if(isH)meta='<span>习惯 · 今日待打卡</span>';
+    else{
+      var dc=(x.due&&x.due<t)?'over':(x.due===t?'today':'');
+      meta='<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
+      if(x.priority){
+        var pc=PRIO_COLOR[String(x.priority)]||'';
+        meta+='<span class="home-prio'+(pc?' p-'+pc:'')+'" title="'+esc(String(x.priority))+'"><i></i>'+esc(prioShort(x.priority))+'</span>';
+      }
+    }
+    var act=isH
+      ?'<button class="home-check" data-act="checkin" data-habit="'+esc(x.id)+'" type="button" title="打卡" aria-label="打卡：'+esc(x.title||'')+'">'+ic('check')+'</button>'
+      :'<button class="home-check" data-act="execdone" data-type="'+esc(x.type)+'" data-id="'+esc(x.id)+'" type="button" title="完成" aria-label="完成：'+esc(x.title||'')+'">'+ic('check')+'</button>';
+    h+='<div class="home-item">'+act
+      +'<span class="home-item-main">'
+      +'<button class="home-item-t" data-open="1" data-ds="'+esc(x.type)+'" data-id="'+esc(x.id)+'" type="button">'+esc(x.title||'未命名')+'</button>'
+      +'<span class="home-item-meta">'+meta+'</span></span></div>';
+  });
+  h+='</div>';
+  if(now.length>5)h+='<div class="home-more">还有 '+(now.length-5)+' 项，见下方「今日汇总」</div>';
   return h;
+}
+function homeTimelineHTML(list){
+  var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('clock')+'今日时间线</span>'
+    +'<span class="home-panel-c">'+(list.length?(list.length+' 条'):'空')+'</span></div>';
+  if(!list.length)return h+'<div class="home-empty">今天还没有记录。</div>';
+  h+='<div class="home-tl">';
+  list.slice(0,6).forEach(function(x){
+    var k=(x.kind==='done'||x.kind==='due'||x.kind==='habit')?x.kind:'inbox';
+    h+='<div class="home-tl-row '+k+'"><span class="home-tl-dot"></span>'
+      +'<button class="home-tl-main" data-open="1" data-ds="'+esc(x.type)+'" data-id="'+esc(x.id)+'" type="button">'
+      +'<span class="home-tl-label">'+esc(x.label)+'</span>'
+      +'<span class="home-tl-t">'+esc(x.title||'未命名')+'</span></button></div>';
+  });
+  h+='</div>';
+  if(list.length>6)h+='<div class="home-more">还有 '+(list.length-6)+' 条，见下方「今日汇总」</div>';
+  return h;
+}
+function inboxPanelHTML(list){
+  var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('db')+'收集箱</span>'
+    +'<span class="home-panel-c">'+(list.length?(list.length+' 条待整理'):'空')+'</span></div>';
+  if(!list.length)return h+'<div class="home-empty">收集箱是空的。低置信度的捕获会先落到这里。</div>';
+  h+='<div class="home-inbox-list">';
+  list.forEach(function(n){
+    h+='<div class="home-inbox-item">'
+      +'<button class="home-inbox-t" data-open="1" data-ds="note" data-id="'+esc(n.id)+'" type="button" title="打开这条笔记">'+esc(n.title||'未命名')+'</button>'
+      +'<span class="home-inbox-acts">'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="task" data-id="'+esc(n.id)+'" type="button" title="转成任务">任务</button>'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="action" data-id="'+esc(n.id)+'" type="button" title="转成行动">行动</button>'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="idea" data-id="'+esc(n.id)+'" type="button" title="转成选题">选题</button>'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="note" data-id="'+esc(n.id)+'" type="button" title="标为普通笔记">笔记</button>'
+      +'</span></div>';
+  });
+  return h+'</div>';
+}
+function homeCloseHTML(sum){
+  return '<div class="home-close">'
+    +'<div class="home-close-main"><b>日终收尾</b><span>完成 '+sum.doneToday+' · 待处理 '+sum.openNow+' · 收集箱 '+sum.inbox+' · 习惯 '+sum.habitsDone+'/'+sum.habitsTotal+'</span></div>'
+    +'<button class="home-close-btn" data-act="dayclose" type="button">生成今日收尾</button></div>';
+}
+function homeDeskHTML(){
+  var today=todayStr(),style=homeStylePref();
+  var now=executionNowItems(data,today),timeline=executionTimeline(data,today),sum=executionSummary(data,today),inbox=inboxNotes();
+  var h='<section class="home hs-'+style+'" data-hs="'+style+'">';
+  h+='<header class="home-top"><div class="home-day">'
+    +'<h1 class="home-day-date">'+esc(topDateStr())+'</h1><span class="home-day-hi">'+homeGreeting()+'</span></div>'
+    +'<div class="home-figures">'
+    +'<span class="home-fig"><b>'+sum.doneToday+'</b><small>今日完成</small></span>'
+    +'<span class="home-fig"><b>'+sum.openNow+'</b><small>待处理</small></span>'
+    +'<span class="home-fig"><b>'+sum.inbox+'</b><small>收集箱</small></span>'
+    +'<span class="home-fig"><b>'+sum.habitsDone+'/'+sum.habitsTotal+'</b><small>习惯</small></span>'
+    +'</div></header>';
+  h+=capturePanelHTML();
+  h+='<div class="home-main"><section class="home-panel home-now">'+homeNowHTML(now)+'</section>'
+    +'<div class="home-side"><section class="home-panel home-timeline">'+homeTimelineHTML(timeline)+'</section>'
+    +'<section class="home-panel home-inbox">'+inboxPanelHTML(inbox)+'</section></div></div>';
+  h+=homeCloseHTML(sum);
+  return h+'</section>';
 }
 function completeNow(type,id){
   var today=todayStr();

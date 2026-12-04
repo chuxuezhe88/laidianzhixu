@@ -32,8 +32,8 @@ android {
         applicationId = "com.xiren.worklife"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1320000
-        versionName = "132.0.0"
+        versionCode = 1320002
+        versionName = "132.2.0"
     }
 
     buildFeatures {

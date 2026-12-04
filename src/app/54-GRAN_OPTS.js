@@ -247,7 +247,6 @@ function viewBodyHTML(p,v){
 //   竖排 1×N；命令条 / 快速新增按钮（home 专用）保留在主区上方。
 function bodyHTML(p,v){
   var h='';
-  if(p.id==='home')h+=capturePanelHTML()+executionPanelHTML();
   if(p.id==='quality')h+=qualityHeadHTML();   // 【v85】属性面板并入页头
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
@@ -331,16 +330,29 @@ function renderTop(){
   var icn=$('#topIcon');if(icn)icn.innerHTML=ic(p.icon);
 }
 function renderPage(){
-  var p=pageOf(ui.page),v=curView();
-  var h='<div class="page-header"><div class="page-heading">';
-  if(p.eyebrow)h+='<span class="eyebrow">'+esc(p.eyebrow)+'</span>';
-  h+='<h1>'+esc(p.label)+'</h1>';
-  if(p.desc)h+='<p>'+esc(p.desc)+'</p>';
-  h+='</div>';
-  h+='</div>';
-  h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
-  $('#ntPage').innerHTML=h;
-
+  var p=pageOf(ui.page),v=curView(),h='';
+  // 【v132.2】仪表盘不再渲染通用 page-header：首页自己有日条（日期/问候/今日统计），
+  //   两套大标题叠在一起只会互相抢层级。其余页面仍用通用页头。
+  if(p.id!=='home'){
+    h+='<div class="page-header"><div class="page-heading">';
+    if(p.eyebrow)h+='<span class="eyebrow">'+esc(p.eyebrow)+'</span>';
+    h+='<h1>'+esc(p.label)+'</h1>';
+    if(p.desc)h+='<p>'+esc(p.desc)+'</p>';
+    h+='</div></div>';
+  }
+  if(p.id==='home'){
+    h+=homeDeskHTML();
+    h+='<div class="home-summary-head"><span>今日汇总</span><span class="home-summary-note">筛选只作用于下面这一块</span></div>';
+    h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
+  }else{
+    h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
+  }
+  var el=$('#ntPage');
+  el.innerHTML=h;
+  if(el.classList){
+    if(p.id==='home')el.classList.add('home-live');
+    else el.classList.remove('home-live');
+  }
 }
 function pickIcon(f){
   if(f.calc)return 'chart';

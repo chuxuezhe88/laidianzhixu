@@ -176,6 +176,12 @@ function onChange(e){
 }
 function onInput(e){
   var el=e.target;if(!el.getAttribute)return;
+  // 【v132.2】首页捕获：输入时只刷新预览 chips，不重绘（不打断 IME / 不丢焦点）。
+  if(el.id==='captureText'){
+    var cpBox=$('#capturePreview');
+    if(cpBox)cpBox.innerHTML=capturePreviewHTML(parseCapture(el.value,todayStr()));
+    return;
+  }
   // 【多值字段搜索】只重绘该字段的芯片容器，**不动整个弹窗**——
   // 整块 innerHTML 重写会让输入框失焦、IME 中文输入被打断（每敲一个字就丢焦点）。
   var tq=el.getAttribute&&el.getAttribute('data-tagq');
@@ -230,6 +236,10 @@ function onInput(e){
 }
 function onKeydown(e){
   if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();ui.modal={type:'search'};renderModal();return}
+  // 【v132.2】首页捕获框：Enter 即捕获；输入法组合中的 Enter 不拦截。
+  if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.id==='captureText'){
+    e.preventDefault();captureSubmit();return;
+  }
   // 【滴答式改造】列表顶部快捷输入条：回车即建记录
   if(e.key==='Enter'&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-qadd')){
     e.preventDefault();

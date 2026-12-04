@@ -46,3 +46,37 @@ function bindSystemTheme(){
   }catch(e){note('theme.bind')}
 }
 function getTheme(){return effectiveTheme(themePref());}
+
+// ============================================================================
+// 【v132.2】首页风格：与「颜色」正交的第三个外观偏好，只决定仪表盘的排版。
+//   · 三档共用同一份执行台数据（executionNowItems / executionTimeline / executionSummary），
+//     只换容器 class → 不复制数据、不新增页签；
+//   · 偏好写 localStorage（不进 data.settings）：换风格不该触发保存数据/同步；
+//   · 非法值一律回落 flow（默认极简；与颜色三档同一套「未知值不崩」口径）。
+var HOME_STYLE_KEY='wb_xiren_home_style_v1';
+var HOME_STYLE_OPTS=[
+  {v:'desk',label:'指挥台',icon:'panel',desc:'两栏：现在做在左，时间线在右'},
+  {v:'cards',label:'卡片墙',icon:'db',desc:'三张卡片并排，一屏看全'},
+  {v:'flow',label:'极简',icon:'page',desc:'单列窄版，只有文字和分隔线'}
+];
+function normalizeHomeStyle(v){return (v==='desk'||v==='cards')?v:'flow'}
+function homeStylePref(){
+  var v='';
+  try{v=localStorage.getItem(HOME_STYLE_KEY)||''}catch(e){note('home.style.read')}
+  return normalizeHomeStyle(v);
+}
+function homeStyleLabel(v){
+  var s=normalizeHomeStyle(v),lab='极简';
+  HOME_STYLE_OPTS.forEach(function(o){if(o.v===s)lab=o.label});
+  return lab;
+}
+function applyHomeStyle(v){
+  try{document.documentElement.setAttribute('data-home-style',normalizeHomeStyle(v))}catch(e){note('home.style.apply')}
+}
+function setHomeStylePref(v){
+  var s=normalizeHomeStyle(v);
+  // 写入统一走 lsSet()：全站 setItem 只允许出现在 lsSet 里一次（_qa/data.js S5）。
+  if(!lsSet(HOME_STYLE_KEY,s))pushErr('home.style.save',new Error('localStorage 写入失败'));
+  applyHomeStyle(s);
+  return s;
+}

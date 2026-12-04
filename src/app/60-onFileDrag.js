@@ -224,6 +224,19 @@ function dispatchAction(a,act){
     toast('颜色：'+(tpv==='light'?'浅色':(tpv==='auto'?'跟随系统':'深色')));
     return;
   }
+  // 【v132.2】首页风格三档：与颜色同款局部更新 —— 只切卡片选中态与根属性，不整页重绘。
+  if(a==='hstyle'){
+    var hsv=setHomeStylePref(act.getAttribute('data-v'));
+    var hcards=document.querySelectorAll('.style-opt');
+    for(var hci=0;hci<hcards.length;hci++){
+      var hon=(hcards[hci].getAttribute('data-v')===hsv);
+      if(hon)hcards[hci].classList.add('on');else hcards[hci].classList.remove('on');
+      hcards[hci].setAttribute('aria-pressed',hon?'true':'false');
+    }
+    var hsNow=$('#styleNow');if(hsNow)hsNow.textContent=homeStyleLabel(hsv);
+    toast('风格：'+homeStyleLabel(hsv)+' · 回仪表盘查看');
+    return;
+  }
   if(a==='savename'){data.settings.name=(($('#setName')||{}).value||'').trim()||APP_NAME;scheduleSave();refreshAll();toast('名称已保存');return}
   // 【v71·设置页 · 账户与安全】复制本机设备号（DEV_PREFIX 只读，不能改——改了等于换设备身份）
   if(a==='setcopydev'){copyDeviceId();return}

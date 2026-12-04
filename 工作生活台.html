@@ -710,6 +710,235 @@ select.npin{cursor:pointer}
 .nt-sysmeta-grid .k{white-space:nowrap}
 .nt-sysmeta-grid .v{color:var(--tx2);white-space:nowrap}
 @media(max-width:820px){.nt-sysmeta{justify-content:flex-start}.nt-sysmeta-grid{text-align:left;max-width:100%}}
+/* ============================================================================
+   v132.2 首页「指挥台」：一条日 → 一个捕获口 → 现在做 / 时间线 / 收集箱 → 日终收尾。
+   设计约定：
+     · 只用现有 Notion 令牌（--bg/--surface/--bd/--blue…），不新增色板；
+     · 层级靠分隔线和留白，不再卡片套卡片；卡片感只在「卡片墙」风格里出现；
+     · 三种风格 = .home.hs-desk / .hs-cards / .hs-flow，同一份 DOM，只换排版；
+     · 断点 820px 统一塌成单列（与全站移动端断点一致）。
+   ============================================================================ */
+
+/* —— 顶部日条：日期 + 问候 + 今日四个数 —— */
+.home{min-width:0;margin:0 0 22px;color:var(--tx)}
+.home-top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:0 2px 16px;border-bottom:1px solid var(--bd)}
+.home-day{display:flex;align-items:baseline;gap:12px;min-width:0}
+.home-day-date{font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--tx);margin:0}
+.home-day-hi{font-size:12px;color:var(--tx2)}
+.home-figures{display:flex;align-items:flex-end;gap:26px}
+.home-fig{display:flex;flex-direction:column;align-items:flex-end;gap:0;min-width:0}
+.home-fig b{font-size:17px;font-weight:600;line-height:1.25;color:var(--tx);font-variant-numeric:tabular-nums}
+.home-fig small{font-size:11px;line-height:1.3;color:var(--tx2);white-space:nowrap}
+
+/* —— 捕获：单行输入 + 解析预览（预览只换 chips，不重绘输入框）—— */
+.home-composer{margin:16px 0 0}
+.home-compose{display:flex;align-items:center;gap:10px;min-height:48px;padding:3px 5px 3px 14px;border:1px solid var(--bd2);border-radius:10px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.home-compose:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluebg)}
+.home-compose-ic{display:inline-flex;flex:0 0 auto;color:var(--tx3)}
+.home-compose-ic .ic{width:16px;height:16px}
+.home-compose-input{flex:1 1 auto;min-width:0;width:100%;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:14px;line-height:1.45;padding:11px 0}
+.home-compose-input::placeholder{color:var(--tx3)}
+.home-compose-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;background:var(--blue);color:var(--bg);font:inherit;font-size:13px;font-weight:500;padding:8px 12px;cursor:pointer}
+.home-compose-btn:hover{filter:brightness(1.05)}
+.home-compose-btn kbd{font:inherit;font-size:10px;font-weight:400;opacity:.72;border:1px solid currentColor;border-radius:3px;padding:0 4px;line-height:1.5}
+.home-compose-hint{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:24px;padding:7px 4px 0;font-size:11px;line-height:1.5;color:var(--tx2)}
+.cap-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:4px;background:var(--graybg);color:var(--tx2);font-size:11px;line-height:1.7;white-space:nowrap}
+.cap-chip.k-task{background:var(--bluebg);color:var(--blue)}
+.cap-chip.k-action{background:var(--greenbg);color:var(--green)}
+.cap-chip.k-note{background:var(--purplebg);color:var(--purple)}
+.cap-chip.warn{background:var(--amberbg);color:var(--amber)}
+
+/* —— 正文：左「现在做」 / 右「时间线 + 收集箱」—— */
+.home-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr);margin-top:18px;border-top:1px solid var(--bd);align-items:stretch}
+.home-panel{min-width:0;padding:16px 0 2px}
+.home-now{padding-right:26px;border-right:1px solid var(--bd)}
+.home-side{display:flex;flex-direction:column;min-width:0;padding-left:26px}
+.home-side .home-panel{padding-top:16px}
+.home-inbox{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.home-panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.home-panel-t{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--tx)}
+.home-panel-t .ic{width:14px;height:14px;color:var(--tx3)}
+.home-panel-c{font-size:11px;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.home-empty{padding:8px 0 4px;font-size:12px;line-height:1.6;color:var(--tx2)}
+.home-more{padding-top:8px;font-size:11px;line-height:1.5;color:var(--tx2)}
+
+/* 现在做：圆圈一键完成，标题可打开详情 */
+.home-list{display:flex;flex-direction:column}
+.home-item{display:flex;align-items:flex-start;gap:11px;padding:9px 0;border-bottom:1px solid var(--bd);min-width:0}
+.home-item:last-child{border-bottom:0;padding-bottom:2px}
+.home-check{position:relative;flex:0 0 18px;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--bd2);border-radius:50%;background:transparent;color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:inherit;transition:border-color .12s,color .12s,background .12s}
+.home-check:after{content:"";position:absolute;left:-8px;right:-8px;top:-8px;bottom:-8px;border-radius:50%}
+.home-check .ic{width:11px;height:11px}
+.home-check:hover{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.home-check:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.home-item-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.home-item-t{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:var(--tx);font:inherit;font-size:14px;line-height:1.45;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-item-t:hover{color:var(--blue)}
+.home-item-t:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+.home-item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:15px;font-size:11px;color:var(--tx2)}
+.home-item-meta .today{color:var(--amber)}
+.home-item-meta .over{color:var(--red)}
+.home-prio{display:inline-flex;align-items:center;gap:4px;color:var(--tx2);white-space:nowrap}
+.home-prio i{width:5px;height:5px;border-radius:2px;background:var(--tx3)}
+.home-prio.p-red i{background:var(--red)}
+.home-prio.p-warn i{background:var(--amber)}
+.home-prio.p-green i{background:var(--green)}
+.home-prio.p-blue i{background:var(--blue)}
+
+/* 今日时间线：状态点 + 类别 + 标题；整行可点开记录 */
+.home-tl{display:flex;flex-direction:column}
+.home-tl-row{display:flex;align-items:baseline;gap:8px;min-width:0}
+.home-tl-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--tx3);align-self:center}
+.home-tl-row.done .home-tl-dot{background:var(--green)}
+.home-tl-row.due .home-tl-dot{background:var(--amber)}
+.home-tl-row.habit .home-tl-dot{background:var(--blue)}
+.home-tl-row.inbox .home-tl-dot{background:var(--purple)}
+.home-tl-main{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:8px;margin:0;padding:6px 0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit;border-radius:4px}
+.home-tl-main:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.home-tl-label{flex:0 0 52px;font-size:11px;color:var(--tx2);white-space:nowrap}
+.home-tl-t{min-width:0;flex:1 1 auto;font-size:13px;line-height:1.5;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-tl-main:hover .home-tl-t{color:var(--tx)}
+.home-tl-row.done .home-tl-t{color:var(--tx3);text-decoration:line-through}
+
+/* 收集箱：转换动作平时压低，悬停/聚焦时露出（触屏常显，见 820 断点） */
+.home-inbox-list{display:flex;flex-direction:column}
+.home-inbox-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);min-width:0}
+.home-inbox-item:last-child{border-bottom:0}
+.home-inbox-t{flex:1 1 auto;min-width:0;border:0;background:none;margin:0;padding:0;font:inherit;font-size:13px;line-height:1.45;color:var(--tx);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-inbox-t:hover{color:var(--blue)}
+.home-inbox-t:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
+.home-inbox-acts{display:inline-flex;align-items:center;gap:1px;flex:0 0 auto;opacity:.45;transition:opacity .12s}
+.home-inbox-item:hover .home-inbox-acts,.home-inbox-item:focus-within .home-inbox-acts{opacity:1}
+.home-inbox-btn{border:0;background:transparent;color:var(--tx2);font:inherit;font-size:11px;line-height:1.6;padding:2px 5px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.home-inbox-btn:hover{background:var(--hover-2);color:var(--tx)}
+.home-inbox-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* 日终收尾：一条底栏，不再是又一张大卡 */
+.home-close{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px;padding:14px 0 0;border-top:1px solid var(--bd)}
+.home-close-main{display:flex;align-items:baseline;gap:10px;min-width:0}
+.home-close-main b{font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap}
+.home-close-main span{font-size:11px;line-height:1.5;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-close-btn{flex:0 0 auto;border:1px solid var(--bd2);background:transparent;color:var(--tx2);border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
+.home-close-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+
+/* —— 今日汇总：与执行台的分界标题（筛选条只作用于下面这一块）—— */
+.home-summary-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:var(--tx2);font-size:11px}
+.home-summary-head>span:first-child{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)}
+.home-summary-note{font-size:11px;color:var(--tx2)}
+.home-summary-head:after{content:"";flex:1;height:1px;background:var(--bd)}
+#ntPage.home-live .nt-vtabs{margin-top:0}
+/* 极简风格：窄栏要对齐，汇总区也收进同一条 780px 阅读列（否则半页空白） */
+:root[data-home-style="flow"] #ntPage.home-live > .home-summary-head,
+:root[data-home-style="flow"] #ntPage.home-live > .nt-vtabs,
+:root[data-home-style="flow"] #ntPage.home-live > .nt-tool,
+:root[data-home-style="flow"] #ntPage.home-live > .page-grid{max-width:780px;margin-left:auto;margin-right:auto}
+
+/* ============================================================================
+   风格一：指挥台（默认） —— 上面的基础规则即是。
+   风格二：卡片墙 —— 三张等宽卡片，统计也变成小卡片。
+   ============================================================================ */
+.home.hs-cards .home-top{border-bottom:0;padding-bottom:8px}
+.home.hs-cards .home-figures{gap:8px}
+.home.hs-cards .home-fig{align-items:flex-start;padding:7px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--surface)}
+.home.hs-cards .home-fig b{font-size:16px}
+.home.hs-cards .home-composer{margin-top:12px}
+.home.hs-cards .home-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;border-top:0;align-items:start}
+.home.hs-cards .home-side{display:contents}
+.home.hs-cards .home-panel{padding:14px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--surface)}
+.home.hs-cards .home-now{padding-right:16px;border-right:1px solid var(--bd)}
+.home.hs-cards .home-inbox{margin-top:0;padding-top:14px;border-top:1px solid var(--bd)}
+.home.hs-cards .home-close{margin-top:14px;border-top:0;padding-top:0}
+
+/* ============================================================================
+   风格三：极简 —— 窄单列、无卡片、用分隔线组织；捕获框只留下划线。
+   ============================================================================ */
+.home.hs-flow{max-width:780px;margin-left:auto;margin-right:auto}
+.home.hs-flow .home-top{border-bottom:0;padding-bottom:6px}
+.home.hs-flow .home-day-date{font-size:21px}
+.home.hs-flow .home-figures{gap:18px}
+.home.hs-flow .home-composer{margin-top:10px}
+.home.hs-flow .home-compose{border:0;border-bottom:1px solid var(--bd2);border-radius:0;background:transparent;padding-left:0;padding-right:0}
+.home.hs-flow .home-compose:focus-within{box-shadow:none;border-color:var(--blue)}
+.home.hs-flow .home-main{display:block;margin-top:14px;border-top:1px solid var(--bd)}
+.home.hs-flow .home-now{padding:16px 0 10px;border-right:0}
+.home.hs-flow .home-side{display:block;padding-left:0}
+.home.hs-flow .home-timeline{padding:14px 0 8px;border-top:1px solid var(--bd)}
+.home.hs-flow .home-inbox{margin-top:0;padding:14px 0 8px;border-top:1px solid var(--bd)}
+.home.hs-flow .home-close{margin-top:6px}
+
+/* ============================================================================
+   外观 → 风格选择卡：缩略图是 CSS 画的排版骨骼（不截图、不引外链）。
+   ============================================================================ */
+.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.style-opt{flex-direction:column;align-items:stretch;gap:10px;padding:10px;text-align:left}
+.style-opt:hover{border-color:var(--blue);background:var(--bg)}
+.style-opt.on{border-color:var(--blue);background:var(--bluebg)}
+.style-opt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.style-opt .quick-tx{gap:1px;width:100%}
+.style-opt .quick-tx strong{font-size:13px}
+.style-opt .quick-tx small{white-space:normal;line-height:1.45}
+.style-thumb{display:grid;gap:3px;width:100%;height:72px;padding:6px;border:1px solid var(--bd2);border-radius:7px;background:var(--bg2);overflow:hidden;transition:border-color .12s}
+.style-opt.on .style-thumb{border-color:var(--blue)}
+.style-thumb i{display:block;min-width:0;min-height:0;border-radius:2px;background:var(--bd2)}
+.style-thumb .t3{background:var(--blue);opacity:.5}
+.th-desk{grid-template-columns:1.5fr 1fr;grid-template-rows:repeat(5,1fr);grid-template-areas:"h h" "c c" "n t" "n i" "f f"}
+.th-desk .t1{grid-area:h}
+.th-desk .t2{grid-area:c}
+.th-desk .t3{grid-area:n}
+.th-desk .t4{grid-area:t}
+.th-desk .t5{grid-area:i}
+.th-desk .t6{grid-area:f}
+.th-cards{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);grid-template-areas:"h h h" "c c c" "a b d" "f f f"}
+.th-cards .t1{grid-area:h}
+.th-cards .t2{grid-area:c}
+.th-cards .t3{grid-area:a}
+.th-cards .t4{grid-area:b}
+.th-cards .t5{grid-area:d}
+.th-cards .t6{grid-area:f}
+.th-flow{grid-template-columns:1fr;grid-template-rows:repeat(6,1fr);grid-template-areas:"h" "c" "l1" "l2" "l3" "f"}
+.th-flow .t1{grid-area:h}
+.th-flow .t2{grid-area:c}
+.th-flow .t3{grid-area:l1}
+.th-flow .t4{grid-area:l2}
+.th-flow .t5{grid-area:l3}
+.th-flow .t6{grid-area:f}
+
+/* ============================================================================
+   窄屏：所有风格统一塌成单列；触屏没有 hover，收集箱的转换动作常显。
+   ============================================================================ */
+@media(max-width:1080px){
+  /* 三栏卡片在 1024 附近只有 ~220px 宽：收集箱标题让位给转换动作时会被截成两三个字，
+     改为标题独占一行、动作另起一行。只作用于卡片墙，不影响默认两栏。 */
+  .home.hs-cards .home-inbox-item{flex-wrap:wrap;row-gap:2px}
+  .home.hs-cards .home-inbox-t{flex:1 1 100%}
+  .home.hs-cards .home-inbox-acts{width:100%;justify-content:flex-end;opacity:1}
+}
+@media(max-width:820px){
+  .home-top{gap:10px 16px;padding-bottom:12px}
+  .home-day-date{font-size:20px}
+  .home-figures{gap:18px;flex-wrap:wrap}
+  .home-compose-input{font-size:16px}
+  .home-main{grid-template-columns:minmax(0,1fr)}
+  .home-now{padding-right:0;border-right:0}
+  .home-side{padding-left:0;margin-top:6px;border-top:1px solid var(--bd)}
+  .home-side .home-panel{padding-top:14px}
+  .home.hs-cards .home-figures{gap:8px}
+  .home.hs-cards .home-main{grid-template-columns:minmax(0,1fr);gap:10px}
+  .home.hs-cards .home-side{display:block;padding-left:0;margin-top:0;border-top:0}
+  .home.hs-flow{max-width:none;margin-left:0;margin-right:0}
+  .home-close{flex-wrap:wrap;align-items:flex-start}
+  .home-close-main{display:block}
+  .home-close-main span{display:block;white-space:normal;margin-top:2px}
+  .home-inbox-acts{opacity:1}
+  .home-tl-label{flex-basis:48px}
+  .style-grid{grid-template-columns:1fr}
+}
+/* 760 以下再收一档：统计与时间线类别缩紧，给标题留出宽度 */
+@media(max-width:760px){
+  .home-day{gap:8px}
+  .home-figures{gap:14px}
+  .home-tl-label{flex-basis:44px}
+}
 </style>
 <!-- 防闪烁：首帧前同步应用外观偏好（唯一职责，无其它逻辑） -->
 <!-- 【v84】首帧同步应用颜色偏好：读 wb_xiren_theme_v1 → 归一化 → auto 时问系统 → 同时落 appearance+theme。
@@ -7288,12 +7517,19 @@ function qualityTrendHTML(){
   return '<div style="border:1px solid var(--bd);border-radius:10px;padding:14px;margin-top:14px">'
     +'<div class="hint" style="margin-bottom:8px">属性总分趋势（近 30 天）</div>'+qualTrendSVG(30)+'</div>';
 }
+// 风格卡的缩略排版图：只用 CSS 画“骨骼”，不截图、不引外链。
+//   t1=顶部日条 / t2=捕获 / t3~t5=正文块 / t6=底部；具体格线由 27-home-desk.css 按风格给。
+function styleThumbHTML(v){
+  var h='<span class="style-thumb th-'+esc(v)+'" aria-hidden="true">';
+  for(var i=1;i<=6;i++)h+='<i class="t'+i+'"></i>';
+  return h+'</span>';
+}
 function setAppearHTML(){
   // 【v84·颜色三态】「主题」改名「颜色」，三档可点（用户拍板）。
   //   三张卡的顺序/文案/图标全部取自 THEME_OPTS —— 不要在模板里再写一份，
   //   否则加一档时两处必漂移。
   //   外观固定为 Notion 笔记，保持只读说明卡；不再提供流光玻璃皮肤。
-  var tp=themePref(),h='';
+  var tp=themePref(),hs=homeStylePref(),h='';
   h+='<section class="sec-card" style="margin-bottom:16px">'
     +'<div class="sec-head"><div class="sec-tx"><h3>颜色</h3><p>深色 / 浅色 / 跟随系统</p></div></div>'
     +'<div class="sec-body"><div class="quick-grid appear-grid">';
@@ -7306,6 +7542,20 @@ function setAppearHTML(){
   });
   h+='</div><p class="hint" style="margin-top:10px">'
     +'「跟随系统」会随操作系统的亮色 / 暗色自动切换。仅影响外观，不影响数据。</p></div></section>';
+  // 【v132.2】风格：第三档外观偏好，顺序/文案/缩略图全部取自 HOME_STYLE_OPTS。
+  //   选中只写 localStorage 并切 .home 的排版 class，不改数据、不刷新整页。
+  h+='<section class="sec-card" style="margin-bottom:16px">'
+    +'<div class="sec-head"><div class="sec-tx"><h3>风格</h3><p>首页排版方式；三档共用同一份数据</p></div></div>'
+    +'<div class="sec-body"><div class="style-grid">';
+  HOME_STYLE_OPTS.forEach(function(o){
+    var son=(o.v===hs);
+    h+='<button class="quick-card style-opt'+(son?' on':'')+'" data-act="hstyle" data-v="'+o.v+'"'
+      +' aria-pressed="'+(son?'true':'false')+'">'
+      +styleThumbHTML(o.v)
+      +'<span class="quick-tx"><strong>'+esc(o.label)+'</strong><small>'+esc(o.desc)+'</small></span></button>';
+  });
+  h+='</div><p class="hint" style="margin-top:10px">当前：<b id="styleNow">'+esc(homeStyleLabel(hs))+'</b>。'
+    +'选中即保存，回「仪表盘」即可看到新排版。仅影响外观，不影响数据。</p></div></section>';
   h+='<section class="sec-card" style="margin-bottom:16px">'
     +'<div class="sec-head"><div class="sec-tx"><h3>外观</h3><p>固定 Notion 笔记模式</p></div></div>'
     +'<div class="sec-body"><div class="quick-grid appear-grid">'
@@ -7313,7 +7563,7 @@ function setAppearHTML(){
     +'<span class="quick-ic">'+ic('page')+'</span>'
     +'<span class="quick-tx"><strong>Notion 笔记</strong><small>中性底色 + 细线框 + 无玻璃模糊</small></span></div>'
     +'</div><p class="hint" style="margin-top:10px">'
-    +'界面固定 Notion 笔记模式；亮 / 暗由上方「颜色」决定。仅影响外观，不影响数据。</p></div></section>'
+    +'基础皮肤固定为 Notion 笔记：亮 / 暗由上方「颜色」决定，首页排版由上方「风格」决定。仅影响外观，不影响数据。</p></div></section>'
     +'<div class="row">工作台名称 <input class="nt-tsel" id="setName" value="'+esc(data.settings.name||'')+'"><button class="nt-new" data-act="savename">保存名称</button></div>'
     +'<div class="row" style="margin-top:16px"><button class="nt-tb" data-act="clearsample" style="border:1px solid var(--bd2);padding:5px 12px">清空示例数据</button><span class="hint">只删示例，你自己录入的内容不受影响</span></div>';
   return h;
@@ -7742,30 +7992,34 @@ function inboxConversion(note,target,id,today){
 function inboxNotes(){
   return (data.content.notes||[]).filter(function(n){return n&&!isGone(n)&&n.kind==='收集箱'});
 }
-function capturePanelHTML(){
-  var list=inboxNotes();
-  var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
-    +'<h3>捕获</h3><p>一条文本 → 任务 / 行动 / 笔记；不确定的内容先进入收集箱</p></div></div><div class="sec-body">'
-    +'<div class="row" style="align-items:flex-start;gap:8px">'
-    +'<textarea id="captureText" class="npin" data-autofocus="1" rows="2" placeholder="例如：明天 写周报 #工作 !重要且紧急；或 记一下：想读《深度工作》" style="flex:1;min-height:52px"></textarea>'
-    +'<button class="nt-new" data-act="captureadd">捕获</button></div>'
-    +'<p class="hint" style="margin-top:6px">低置信度内容不会自动变成任务，只进收集箱。</p>';
-  if(list.length){
-    h+='<div style="display:grid;gap:6px;margin-top:12px">'+list.map(function(n){
-      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--bd);padding:6px 0">'
-        +'<div><b>'+esc(n.title||'')+'</b>'+(n.body&&n.body!==n.title?('<div class="hint">'+esc(n.body)+'</div>'):'')+'</div>'
-        +'<span style="display:flex;gap:4px;flex-wrap:wrap">'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="task" data-id="'+esc(n.id)+'">转任务</button>'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="action" data-id="'+esc(n.id)+'">转行动</button>'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="idea" data-id="'+esc(n.id)+'">转选题</button>'
-        +'<button class="nt-tb" data-act="inboxconvert" data-target="note" data-id="'+esc(n.id)+'">转笔记</button>'
-        +'</span></div>';
-    }).join('')+'</div>';
-  }else{
-    h+='<p class="hint" style="margin-top:10px">收集箱为空。</p>';
-  }
-  h+='</div></section>';
+// 捕获预览：把 parseCapture 的结果翻成 chips。纯函数（输入已解析对象，输出 HTML），
+// 供输入时局部刷新 —— 不整页重绘，避免打断中文输入法。
+function capturePreviewHTML(p){
+  if(!p)return '<span>支持 #标签 / 明天 / !重要且紧急；低置信度只进收集箱</span>';
+  if(p.inbox)return '<span class="cap-chip warn">收集箱</span>'
+    +'<span>低置信度：先收着，之后再归到任务 / 行动</span>';
+  var lab={task:'任务',action:'行动',note:'笔记'}[p.kind]||'笔记';
+  var h='<span class="cap-chip k-'+esc(p.kind)+'">'+esc(lab)+'</span>';
+  if(p.due)h+='<span class="cap-chip">截止 '+esc(mmdd(p.due))+'</span>';
+  if(p.priority)h+='<span class="cap-chip">'+esc(p.priority)+'</span>';
+  (p.tags||[]).forEach(function(t){h+='<span class="cap-chip">#'+esc(t)+'</span>'});
+  h+='<span>按 Enter 直接捕获</span>';
   return h;
+}
+function capturePanelHTML(){
+  return '<div class="home-composer">'
+    +'<div class="home-compose">'
+    +'<span class="home-compose-ic">'+ic('pen')+'</span>'
+    +'<input id="captureText" class="home-compose-input" type="text" autocomplete="off" aria-label="捕获内容" placeholder="记一条：任务 / 行动 / 笔记…">'
+    +'<button class="home-compose-btn" data-act="captureadd" type="button">捕获<kbd>Enter</kbd></button>'
+    +'</div>'
+    +'<div class="home-compose-hint" id="capturePreview" aria-live="polite">'+capturePreviewHTML(null)+'</div>'
+    +'</div>';
+}
+// 捕获后把焦点还给输入框：连续记几条时不用每次重新点一下。
+function focusCapture(){
+  var el=$('#captureText');
+  if(el&&el.focus){try{el.focus()}catch(e){note('capture.focus')}}
 }
 function captureSubmit(){
   var el=$('#captureText');if(!el)return;
@@ -7774,19 +8028,19 @@ function captureSubmit(){
   var today=todayStr(),id=uid();
   if(p.inbox){
     data.content.notes.push(inboxNoteFromCapture(p,id,today));
-    scheduleSave();refreshAll();toast('已放入收集箱');
+    scheduleSave();refreshAll();focusCapture();toast('已放入收集箱');
     return;
   }
   if(p.kind==='note'){
     data.content.notes.push({id:id,title:p.title,body:p.body||p.title,kind:'未分类',createdAt:today,updatedAt:nowMs()});
-    scheduleSave();refreshAll();toast('已保存为笔记');
+    scheduleSave();refreshAll();focusCapture();toast('已保存为笔记');
     return;
   }
   var converted=inboxConversion({title:p.title,body:p.body,due:p.due,priority:p.priority},p.kind,id,today);
   if(!converted){toast('无法捕获这条内容');return}
   if(p.kind==='task')data.dev.tasks.push(converted.rec);
   else if(p.kind==='action')data.dev.actions.push(converted.rec);
-  scheduleSave();refreshAll();toast(p.kind==='task'?'已创建任务':'已创建行动');
+  scheduleSave();refreshAll();focusCapture();toast(p.kind==='task'?'已创建任务':'已创建行动');
 }
 function inboxConvertUI(id,target){
   var note=null;
@@ -7854,29 +8108,103 @@ function executionSummary(doc,today){
   var habitsDone=defs.filter(function(hb){return hb&&_execHasLog(doc,hb.id,today)}).length;
   return {doneToday:doneToday,openNow:executionNowItems(doc,today).length,inbox:inbox,habitsDone:habitsDone,habitsTotal:defs.length};
 }
-function executionPanelHTML(){
-  var today=todayStr(),now=executionNowItems(data,today),timeline=executionTimeline(data,today),sum=executionSummary(data,today);
-  var h='<section class="sec-card" style="margin-bottom:16px"><div class="sec-head"><div class="sec-tx">'
-    +'<h3>今日执行台</h3><p>现在做、今日时间线、日终收尾</p></div></div><div class="sec-body">';
-  h+='<h4 style="margin:0 0 6px">现在做</h4>';
-  if(now.length){
-    h+='<div style="display:grid;gap:4px">'+now.slice(0,8).map(function(x){
-      var btn=x.type==='habit'
-        ?'<button class="nt-tb" data-act="checkin" data-habit="'+esc(x.id)+'">打卡</button>'
-        :'<button class="nt-tb" data-act="execdone" data-type="'+esc(x.type)+'" data-id="'+esc(x.id)+'">完成</button>';
-      return '<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:5px 0">'
-        +'<span><b>'+esc(x.title)+'</b>'+(x.due?' <span class="hint">'+esc(x.due)+'</span>':'')+'</span>'+btn+'</div>';
-    }).join('')+'</div>';
-  }else h+='<p class="hint">现在没有待处理的行动。</p>';
-  h+='<h4 style="margin:14px 0 6px">今日时间线</h4>';
-  h+=timeline.length?('<div style="display:grid;gap:4px">'+timeline.slice(0,12).map(function(x){
-    return '<div style="font-size:13px;border-bottom:1px dashed var(--bd);padding:4px 0"><span class="hint">'+esc(x.label)+'</span> '+esc(x.title)+'</div>';
-  }).join('')+'</div>'):'<p class="hint">今天还没有记录。</p>';
-  h+='<h4 style="margin:14px 0 6px">日终收尾</h4>'
-    +'<p class="hint">完成 '+sum.doneToday+' · 待处理 '+sum.openNow+' · 收集箱 '+sum.inbox+' · 习惯 '+sum.habitsDone+'/'+sum.habitsTotal+'</p>'
-    +'<button class="nt-tb" data-act="dayclose">生成今日收尾</button>';
-  h+='</div></section>';
+// ——— 首页执行台（v132.2 重排）———
+// 三种风格共用这一份 DOM 语义：home-top（日期/统计）→ 捕获 → 现在做 + 今日时间线 + 收集箱 → 日终收尾。
+// 风格只换 .home 容器上的 hs-* class（见 27-home-desk.css），不改数据、不复制渲染逻辑。
+function homeGreeting(){
+  var hr=new Date().getHours();
+  if(hr<5)return '夜深了';
+  if(hr<9)return '早上好';
+  if(hr<12)return '上午好';
+  if(hr<14)return '中午好';
+  if(hr<18)return '下午好';
+  return '晚上好';
+}
+function homeNowHTML(now){
+  var t=todayStr();
+  var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('check')+'现在做</span>'
+    +'<span class="home-panel-c">'+(now.length?(now.length+' 项'):'清空')+'</span></div>';
+  if(!now.length)return h+'<div class="home-empty">现在没有待处理的事。</div>';
+  h+='<div class="home-list">';
+  now.slice(0,5).forEach(function(x){
+    var isH=x.type==='habit',meta='';
+    if(isH)meta='<span>习惯 · 今日待打卡</span>';
+    else{
+      var dc=(x.due&&x.due<t)?'over':(x.due===t?'today':'');
+      meta='<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
+      if(x.priority){
+        var pc=PRIO_COLOR[String(x.priority)]||'';
+        meta+='<span class="home-prio'+(pc?' p-'+pc:'')+'" title="'+esc(String(x.priority))+'"><i></i>'+esc(prioShort(x.priority))+'</span>';
+      }
+    }
+    var act=isH
+      ?'<button class="home-check" data-act="checkin" data-habit="'+esc(x.id)+'" type="button" title="打卡" aria-label="打卡：'+esc(x.title||'')+'">'+ic('check')+'</button>'
+      :'<button class="home-check" data-act="execdone" data-type="'+esc(x.type)+'" data-id="'+esc(x.id)+'" type="button" title="完成" aria-label="完成：'+esc(x.title||'')+'">'+ic('check')+'</button>';
+    h+='<div class="home-item">'+act
+      +'<span class="home-item-main">'
+      +'<button class="home-item-t" data-open="1" data-ds="'+esc(x.type)+'" data-id="'+esc(x.id)+'" type="button">'+esc(x.title||'未命名')+'</button>'
+      +'<span class="home-item-meta">'+meta+'</span></span></div>';
+  });
+  h+='</div>';
+  if(now.length>5)h+='<div class="home-more">还有 '+(now.length-5)+' 项，见下方「今日汇总」</div>';
   return h;
+}
+function homeTimelineHTML(list){
+  var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('clock')+'今日时间线</span>'
+    +'<span class="home-panel-c">'+(list.length?(list.length+' 条'):'空')+'</span></div>';
+  if(!list.length)return h+'<div class="home-empty">今天还没有记录。</div>';
+  h+='<div class="home-tl">';
+  list.slice(0,6).forEach(function(x){
+    var k=(x.kind==='done'||x.kind==='due'||x.kind==='habit')?x.kind:'inbox';
+    h+='<div class="home-tl-row '+k+'"><span class="home-tl-dot"></span>'
+      +'<button class="home-tl-main" data-open="1" data-ds="'+esc(x.type)+'" data-id="'+esc(x.id)+'" type="button">'
+      +'<span class="home-tl-label">'+esc(x.label)+'</span>'
+      +'<span class="home-tl-t">'+esc(x.title||'未命名')+'</span></button></div>';
+  });
+  h+='</div>';
+  if(list.length>6)h+='<div class="home-more">还有 '+(list.length-6)+' 条，见下方「今日汇总」</div>';
+  return h;
+}
+function inboxPanelHTML(list){
+  var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('db')+'收集箱</span>'
+    +'<span class="home-panel-c">'+(list.length?(list.length+' 条待整理'):'空')+'</span></div>';
+  if(!list.length)return h+'<div class="home-empty">收集箱是空的。低置信度的捕获会先落到这里。</div>';
+  h+='<div class="home-inbox-list">';
+  list.forEach(function(n){
+    h+='<div class="home-inbox-item">'
+      +'<button class="home-inbox-t" data-open="1" data-ds="note" data-id="'+esc(n.id)+'" type="button" title="打开这条笔记">'+esc(n.title||'未命名')+'</button>'
+      +'<span class="home-inbox-acts">'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="task" data-id="'+esc(n.id)+'" type="button" title="转成任务">任务</button>'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="action" data-id="'+esc(n.id)+'" type="button" title="转成行动">行动</button>'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="idea" data-id="'+esc(n.id)+'" type="button" title="转成选题">选题</button>'
+      +'<button class="home-inbox-btn" data-act="inboxconvert" data-target="note" data-id="'+esc(n.id)+'" type="button" title="标为普通笔记">笔记</button>'
+      +'</span></div>';
+  });
+  return h+'</div>';
+}
+function homeCloseHTML(sum){
+  return '<div class="home-close">'
+    +'<div class="home-close-main"><b>日终收尾</b><span>完成 '+sum.doneToday+' · 待处理 '+sum.openNow+' · 收集箱 '+sum.inbox+' · 习惯 '+sum.habitsDone+'/'+sum.habitsTotal+'</span></div>'
+    +'<button class="home-close-btn" data-act="dayclose" type="button">生成今日收尾</button></div>';
+}
+function homeDeskHTML(){
+  var today=todayStr(),style=homeStylePref();
+  var now=executionNowItems(data,today),timeline=executionTimeline(data,today),sum=executionSummary(data,today),inbox=inboxNotes();
+  var h='<section class="home hs-'+style+'" data-hs="'+style+'">';
+  h+='<header class="home-top"><div class="home-day">'
+    +'<h1 class="home-day-date">'+esc(topDateStr())+'</h1><span class="home-day-hi">'+homeGreeting()+'</span></div>'
+    +'<div class="home-figures">'
+    +'<span class="home-fig"><b>'+sum.doneToday+'</b><small>今日完成</small></span>'
+    +'<span class="home-fig"><b>'+sum.openNow+'</b><small>待处理</small></span>'
+    +'<span class="home-fig"><b>'+sum.inbox+'</b><small>收集箱</small></span>'
+    +'<span class="home-fig"><b>'+sum.habitsDone+'/'+sum.habitsTotal+'</b><small>习惯</small></span>'
+    +'</div></header>';
+  h+=capturePanelHTML();
+  h+='<div class="home-main"><section class="home-panel home-now">'+homeNowHTML(now)+'</section>'
+    +'<div class="home-side"><section class="home-panel home-timeline">'+homeTimelineHTML(timeline)+'</section>'
+    +'<section class="home-panel home-inbox">'+inboxPanelHTML(inbox)+'</section></div></div>';
+  h+=homeCloseHTML(sum);
+  return h+'</section>';
 }
 function completeNow(type,id){
   var today=todayStr();
@@ -8246,7 +8574,6 @@ function viewBodyHTML(p,v){
 //   竖排 1×N；命令条 / 快速新增按钮（home 专用）保留在主区上方。
 function bodyHTML(p,v){
   var h='';
-  if(p.id==='home')h+=capturePanelHTML()+executionPanelHTML();
   if(p.id==='quality')h+=qualityHeadHTML();   // 【v85】属性面板并入页头
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
@@ -8330,16 +8657,29 @@ function renderTop(){
   var icn=$('#topIcon');if(icn)icn.innerHTML=ic(p.icon);
 }
 function renderPage(){
-  var p=pageOf(ui.page),v=curView();
-  var h='<div class="page-header"><div class="page-heading">';
-  if(p.eyebrow)h+='<span class="eyebrow">'+esc(p.eyebrow)+'</span>';
-  h+='<h1>'+esc(p.label)+'</h1>';
-  if(p.desc)h+='<p>'+esc(p.desc)+'</p>';
-  h+='</div>';
-  h+='</div>';
-  h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
-  $('#ntPage').innerHTML=h;
-
+  var p=pageOf(ui.page),v=curView(),h='';
+  // 【v132.2】仪表盘不再渲染通用 page-header：首页自己有日条（日期/问候/今日统计），
+  //   两套大标题叠在一起只会互相抢层级。其余页面仍用通用页头。
+  if(p.id!=='home'){
+    h+='<div class="page-header"><div class="page-heading">';
+    if(p.eyebrow)h+='<span class="eyebrow">'+esc(p.eyebrow)+'</span>';
+    h+='<h1>'+esc(p.label)+'</h1>';
+    if(p.desc)h+='<p>'+esc(p.desc)+'</p>';
+    h+='</div></div>';
+  }
+  if(p.id==='home'){
+    h+=homeDeskHTML();
+    h+='<div class="home-summary-head"><span>今日汇总</span><span class="home-summary-note">筛选只作用于下面这一块</span></div>';
+    h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
+  }else{
+    h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
+  }
+  var el=$('#ntPage');
+  el.innerHTML=h;
+  if(el.classList){
+    if(p.id==='home')el.classList.add('home-live');
+    else el.classList.remove('home-live');
+  }
 }
 function pickIcon(f){
   if(f.calc)return 'chart';
@@ -9187,6 +9527,19 @@ function dispatchAction(a,act){
     toast('颜色：'+(tpv==='light'?'浅色':(tpv==='auto'?'跟随系统':'深色')));
     return;
   }
+  // 【v132.2】首页风格三档：与颜色同款局部更新 —— 只切卡片选中态与根属性，不整页重绘。
+  if(a==='hstyle'){
+    var hsv=setHomeStylePref(act.getAttribute('data-v'));
+    var hcards=document.querySelectorAll('.style-opt');
+    for(var hci=0;hci<hcards.length;hci++){
+      var hon=(hcards[hci].getAttribute('data-v')===hsv);
+      if(hon)hcards[hci].classList.add('on');else hcards[hci].classList.remove('on');
+      hcards[hci].setAttribute('aria-pressed',hon?'true':'false');
+    }
+    var hsNow=$('#styleNow');if(hsNow)hsNow.textContent=homeStyleLabel(hsv);
+    toast('风格：'+homeStyleLabel(hsv)+' · 回仪表盘查看');
+    return;
+  }
   if(a==='savename'){data.settings.name=(($('#setName')||{}).value||'').trim()||APP_NAME;scheduleSave();refreshAll();toast('名称已保存');return}
   // 【v71·设置页 · 账户与安全】复制本机设备号（DEV_PREFIX 只读，不能改——改了等于换设备身份）
   if(a==='setcopydev'){copyDeviceId();return}
@@ -9490,6 +9843,12 @@ function onChange(e){
 }
 function onInput(e){
   var el=e.target;if(!el.getAttribute)return;
+  // 【v132.2】首页捕获：输入时只刷新预览 chips，不重绘（不打断 IME / 不丢焦点）。
+  if(el.id==='captureText'){
+    var cpBox=$('#capturePreview');
+    if(cpBox)cpBox.innerHTML=capturePreviewHTML(parseCapture(el.value,todayStr()));
+    return;
+  }
   // 【多值字段搜索】只重绘该字段的芯片容器，**不动整个弹窗**——
   // 整块 innerHTML 重写会让输入框失焦、IME 中文输入被打断（每敲一个字就丢焦点）。
   var tq=el.getAttribute&&el.getAttribute('data-tagq');
@@ -9544,6 +9903,10 @@ function onInput(e){
 }
 function onKeydown(e){
   if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();ui.modal={type:'search'};renderModal();return}
+  // 【v132.2】首页捕获框：Enter 即捕获；输入法组合中的 Enter 不拦截。
+  if(e.key==='Enter'&&!e.isComposing&&e.target&&e.target.id==='captureText'){
+    e.preventDefault();captureSubmit();return;
+  }
   // 【滴答式改造】列表顶部快捷输入条：回车即建记录
   if(e.key==='Enter'&&e.target&&e.target.getAttribute&&e.target.getAttribute('data-qadd')){
     e.preventDefault();
@@ -9877,6 +10240,40 @@ function bindSystemTheme(){
   }catch(e){note('theme.bind')}
 }
 function getTheme(){return effectiveTheme(themePref());}
+
+// ============================================================================
+// 【v132.2】首页风格：与「颜色」正交的第三个外观偏好，只决定仪表盘的排版。
+//   · 三档共用同一份执行台数据（executionNowItems / executionTimeline / executionSummary），
+//     只换容器 class → 不复制数据、不新增页签；
+//   · 偏好写 localStorage（不进 data.settings）：换风格不该触发保存数据/同步；
+//   · 非法值一律回落 flow（默认极简；与颜色三档同一套「未知值不崩」口径）。
+var HOME_STYLE_KEY='wb_xiren_home_style_v1';
+var HOME_STYLE_OPTS=[
+  {v:'desk',label:'指挥台',icon:'panel',desc:'两栏：现在做在左，时间线在右'},
+  {v:'cards',label:'卡片墙',icon:'db',desc:'三张卡片并排，一屏看全'},
+  {v:'flow',label:'极简',icon:'page',desc:'单列窄版，只有文字和分隔线'}
+];
+function normalizeHomeStyle(v){return (v==='desk'||v==='cards')?v:'flow'}
+function homeStylePref(){
+  var v='';
+  try{v=localStorage.getItem(HOME_STYLE_KEY)||''}catch(e){note('home.style.read')}
+  return normalizeHomeStyle(v);
+}
+function homeStyleLabel(v){
+  var s=normalizeHomeStyle(v),lab='极简';
+  HOME_STYLE_OPTS.forEach(function(o){if(o.v===s)lab=o.label});
+  return lab;
+}
+function applyHomeStyle(v){
+  try{document.documentElement.setAttribute('data-home-style',normalizeHomeStyle(v))}catch(e){note('home.style.apply')}
+}
+function setHomeStylePref(v){
+  var s=normalizeHomeStyle(v);
+  // 写入统一走 lsSet()：全站 setItem 只允许出现在 lsSet 里一次（_qa/data.js S5）。
+  if(!lsSet(HOME_STYLE_KEY,s))pushErr('home.style.save',new Error('localStorage 写入失败'));
+  applyHomeStyle(s);
+  return s;
+}
 // ============================================================================
 // 【阶段2·云同步（2026-10-13）】手机 ⇄ 电脑一份数据
 // 依据：docs/开发计划.md 阶段 2 + docs/四核心定位-迁移裁决与同步架构.md §3（四型冲突）。
@@ -10910,6 +11307,7 @@ function qaExpose(){
 /* #endif */
 function boot(){
   applyTheme(themePref());   // 【v84】首帧脚本已落过一次，这里兜住「首帧读不到 localStorage」的情况
+  applyHomeStyle(homeStylePref());   // 【v132.2】首页风格：根属性兜底（首帧不读它，避免多一次 localStorage 访问）
   bindSystemTheme();        // 【v84】跟随系统：只在 auto 下生效，幂等
   bindStatic();
   // 【P0-A】加载守卫：读不出来就进恢复态 —— 绝不 seed 顶替、绝不写盘、不连云。
