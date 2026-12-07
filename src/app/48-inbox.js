@@ -169,7 +169,8 @@ function homeNowHTML(now){
     if(isH)meta='<span>习惯 · 今日待打卡</span>';
     else{
       var dc=(x.due&&x.due<t)?'over':(x.due===t?'today':'');
-      meta='<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
+      meta='<span class="home-kind">'+(x.type==='task'?'任务':'行动')+'</span>'
+        +'<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
       if(x.priority){
         var pc=PRIO_COLOR[String(x.priority)]||'';
         meta+='<span class="home-prio'+(pc?' p-'+pc:'')+'" title="'+esc(String(x.priority))+'"><i></i>'+esc(prioShort(x.priority))+'</span>';

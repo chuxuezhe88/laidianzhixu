@@ -177,6 +177,9 @@ function overviewMetrics(pid){
 //   （共 14 页都有，原仅 level/task/action 三页用户截图，扩为全部以保持一致）。
 //   竖排 1×N：每行「指标名 …… 大数字」，最贴合侧区 320–440px 宽度。
 function overviewStripHTML(p){
+  // 首页已有自己的日条统计（完成/待处理/收集箱/习惯），不再重复渲染页级概览条；
+  // 其余页面保持 v101 的「概览在栅格之前」口径。
+  if(p&&p.id==='home')return '';
   var m=overviewMetrics(p.id);
   if(!m.length)return '';
   return '<div class="overview-strip">'+m.map(function(x){return ovItem(x.k,x.v,x.u,x.pct)}).join('')+'</div>';

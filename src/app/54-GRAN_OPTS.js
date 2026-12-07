@@ -251,7 +251,13 @@ function bodyHTML(p,v){
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
   h+=overviewStripHTML(p);
-  var main=secCard({title:v.label||p.label,desc:viewDesc(p,v),action:mainCardAction(p,v),body:viewBodyHTML(p,v)});
+  var main;
+  if(p.id==='home'&&v.type==='actToday'&&!rowsOf(v).length){
+    // 首页的「今日行动」清空后不再留一张大空卡：页签/筛选仍在，正文只留一行状态。
+    main='<div class="home-empty-block"><b>今日行动已清空</b><span>今天没有待做的行动；未完成的任务仍在「现在做」里。</span></div>';
+  }else{
+    main=secCard({title:v.label||p.label,desc:viewDesc(p,v),action:mainCardAction(p,v),body:viewBodyHTML(p,v)});
+  }
   var out=h+pageGridHTML(main,asideHTML(p,v),p.id==='review'?'wide':'');
   // 【v92】角色素质：视图（列表/看板/画廊）在上面，趋势图在下面
   if(p.id==='quality')out+=qualityTrendHTML();

@@ -761,6 +761,8 @@ select.npin{cursor:pointer}
 .home-panel-c{font-size:11px;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .home-empty{padding:8px 0 4px;font-size:12px;line-height:1.6;color:var(--tx2)}
 .home-more{padding-top:8px;font-size:11px;line-height:1.5;color:var(--tx2)}
+.home-empty-block{padding:18px 2px 20px;border-top:1px solid var(--bd);color:var(--tx3);font-size:12px;line-height:1.7}
+.home-empty-block b{display:block;color:var(--tx2);font-size:13px;font-weight:500;margin-bottom:2px}
 
 /* 现在做：圆圈一键完成，标题可打开详情 */
 .home-list{display:flex;flex-direction:column}
@@ -776,6 +778,7 @@ select.npin{cursor:pointer}
 .home-item-t:hover{color:var(--blue)}
 .home-item-t:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px}
 .home-item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:15px;font-size:11px;color:var(--tx2)}
+.home-kind{display:inline-flex;align-items:center;height:17px;padding:0 5px;border:1px solid var(--bd);border-radius:4px;color:var(--tx3);font-size:10px;line-height:1}
 .home-item-meta .today{color:var(--amber)}
 .home-item-meta .over{color:var(--red)}
 .home-prio{display:inline-flex;align-items:center;gap:4px;color:var(--tx2);white-space:nowrap}
@@ -6206,6 +6209,9 @@ function overviewMetrics(pid){
 //   （共 14 页都有，原仅 level/task/action 三页用户截图，扩为全部以保持一致）。
 //   竖排 1×N：每行「指标名 …… 大数字」，最贴合侧区 320–440px 宽度。
 function overviewStripHTML(p){
+  // 首页已有自己的日条统计（完成/待处理/收集箱/习惯），不再重复渲染页级概览条；
+  // 其余页面保持 v101 的「概览在栅格之前」口径。
+  if(p&&p.id==='home')return '';
   var m=overviewMetrics(p.id);
   if(!m.length)return '';
   return '<div class="overview-strip">'+m.map(function(x){return ovItem(x.k,x.v,x.u,x.pct)}).join('')+'</div>';
@@ -8131,7 +8137,8 @@ function homeNowHTML(now){
     if(isH)meta='<span>习惯 · 今日待打卡</span>';
     else{
       var dc=(x.due&&x.due<t)?'over':(x.due===t?'today':'');
-      meta='<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
+      meta='<span class="home-kind">'+(x.type==='task'?'任务':'行动')+'</span>'
+        +'<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
       if(x.priority){
         var pc=PRIO_COLOR[String(x.priority)]||'';
         meta+='<span class="home-prio'+(pc?' p-'+pc:'')+'" title="'+esc(String(x.priority))+'"><i></i>'+esc(prioShort(x.priority))+'</span>';
@@ -8578,7 +8585,13 @@ function bodyHTML(p,v){
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
   h+=overviewStripHTML(p);
-  var main=secCard({title:v.label||p.label,desc:viewDesc(p,v),action:mainCardAction(p,v),body:viewBodyHTML(p,v)});
+  var main;
+  if(p.id==='home'&&v.type==='actToday'&&!rowsOf(v).length){
+    // 首页的「今日行动」清空后不再留一张大空卡：页签/筛选仍在，正文只留一行状态。
+    main='<div class="home-empty-block"><b>今日行动已清空</b><span>今天没有待做的行动；未完成的任务仍在「现在做」里。</span></div>';
+  }else{
+    main=secCard({title:v.label||p.label,desc:viewDesc(p,v),action:mainCardAction(p,v),body:viewBodyHTML(p,v)});
+  }
   var out=h+pageGridHTML(main,asideHTML(p,v),p.id==='review'?'wide':'');
   // 【v92】角色素质：视图（列表/看板/画廊）在上面，趋势图在下面
   if(p.id==='quality')out+=qualityTrendHTML();
