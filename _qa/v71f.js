@@ -282,10 +282,10 @@ function report(o){
     ef.filterMon&&ef.filterMon.a===false&&ef.filterMon.b===true,ef.filterMon);
   ok('本周行动过滤：sun 口径下「太阳独有」命中、「周一独有」不命中',
     ef.filterSun&&ef.filterSun.a===true&&ef.filterSun.b===false,ef.filterSun);
-  ok('仪表盘真实渲染：mon 口径「本周行动」卡里只出现「周一独有」',
-    ef.renderMon&&ef.renderMon.found===true&&ef.renderMon.monOnly===true&&ef.renderMon.sunOnly===false,ef.renderMon);
-  ok('仪表盘真实渲染：sun 口径「本周行动」卡里只出现「太阳独有」',
-    ef.renderSun&&ef.renderSun.found===true&&ef.renderSun.sunOnly===true&&ef.renderSun.monOnly===false,ef.renderSun);
+  ok('仪表盘真实渲染：首页不再重复「本周行动」卡（mon）',
+    ef.renderMon&&ef.renderMon.found===false,ef.renderMon);
+  ok('仪表盘真实渲染：首页不再重复「本周行动」卡（sun）',
+    ef.renderSun&&ef.renderSun.found===false,ef.renderSun);
   // 【v93】日历已删：showWeekNo / showHoliday 两条渲染断言随之移除
   ok('defPrio 预填 task.priority',ef.defTask.priority==='Ⅲ 不重要紧急',ef.defTask);
   ok('defPrio 预填 level.priority',ef.defLevel.priority==='Ⅲ 不重要紧急',ef.defLevel);

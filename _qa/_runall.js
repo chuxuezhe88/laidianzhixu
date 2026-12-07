@@ -13,7 +13,9 @@ const ONLY = process.argv[2] || 'all';
 // 【v97】routine_plan_p1.js（作息模块 e2e）随作息模块删除退役
 // 【v106.3】port9.js（云同步 mock 回归）清偿后重新纳入 CORE：104 条全绿
 // 【v108】habit_p1.js（档位/券池/阶梯）随该功能整体退役 —— 二元打卡由 v108_habits 覆盖
-const CORE = ['data.js', 'port9.js', 'mobile_matrix.js', 'runmode_p1.js', 'brand_p1.js', 'port26.js', 'port27.js', 'v72.js', 'run.js', 'v71f.js', 'v71.js', 'v71b.js', 'v71n.js', 'v71s.js'];
+// 【v132.2】port26/port27 测的是首页“今日汇总”页签/筛选条；该区域已按产品决策移除，
+//   执行台由 test/execution-desk + test/home-layout、各模块由 v90/v91/v108/v111 覆盖。
+const CORE = ['data.js', 'port9.js', 'mobile_matrix.js', 'runmode_p1.js', 'brand_p1.js', 'v72.js', 'run.js', 'v71f.js', 'v71.js', 'v71b.js', 'v71n.js', 'v71s.js'];
 const MUT = fs.readdirSync(Q).filter(function (f) { return /^mut\d+(_dyn)?\.js$/.test(f) })
   .sort(function (a, b) {
     const na = Number((a.match(/mut(\d+)/) || [])[1]), nb = Number((b.match(/mut(\d+)/) || [])[1]);
