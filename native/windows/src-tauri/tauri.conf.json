@@ -22,7 +22,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'sha256-BnmNH4fV/XjkI4FMgOBb/FGQBSeTZx8xRWoPu3eyXuI=' 'sha256-u/GgpsTCyUT9FSmyjabRXTeV6MepXUbMVCIE9WCyWD8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc://localhost http://ipc.localhost https://www.workbuddy.cn https://api.github.com https://raw.githubusercontent.com https://github.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "csp": "default-src 'self'; script-src 'self' 'sha256-BnmNH4fV/XjkI4FMgOBb/FGQBSeTZx8xRWoPu3eyXuI=' 'sha256-rZgSWs4oniSclcahrWhE5kbrYkYRnN62EKSzRyA5eDM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ipc://localhost http://ipc.localhost https://www.workbuddy.cn https://api.github.com https://raw.githubusercontent.com https://github.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       "dangerousDisableAssetCspModification": true
     }
   },

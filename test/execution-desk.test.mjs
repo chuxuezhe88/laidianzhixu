@@ -28,26 +28,28 @@ test('execution 数据层函数存在', () => {
   assert.equal(typeof A.executionSummary, 'function');
 });
 
-test('现在做：今天到期任务、行动、未打卡习惯', () => {
+test('现在做：只放今日行动与未打卡习惯，不放任务', () => {
   const rows = A.executionNowItems(fixture(), TODAY);
-  assert.equal(rows.length, 3);
-  assert.equal(rows.some((x) => x.type === 'task' && x.id === 't1'), true);
+  assert.equal(rows.length, 2);
   assert.equal(rows.some((x) => x.type === 'action' && x.id === 'a1'), true);
   assert.equal(rows.some((x) => x.type === 'habit' && x.id === 'h1'), true);
-  assert.equal(rows.some((x) => x.id === 't2' || x.id === 't3' || x.id === 'a2'), false);
+  assert.equal(rows.some((x) => x.type === 'task' || x.id === 't1' || x.id === 't2' || x.id === 't3'), false);
+  assert.equal(rows.some((x) => x.id === 'a2'), false);
 });
 
-test('今日时间线包含今日截止、完成与收集箱', () => {
+test('今日时间线只记行动、打卡与收集箱，不混入任务', () => {
   const tl = A.executionTimeline(fixture(), TODAY);
   assert.equal(tl.length > 0, true);
-  assert.equal(tl.some((x) => x.id === 't2' && x.kind === 'done'), true);
+  assert.equal(tl.some((x) => x.id === 'a2' && x.kind === 'done'), true);
   assert.equal(tl.some((x) => x.id === 'n1' && x.kind === 'inbox'), true);
+  assert.equal(tl.some((x) => x.type === 'task' || x.id === 't2'), false);
 });
 
-test('日终收尾统计完成/待处理/收集箱/习惯', () => {
+test('日终收尾统计行动/待办行动/收集箱/打卡', () => {
   const s = A.executionSummary(fixture(), TODAY);
-  assert.equal(s.doneToday, 2);
-  assert.equal(s.openNow, 3);
+  assert.equal(s.doneToday, 1);
+  assert.equal(s.actionOpen, 1);
+  assert.equal(s.openNow, 2);
   assert.equal(s.inbox, 1);
   assert.equal(s.habitsDone, 0);
   assert.equal(s.habitsTotal, 1);

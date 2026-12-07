@@ -100,20 +100,11 @@ const PROBE = `
         !!bt&&bt.textContent.trim()==='字段'&&qa('.nt-tbl thead th').length===12,
         'th='+qa('.nt-tbl thead th').length);
 
-      // ---------- v95：仪表盘三张列表视图也吃这套配置 ----------
-      goPage('home');goView('acttoday');
-      var b5=colBtn();
-      ck('⑬ 仪表盘「今日行动」有「字段」按钮',!!b5&&b5.textContent.trim()==='字段',b5?b5.textContent.trim():'无按钮');
-      var rowBefore=(q('#ntPage .nt-li')||{textContent:''}).textContent.trim();
-      var ok5=tickOnline('dueDate');
-      var rowAfter=(q('#ntPage .nt-li')||{textContent:''}).textContent.trim();
-      ck('⑭ 勾选字段后默认四件套让位（配置生效）',
-        ok5&&rowBefore.length>0&&rowAfter.indexOf('登录接口联调')<0,
-        (rowBefore.slice(0,16)+' → '+rowAfter.slice(0,16)));
-      var clr2=q('[data-act="vccolsclr"]');
-      if(clr2)clr2.click();
-      ck('⑮ 「恢复默认字段」后默认 pill 回来',
-        (q('#ntPage .nt-li')||{textContent:''}).textContent.indexOf('登录接口联调')>=0,'');
+      // ---------- v132.2：首页只做执行台，旧今日行动列表已迁回行动模块 ----------
+      goPage('home');
+      ck('⑬ 首页只渲染执行台（没有今日行动页签）',!!q('#ntPage .home')&&!q('#ntPage [data-vtab]'),'');
+      ck('⑭ 首页有完整行动入口',!!q('#ntPage .home-link[data-page="action"]'),'');
+      ck('⑮ 首页不再渲染今日行动卡片',!q('#ntPage .nt-li')&&!q('#ntPage .sec-card'),'');
     }catch(e){R.err=(e&&e.name)+': '+(e&&e.message)}
     var pre=document.createElement('pre');pre.id='__v90';pre.textContent=JSON.stringify(R);
     document.body.appendChild(pre);

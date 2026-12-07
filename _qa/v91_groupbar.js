@@ -52,13 +52,10 @@ const PROBE = `
       goView('act_gal');
       ck('⑤ 画廊：有分组，排序仍在',!!grp()&&!!srt(),'grp='+!!grp()+' srt='+!!srt());
 
-      // 【v93】日历/时间线视图已全站删除 → 改用仪表盘上的聚合型视图（dueTask/weekAction：
-      //   有 ds 但渲染器不消费 groupBy）验证「不出现分组下拉、排序仍在」
-      goPage('home');goView('taskdue');
-      ck('⑥ 聚合型视图（今日到期任务）：没有分组，排序仍在',!grp()&&!!srt(),'grp='+!!grp()+' srt='+!!srt());
-
-      goView('weekact');
-      ck('⑦ 聚合型视图（本周行动）：没有分组，排序仍在',!grp()&&!!srt(),'grp='+!!grp()+' srt='+!!srt());
+      // 【v132.2】首页只做执行台：不再渲染聚合页签，也不该出现分组/排序控件。
+      goPage('home');
+      ck('⑥ 首页不渲染今日汇总页签与分组栏',!q('#ntPage [data-vtab]')&&!grp()&&!srt(),'');
+      ck('⑦ 首页保留完整行动/任务/打卡入口',qa('#ntPage .home-link').length===3,'links='+qa('#ntPage .home-link').length);
 
       // 【v97】作息页已删除 → 第三类真消费者改用「任务看板」（GROUP_CFG_TYPES 里的 board）
       goPage('task');goView('tsk_brd');

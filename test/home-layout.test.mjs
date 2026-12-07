@@ -56,17 +56,19 @@ test('捕获预览：空输入给格式提示（不抛错）', () => {
   assert.match(html, /明天/);
 });
 
-test('首页执行台：结构函数存在，风格作为容器类挂载，且在页签/筛选条之前', () => {
+test('首页只渲染执行台，不再有今日汇总页签', () => {
   const home = read('src/app/48-inbox.js');
   const page = read('src/app/54-GRAN_OPTS.js');
   assert.match(home, /function homeDeskHTML\s*\(/);
   assert.match(home, /class="home hs-'\+/);
   assert.match(home, /homeStylePref\(\)/);
+  assert.match(home, /function homeLinksHTML\s*\(/);
   const body = page.match(/function renderPage\s*\(\)\{[\s\S]*?\n\}/);
   assert.ok(body, 'renderPage 缺失');
-  const iDesk = body[0].indexOf('homeDeskHTML()');
-  const iTabs = body[0].indexOf('vtabsHTML(p)');
-  assert.ok(iDesk >= 0 && iTabs >= 0 && iDesk < iTabs, 'homeDeskHTML 必须先于 vtabsHTML');
+  const homeBranch = body[0].match(/if\(p\.id==='home'\)\{[\s\S]*?\}else\{/);
+  assert.ok(homeBranch, 'renderPage 首页分支缺失');
+  assert.match(homeBranch[0], /homeDeskHTML\(\)/);
+  assert.doesNotMatch(homeBranch[0], /vtabsHTML\(p\)|toolbarHTML\(p,v\)|bodyHTML\(p,v\)/);
 });
 
 test('外观选项卡：新增风格选择器，原有 Notion 外观卡不丢', () => {

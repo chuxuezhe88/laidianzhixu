@@ -85,23 +85,13 @@ const PROBE = `
       var dueHabit=mk('z','今日习惯','daily');
       setDefs([dueHabit,other],[]);
 
-      // ⑦ 仪表盘今日打卡只列今日该做
-      goPage('home');goView('home','todaycheck');
-      var cards=qa('#ntPage .nt-gl .gl-card');
-      var head=txt(q('#ntPage .page-primary .gline'));
-      ck('⑦ 仪表盘今日打卡只列今日该做的习惯',cards.length===1&&head.indexOf('共 1')>=0,head+' cards='+cards.length);
+      // ⑦ v132.2：首页只做执行台，今日打卡矩阵回习惯模块
+      goPage('home');
+      ck('⑦ 首页只渲染执行台，不再渲染今日打卡矩阵',!!q('#ntPage .home')&&!q('#ntPage [data-vtab]')&&!q('#ntPage .nt-gl'),'');
 
-
-      // ⑨ 本周矩阵：非应做日 —；每周 N 次显示 n/目标
-      var wk2=mk('k2','每周三次','weeklyN',{freqWeekN:3});
-      setDefs([dueHabit,other,wk2],[]);
-      goPage('home');goView('home','weekhabit');
-      var rows=qa('#ntPage .nt-tbl tbody tr');
-      var otherRow=rows.filter(function(r){return txt(r).indexOf('非今日')>=0})[0];
-      var wkRow=rows.filter(function(r){return txt(r).indexOf('每周三次')>=0})[0];
-      var dashes=otherRow?Array.prototype.slice.call(otherRow.querySelectorAll('td')).filter(function(td){return txt(td)==='—'}).length:0;
-      ck('⑨ 本周矩阵：非应做日显示 —，每周 N 次末列为 0 / 3',
-        !!otherRow&&dashes>0&&!!wkRow&&txt(wkRow).indexOf('0 / 3')>=0,'dash='+dashes);
+      // ⑨ 习惯模块承载完整清单/矩阵入口
+      goPage('habit');
+      ck('⑨ 习惯模块保留清单与表格入口',!!q('#ntPage .hb-list')&&!!q('#ntPage .page-header'),'');
 
       // ⑩ 习惯表今日列：该做给按钮、不该做给 —、配额满给本周完成
       setDefs([dueHabit,other,wk],[]);

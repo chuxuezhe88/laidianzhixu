@@ -25,22 +25,11 @@ const PROBE = `
   ready(function(){
     var api=window.__api,A=window.__qaApi2;
     try{
-      // 夹具：清掉今天的打卡，保证至少一张「未打卡」卡片
-      api.data.habit.logs=[];
-      goPage('home');goView('home','todaycheck');
-      var cards=qa('#ntPage .nt-gl .gl-card');
-      ck('① 仪表盘今日打卡是卡片墙（.nt-gl .gl-card）',cards.length>=2&&!!q('#ntPage .nt-gl'),'cards='+cards.length);
-
-      var before=api.data.habit.logs.length;
-      var box=q('#ntPage .gl-card input[data-chk="checkin"]');
-      if(box){box.checked=true;box.dispatchEvent(new Event('change',{bubbles:true}))}
-      var after=api.data.habit.logs.length;
-      ck('② 未打卡卡片可直接勾选打卡（+1 条）',!!box&&after===before+1,'logs '+before+'→'+after);
-
-      var doneCard=q('#ntPage .gl-card.done');
-      ck('③ 已打卡卡片显示「已打卡」且无勾选框',
-        !!doneCard&&txt(doneCard).indexOf('已打卡')>=0&&!doneCard.querySelector('input[data-chk]'),
-        doneCard?txt(doneCard).slice(0,30):'无 done 卡片');
+      // v132.2：首页只做执行台；打卡矩阵/画廊回习惯模块
+      goPage('home');
+      ck('① 首页只渲染执行台',!!q('#ntPage .home')&&!q('#ntPage [data-vtab]'),'');
+      ck('② 首页提供完整行动/任务/打卡入口',qa('#ntPage .home-link').length===3,'');
+      ck('③ 首页不再渲染今日打卡矩阵/画廊',!q('#ntPage .nt-gl')&&!q('#ntPage .nt-tbl'),'');
 
       goPage('action');goView('action','act_tbl');
       var av=vtabLabels();

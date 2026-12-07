@@ -111,6 +111,10 @@
 .home-close-main span{font-size:11px;line-height:1.5;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-close-btn{flex:0 0 auto;border:1px solid var(--bd2);background:transparent;color:var(--tx2);border-radius:7px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
 .home-close-btn:hover{border-color:var(--blue);color:var(--blue);background:var(--bluebg)}
+.home-links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.home-link{display:inline-flex;align-items:center;gap:5px;color:var(--tx3);font-size:11px;text-decoration:none}
+.home-link:hover{color:var(--tx)}
+.home-link span{color:var(--tx3)}
 
 /* —— 今日汇总：与执行台的分界标题（筛选条只作用于下面这一块）—— */
 .home-summary-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px;color:var(--tx2);font-size:11px}

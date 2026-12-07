@@ -110,7 +110,7 @@ function baseFails(r) {
 
 const mutations = [
   {
-    n: 'D1 vcfgOf 改成全局单槽（给图书馆配的列，AI问答页照着渲染）',
+    n: 'D1 vcfgOf 改成全局单槽（给图书馆配的列，问答库页照着渲染）',
     apply: function (s) {
       const a = 'var raw=ui.vcfg[view.key]||{};';
       if (s.indexOf(a) < 0) throw new Error('源串找不到');
@@ -130,11 +130,11 @@ const mutations = [
     check: function (x) { return x.filterIso === false }
   },
   {
-    n: 'D3 工具栏塞回 data-vmode 控件（形态残留回到 DOM）',
+    n: 'D3 首页执行台残留 data-vmode 标记（旧形态污染 DOM）',
     apply: function (s) {
-      const a = 'h+=\'<div class="right">\'';
+      const a = '<section class="home hs-';
       if (s.indexOf(a) < 0) throw new Error('源串找不到');
-      return s.split(a).join('h+=\'<select data-vmode="x"></select><div class="right">\'');
+      return s.split(a).join('<section data-vmode="x" class="home hs-');
     },
     why: 'vmodeEls 必须 > 0',
     check: function (x) { return x.vmodeEls > 0 }

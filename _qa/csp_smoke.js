@@ -30,7 +30,7 @@ if (!csp) { console.log('✗ tauri.conf.json 的 csp 为空（csp=null 等于没
 const probeBody = '(function(){var t=0;(function p(){'
   + 'var nav=document.querySelectorAll(".nav-link").length;'
   + 'var page=document.querySelector("#ntPage");'
-  + 'var views=document.querySelectorAll("#ntPage .sec-card,#ntPage .nt-vtabs,#ntPage table").length;'
+  + 'var views=document.querySelectorAll("#ntPage .sec-card,#ntPage .nt-vtabs,#ntPage .home,#ntPage table").length;'
   + 'if(nav>0&&page&&page.children.length>0){report(nav,views);return}'
   + 'if(t++>400){report(nav,views);return}'
   + 'setTimeout(p,10)})();'

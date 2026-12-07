@@ -347,9 +347,8 @@ function renderPage(){
     h+='</div></div>';
   }
   if(p.id==='home'){
+    // 首页只做执行台；完整列表回行动/任务/习惯各自模块，不再在首页重复一套页签与筛选。
     h+=homeDeskHTML();
-    h+='<div class="home-summary-head"><span>今日汇总</span><span class="home-summary-note">筛选只作用于下面这一块</span></div>';
-    h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
   }else{
     h+=vtabsHTML(p)+toolbarHTML(p,v)+bodyHTML(p,v);
   }

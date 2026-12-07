@@ -102,14 +102,12 @@ function _execHasLog(doc,habitId,date){
 function executionNowItems(doc,today){
   doc=doc||data;
   var out=[];
-  ((doc.dev&&doc.dev.tasks)||[]).forEach(function(t){
-    if(t&&t.status!=='已完成'&&t.due&&t.due<=today)out.push({type:'task',id:t.id,title:t.title||'',due:t.due,priority:t.priority||''});
-  });
+  // 首页执行台只放「最小执行单元」：行动 + 未打卡习惯。任务属于计划，不进入这里。
   ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
     if(a&&!isClosed(a)&&a.dueDate&&a.dueDate<=today)out.push({type:'action',id:a.id,title:a.name||'',due:a.dueDate,priority:a.priority||''});
   });
   ((doc.habit&&doc.habit.defs)||[]).forEach(function(hb){
-    if(hb&&hb.status!=='暂停'&&!_execHasLog(doc,hb.id,today))out.push({type:'habit',id:hb.id,title:hb.name||'',due:'',priority:''});
+    if(hb&&hb.status!=='暂停'&&habitDueOn(hb,today)&&!_execHasLog(doc,hb.id,today))out.push({type:'habit',id:hb.id,title:hb.name||'',due:'',priority:''});
   });
   out.sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'))});
   return out;
@@ -117,11 +115,7 @@ function executionNowItems(doc,today){
 function executionTimeline(doc,today){
   doc=doc||data;
   var out=[];
-  ((doc.dev&&doc.dev.tasks)||[]).forEach(function(t){
-    if(!t)return;
-    if(t.completedAt===today)out.push({kind:'done',type:'task',id:t.id,title:t.title||'',label:'完成任务'});
-    else if(t.due===today&&t.status!=='已完成')out.push({kind:'due',type:'task',id:t.id,title:t.title||'',label:'今日截止'});
-  });
+  // 执行时间线只记录行动与打卡；任务截止不再混入执行流水。
   ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
     if(!a)return;
     if(a.completedAt===today)out.push({kind:'done',type:'action',id:a.id,title:a.name||'',label:'完成行动'});
@@ -139,12 +133,13 @@ function executionTimeline(doc,today){
 }
 function executionSummary(doc,today){
   doc=doc||data;
-  var tasks=(doc.dev&&doc.dev.tasks)||[],actions=(doc.dev&&doc.dev.actions)||[],defs=(doc.habit&&doc.habit.defs)||[];
-  var doneToday=tasks.filter(function(t){return t&&t.status==='已完成'&&t.completedAt===today}).length
-    +actions.filter(function(a){return a&&(a.status==='已完成'||a.status==='放弃')&&a.completedAt===today}).length;
+  var actions=(doc.dev&&doc.dev.actions)||[],defs=(doc.habit&&doc.habit.defs)||[];
+  var doneToday=actions.filter(function(a){return a&&a.status==='已完成'&&a.completedAt===today}).length;
+  var actionOpen=actions.filter(function(a){return a&&!isClosed(a)&&a.dueDate&&a.dueDate<=today}).length;
+  var dueDefs=defs.filter(function(hb){return hb&&habitDueOn(hb,today)});
   var inbox=((doc.content&&doc.content.notes)||[]).filter(function(n){return n&&n.kind==='收集箱'&&!isGone(n)}).length;
-  var habitsDone=defs.filter(function(hb){return hb&&_execHasLog(doc,hb.id,today)}).length;
-  return {doneToday:doneToday,openNow:executionNowItems(doc,today).length,inbox:inbox,habitsDone:habitsDone,habitsTotal:defs.length};
+  var habitsDone=dueDefs.filter(function(hb){return _execHasLog(doc,hb.id,today)}).length;
+  return {doneToday:doneToday,actionOpen:actionOpen,openNow:executionNowItems(doc,today).length,inbox:inbox,habitsDone:habitsDone,habitsTotal:dueDefs.length};
 }
 // ——— 首页执行台（v132.2 重排）———
 // 三种风格共用这一份 DOM 语义：home-top（日期/统计）→ 捕获 → 现在做 + 今日时间线 + 收集箱 → 日终收尾。
@@ -162,14 +157,14 @@ function homeNowHTML(now){
   var t=todayStr();
   var h='<div class="home-panel-h"><span class="home-panel-t">'+ic('check')+'现在做</span>'
     +'<span class="home-panel-c">'+(now.length?(now.length+' 项'):'清空')+'</span></div>';
-  if(!now.length)return h+'<div class="home-empty">现在没有待处理的事。</div>';
+  if(!now.length)return h+'<div class="home-empty">现在没有待办行动或打卡。</div>';
   h+='<div class="home-list">';
   now.slice(0,5).forEach(function(x){
     var isH=x.type==='habit',meta='';
     if(isH)meta='<span>习惯 · 今日待打卡</span>';
     else{
       var dc=(x.due&&x.due<t)?'over':(x.due===t?'today':'');
-      meta='<span class="home-kind">'+(x.type==='task'?'任务':'行动')+'</span>'
+      meta='<span class="home-kind">行动</span>'
         +'<span class="'+dc+'">'+esc(cd(x.due))+'</span>';
       if(x.priority){
         var pc=PRIO_COLOR[String(x.priority)]||'';
@@ -185,7 +180,7 @@ function homeNowHTML(now){
       +'<span class="home-item-meta">'+meta+'</span></span></div>';
   });
   h+='</div>';
-  if(now.length>5)h+='<div class="home-more">还有 '+(now.length-5)+' 项，见下方「今日汇总」</div>';
+  if(now.length>5)h+='<div class="home-more">还有 '+(now.length-5)+' 项，完整列表在「行动」模块</div>';
   return h;
 }
 function homeTimelineHTML(list){
@@ -201,7 +196,7 @@ function homeTimelineHTML(list){
       +'<span class="home-tl-t">'+esc(x.title||'未命名')+'</span></button></div>';
   });
   h+='</div>';
-  if(list.length>6)h+='<div class="home-more">还有 '+(list.length-6)+' 条，见下方「今日汇总」</div>';
+  if(list.length>6)h+='<div class="home-more">还有 '+(list.length-6)+' 条，完整记录见「行动 / 习惯」模块</div>';
   return h;
 }
 function inboxPanelHTML(list){
@@ -223,8 +218,15 @@ function inboxPanelHTML(list){
 }
 function homeCloseHTML(sum){
   return '<div class="home-close">'
-    +'<div class="home-close-main"><b>日终收尾</b><span>完成 '+sum.doneToday+' · 待处理 '+sum.openNow+' · 收集箱 '+sum.inbox+' · 习惯 '+sum.habitsDone+'/'+sum.habitsTotal+'</span></div>'
+    +'<div class="home-close-main"><b>日终收尾</b><span>行动完成 '+sum.doneToday+' · 待办行动 '+sum.actionOpen+' · 收集箱 '+sum.inbox+' · 打卡 '+sum.habitsDone+'/'+sum.habitsTotal+'</span></div>'
     +'<button class="home-close-btn" data-act="dayclose" type="button">生成今日收尾</button></div>';
+}
+function homeLinksHTML(){
+  return '<nav class="home-links" aria-label="完整列表入口">'
+    +'<a class="home-link" href="#action" data-page="action">完整行动<span>→</span></a>'
+    +'<a class="home-link" href="#task" data-page="task">任务计划<span>→</span></a>'
+    +'<a class="home-link" href="#habit" data-page="habit">打卡记录<span>→</span></a>'
+    +'</nav>';
 }
 function homeDeskHTML(){
   var today=todayStr(),style=homeStylePref();
@@ -233,16 +235,17 @@ function homeDeskHTML(){
   h+='<header class="home-top"><div class="home-day">'
     +'<h1 class="home-day-date">'+esc(topDateStr())+'</h1><span class="home-day-hi">'+homeGreeting()+'</span></div>'
     +'<div class="home-figures">'
-    +'<span class="home-fig"><b>'+sum.doneToday+'</b><small>今日完成</small></span>'
-    +'<span class="home-fig"><b>'+sum.openNow+'</b><small>待处理</small></span>'
+    +'<span class="home-fig"><b>'+sum.doneToday+'</b><small>行动完成</small></span>'
+    +'<span class="home-fig"><b>'+sum.actionOpen+'</b><small>待办行动</small></span>'
+    +'<span class="home-fig"><b>'+sum.habitsDone+'/'+sum.habitsTotal+'</b><small>打卡</small></span>'
     +'<span class="home-fig"><b>'+sum.inbox+'</b><small>收集箱</small></span>'
-    +'<span class="home-fig"><b>'+sum.habitsDone+'/'+sum.habitsTotal+'</b><small>习惯</small></span>'
     +'</div></header>';
   h+=capturePanelHTML();
   h+='<div class="home-main"><section class="home-panel home-now">'+homeNowHTML(now)+'</section>'
     +'<div class="home-side"><section class="home-panel home-timeline">'+homeTimelineHTML(timeline)+'</section>'
     +'<section class="home-panel home-inbox">'+inboxPanelHTML(inbox)+'</section></div></div>';
   h+=homeCloseHTML(sum);
+  h+=homeLinksHTML();
   return h+'</section>';
 }
 function completeNow(type,id){
