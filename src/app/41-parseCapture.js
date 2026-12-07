@@ -9,11 +9,12 @@ function parseCapture(input,today){
   var kind='',explicit=false,inbox=false,due='',priority='',tags=[];
   var confidence=0.4;
 
-  // 显式前缀优先
-  var pm=text.match(/^(任务|行动|笔记|记录|备忘)\s*[:：]\s*/);
+  // 显式前缀优先。收集箱是唯一「不归类」的显式出口。
+  var pm=text.match(/^(任务|行动|笔记|记录|备忘|收集箱)\s*[:：]\s*/);
   if(pm){
     explicit=true;
-    kind=(pm[1]==='任务'?'task':(pm[1]==='行动'?'action':'note'));
+    if(pm[1]==='收集箱'){kind='note';inbox=true;}
+    else kind=(pm[1]==='任务'?'task':(pm[1]==='行动'?'action':'note'));
     text=text.slice(pm[0].length);
   }
 
@@ -77,11 +78,10 @@ function parseCapture(input,today){
     }
   }
 
-  // 有日期/优先级/标签的普通句子按任务处理；其余不确定内容进收集箱
-  if(!kind){
-    if(due||priority||tags.length){kind='task';}
-    else{kind='note';inbox=true;confidence=0.4;}
-  }
+  // 默认是行动；任务必须显式写「任务：」——任务属于计划，不该由随口一句话猜出来。
+  // 低置信度不再把普通输入丢进收集箱；收集箱用「收集箱：」显式表达。
+  if(!kind)kind='action';
+  if(kind==='action'&&!inbox)due=due||base;
 
   var title=text.replace(/\s+/g,' ').replace(/^[\s:：,，。.;；]+|[\s:：,，。.;；]+$/g,'').trim();
   if(!title){

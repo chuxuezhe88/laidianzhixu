@@ -43,8 +43,13 @@ test('捕获预览：明确任务给出任务/日期/标签/优先级 chips', ()
   assert.match(html, /重要且紧急/);
 });
 
-test('捕获预览：低置信度明确提示进收集箱', () => {
-  const html = A.capturePreviewHTML(A.parseCapture('随便写点', '2026-12-04'));
+test('捕获预览：普通输入预览为行动', () => {
+  const html = A.capturePreviewHTML(A.parseCapture('写周报', '2026-12-04'));
+  assert.match(html, /行动/);
+});
+
+test('捕获预览：显式收集箱提示低置信度', () => {
+  const html = A.capturePreviewHTML(A.parseCapture('收集箱：随便写点', '2026-12-04'));
   assert.match(html, /收集箱/);
   assert.match(html, /低置信度/);
 });
