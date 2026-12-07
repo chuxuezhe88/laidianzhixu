@@ -8587,8 +8587,8 @@ function bodyHTML(p,v){
   h+=overviewStripHTML(p);
   var main;
   if(p.id==='home'&&v.type==='actToday'&&!rowsOf(v).length){
-    // 首页的「今日行动」清空后不再留一张大空卡：页签/筛选仍在，正文只留一行状态。
-    main='<div class="home-empty-block"><b>今日行动已清空</b><span>今天没有待做的行动；未完成的任务仍在「现在做」里。</span></div>';
+    // 首页的「今日行动」清空后不再留一张大空卡；文案仍走统一 emptyText（筛选/搜索提示不丢）。
+    main='<div class="home-empty-block empty">'+emptyText(v,'今天没有待做的行动，好轻松。')+'</div>';
   }else{
     main=secCard({title:v.label||p.label,desc:viewDesc(p,v),action:mainCardAction(p,v),body:viewBodyHTML(p,v)});
   }
