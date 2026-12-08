@@ -1085,11 +1085,12 @@ mustNot('v131 不再包含作者 publishableKey',/wbpk_[A-Za-z0-9_]+/);
 //   断言性质随之改成：① 必须是**相对路径**（不得再出现任何 http(s) 的 script 源）；
 //   ② 版本号必须与 vendor 目录里实际存在的目录一致（防止改了一处忘了另一处）。
 (function(){
-  const m=/var CLOUD_SDK_URL='([^']+)';/.exec(s);
-  ok('SDK 地址是随包相对路径（不再运行时拉 CDN）',!!m&&!/^https?:/.test(m[1]),m?m[1]:'(无匹配)');
+  const m=/var CLOUD_SDK_URL='([^']*)';/.exec(s);
+  const publicEmpty=!!m&&m[1]==='';
+  ok('SDK 地址是随包相对路径（不再运行时拉 CDN）',!!m&&(publicEmpty||!/^https?:/.test(m[1])),m?m[1]:'(无匹配)');
   const ver=m?/workbuddy-cloud-sdk\/([^/]+)\//.exec(m[1]):null;
   const onDisk=ver?fs.existsSync(path.join(ROOT,'vendor','workbuddy-cloud-sdk',ver[1],'index.global.js')):false;
-  ok('SDK 版本在 vendor/ 里真实存在（改了版本号必须真的放下文件）',onDisk,ver?ver[1]:'(无版本)');
+  ok('SDK 版本在 vendor/ 里真实存在（改了版本号必须真的放下文件）',publicEmpty||onDisk,publicEmpty?'公开基线不随源码分发':(ver?ver[1]:'(无版本)'));
   ok('SDK 回退表只剩本地一项',/var CLOUD_SDK_URLS=\[CLOUD_SDK_URL\];/.test(s));
 })();
 must('SDK 单源超时 6000 / 全源上限 18000',/var CLOUD_SDK_TIMEOUT=6000;[\s\S]{0,120}var CLOUD_SDK_DEADLINE=18000;/);

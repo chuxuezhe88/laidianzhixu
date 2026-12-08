@@ -3,14 +3,10 @@
 // —— publicConfig 四字段（公开基线默认留空；需要云同步时由部署者自行填写）——
 // 不随公开源码分发作者自己的资源 id / endpoint / publishableKey。
 var CLOUD_CFG={resourceId:'',endpoint:'',oauthRelayBaseUrl:'',publishableKey:''};
-// 【2026-11-18 工程整改 C1】SDK 本地化：不再运行时从 CDN 拉 @dev
-//   —— 原来三个源都是 @dev 通道（未钉版本），且"单文件零外链"的声明与事实不符；
-//      国内 jsdelivr 被阻断还要靠三个镜像兜底。
-//   现在钉死版本、文件随包发布（vendor/workbuddy-cloud-sdk/0.1.4），由 tools/build.mjs 复制进四份制品目录。
-//   ⚠️ 路径是**相对制品**的：根 / dist / assets / rawfile 各自目录下都有 vendor/<ver>/。
-//      版本号只在这里出现一次；升级见 vendor 里的 SHA256.txt。
-var CLOUD_SDK_URL='vendor/workbuddy-cloud-sdk/0.1.4/index.global.js';
-// 回退表保留（机制不变，便于将来换源）；本地化后只有一项。
+// 公开源码不再分发第三方云 SDK；私有构建可自行放置并填写 CLOUD_SDK_URL。
+// 空 URL = 不加载 SDK，云同步保持默认关闭。
+var CLOUD_SDK_URL='';
+// 回退表保留（机制不变，便于部署者自行接入）；公开基线为空。
 var CLOUD_SDK_URLS=[CLOUD_SDK_URL];
 var CLOUD_SDK_TIMEOUT=6000;    // 单源超时（原 15000 是单源总超时）
 var CLOUD_SDK_DEADLINE=18000;  // 全源累计上限
