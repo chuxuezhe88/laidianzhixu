@@ -36,4 +36,7 @@ jobs:
       - name: Full gate
         run: node tools/gate.mjs --full
       - name: Unit tests
-        run: node --test test/*.test.mjs
+        shell: pwsh
+        run: |
+          $tests = Get-ChildItem test -Filter *.test.mjs | ForEach-Object { $_.FullName }
+          node --test $tests
