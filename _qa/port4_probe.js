@@ -92,7 +92,7 @@
         if(v.ds)ds.push(v.key);else nod.push(v.key)})});
       return ds.join(',')==='acttoday,taskdue,weekact'&&nod.join(',')==='todaycheck,weekhabit'})();
     // 【第八批·第三回】仪表盘「各模块摘要」瓷砖墙整套删除（页面入口在左侧导航，瓷砖是第二处）。
-    //   原「瓷砖含 AI问答/复盘 且可点击进页」「desc 页数不写死」两组断言随对象作废，
+    //   原「瓷砖含 问答库/复盘 且可点击进页」「desc 页数不写死」两组断言随对象作废，
     //   改为守**删除本身**：全站 0 张瓷砖 + 页面文本不再出现那段 desc。
     R.tileCount=$$('.summary-tile',host).length;
     R.tileCountGlobal=$$('.summary-tile').length;

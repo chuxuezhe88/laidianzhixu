@@ -54,9 +54,9 @@ function publishPlan(id){
 function collectDue(){
   var t=todayStr(),lim=addDays(t,3),out=[];
   // 【2026-10-11 删待办/缺陷】原 today 分支与 bug 分支已删；key:'today' / key:'bug' 也不再产生。
-  data.dev.tasks.forEach(function(x){if(x.status!=='已完成'&&x.due&&x.due<=lim)out.push({key:'task',id:x.id,title:x.title,src:'开发工作',date:x.due})});
-  data.dev.releases.forEach(function(x){if(x.status!=='已发布'&&x.planDate&&x.planDate<=lim)out.push({key:'release',id:x.id,title:x.version+' 计划发布',src:'开发工作 · 版本',date:x.planDate})});
-  data.media.schedule.forEach(function(x){if(x.status==='待发布'&&x.planAt&&x.planAt<=lim)out.push({key:'mplan',id:x.id,title:'发布：'+x.title,src:(mediaPlatName(x.platformId)||'自媒体'),date:x.planAt})});
+  data.dev.tasks.forEach(function(x){if(!isGone(x)&&x.status!=='已完成'&&x.due&&x.due<=lim)out.push({key:'task',id:x.id,title:x.title,src:'开发工作',date:x.due})});
+  data.dev.releases.forEach(function(x){if(!isGone(x)&&x.status!=='已发布'&&x.planDate&&x.planDate<=lim)out.push({key:'release',id:x.id,title:x.version+' 计划发布',src:'开发工作 · 版本',date:x.planDate})});
+  data.media.schedule.forEach(function(x){if(!isGone(x)&&x.status==='待发布'&&x.planAt&&x.planAt<=lim)out.push({key:'mplan',id:x.id,title:'发布：'+x.title,src:(mediaPlatName(x.platformId)||'自媒体'),date:x.planAt})});
   out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});
   return out;
 }

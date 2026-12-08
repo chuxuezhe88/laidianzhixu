@@ -180,8 +180,40 @@ function newRec(view){
 // 【S1.2】删除改为「写墓碑」：记录**留在数组里**（deletedAt 置位），同步时云端才知道这条被删了；
 //   若物理删除，阶段 2 拉取会把云端副本合回来 → 记录复活。
 //   用户视角仍是"删除"：渲染层统一用 liveList()/liveRec() 跳过墓碑。
+// v134 删除守卫：结局→关卡→任务/习惯→行动 的层级。
+// 父记录有活跃下级 → 只能把父记录状态改为「放弃」；子记录未开始才可删。
+function activeChildrenOf(ds,id){
+  if(ds==='ending')return liveRows(data.level.items).filter(function(l){return l.endingId===id});
+  if(ds==='level')return liveRows(data.dev.tasks).filter(function(t){return t.levelId===id})
+    .concat(liveRows(data.habit.defs).filter(function(h){return h.levelId===id}));
+  if(ds==='task')return liveRows(data.dev.actions).filter(function(a){return a.taskId===id});
+  if(ds==='habit')return liveRows(data.habit.logs).filter(function(l){return l.habitId===id});
+  return [];
+}
+function deleteGuard(ds,id){
+  var rec=liveRec(ds,id);
+  if(!rec)return {ok:false,message:'记录不存在'};
+  var kids=activeChildrenOf(ds,id);
+  if(kids.length)return {ok:false,message:'存在 '+kids.length+' 条活跃下级，不能删除；请先把本条状态改为「放弃」。'};
+  var lab=(SCHEMA[ds]&&SCHEMA[ds].label)||'记录';
+  if(ds==='action'&&rec.taskId){
+    var pt=liveRec('task',rec.taskId);
+    if(pt&&rec.status!=='待办')return {ok:false,message:'「'+lab+'」已开始，不能删除；请先把状态改为「放弃」。'};
+  }
+  if(ds==='task'&&rec.levelId){
+    var pl=liveRec('level',rec.levelId);
+    if(pl&&rec.status!=='待开始')return {ok:false,message:'「'+lab+'」已开始，不能删除；请先把状态改为「放弃」。'};
+  }
+  if(ds==='habit'&&rec.levelId){
+    var ph=liveRec('level',rec.levelId);
+    if(ph&&activeChildrenOf('habit',id).length)return {ok:false,message:'「'+lab+'」已有打卡记录，不能删除；请先把状态改为「放弃」。'};
+  }
+  return {ok:true,message:''};
+}
 function delRec(ds,id){
   if(!recordCreatable(ds)){toast('手机端此模块只读（到电脑上删）');return false}   // 【S2.5】
+  var guard=deleteGuard(ds,id);
+  if(!guard.ok){toast(guard.message);return false}
   var arr=dsList(ds);
   // 【v73·记账·PRD 5.4】删除确认按宽度分叉：**窄屏弹、宽屏不弹**（只对 entry 生效）。
   //   理由：手机上误触概率高且误删后不易发现；宽屏有鼠标精度与详情面板的二次视线停留，
@@ -192,6 +224,9 @@ function delRec(ds,id){
   if(!rec)return false;
   tomb(rec,true);
   if(ui.sel&&ui.sel.id===id)ui.sel=null;
+  // 删除写在记录弹窗/详情面板里时，记录已变成墓碑；若继续显示旧弹窗，用户会以为“没反应”。
+  if(ui.modal&&ui.modal.id===id)ui.modal=null;
+  if(ui.detail&&ui.detail.id===id)ui.detail=null;
   scheduleSave();refreshAll();toast('已删除');
   return true;
 }

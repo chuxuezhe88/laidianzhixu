@@ -113,13 +113,13 @@ function fkName(key,id){
 // 临近目标日的关卡（含逾期；已通关的排除），按目标日升序
 function nearLevels(days){
   var t=todayStr(),lim=addDays(t,days);
-  return data.level.items.filter(function(l){
+  return liveRows(data.level.items).filter(function(l){
     return l.status!=='done'&&l.targetDate&&l.targetDate<=lim;
   }).sort(function(a,b){return a.targetDate<b.targetDate?-1:(a.targetDate>b.targetDate?1:0)});
 }
 // 仪表盘徽标/概览统一口径：到期事项 + 临近关卡 + 习惯今日未打卡
 function homeDueTotal(){
-  return collectDue().length+nearLevels(7).length+data.habit.defs.filter(function(hb){return !hasLogToday(hb.id)}).length;
+  return collectDue().length+nearLevels(7).length+liveRows(data.habit.defs).filter(function(hb){return !hasLogToday(hb.id)}).length;
 }
 // 校准区「未关联项」总数（供侧栏徽标）
 // 【第八批】改为从 ORPHAN_SETS（五数据集检查点）派生，不再自带第二份清单。

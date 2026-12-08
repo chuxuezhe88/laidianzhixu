@@ -53,7 +53,7 @@ const mutations = [
     apply: function (s) { return rep(s, "var VCFG_KEY='wb_xiren_vcfg_v2';", "var VCFG_KEY='wb_xiren_vcfg_v1';") },
     expect: ['[v85] 独立存储键已升 v2（旧键名不再命中新视图）'] },
 
-  { n: 'N8 vcfgOf 改成全局单槽（给图书馆配的列，AI问答页也照着渲染）',
+  { n: 'N8 vcfgOf 改成全局单槽（给图书馆配的列，问答库页也照着渲染）',
     apply: function (s) { return rep(s, 'var raw=ui.vcfg[view.key]||{};', 'var raw=ui.vcfg.global||{};') },
     expect: ['vcfgOf 按 view.key 单键取配置'] },
 

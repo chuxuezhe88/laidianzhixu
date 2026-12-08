@@ -32,8 +32,8 @@ const mutations=[
    to:"{key:'kind',label:'类型',type:'select',options:function(){return kindOptsOf('task','kind')},addNew:'新增类型…'},\n  {key:'topicIds',label:'主题',type:'tags',options:function(){return topicOpts()}},",
    expect:['任务编辑器不再有主题芯片']},
   {n:'D4 BACKLINKS.topic 复活「任务」边（反链多一组 + 子标签多一个）',
-   from:"{label:'AI问答',ds:'qa',fk:'topicIds'}],",
-   to:"{label:'AI问答',ds:'qa',fk:'topicIds'},\n         {label:'任务',ds:'task',fk:'topicIds'}],",
+   from:"{label:'问答库',ds:'qa',fk:'topicIds'}],",
+   to:"{label:'问答库',ds:'qa',fk:'topicIds'},\n         {label:'任务',ds:'task',fk:'topicIds'}],",
    expect:['[2026-10-16] 子标签条已无「任务」']},
   {n:'D5 任务页完整回退（复活「全部主题」sel + 同时复活 topicIds 字段）',
    // 【2026-10-28】kind 项 opts 已改为并集 kindFilterOpts（池 ∪ 历史自由值）→ 源串同步更新，

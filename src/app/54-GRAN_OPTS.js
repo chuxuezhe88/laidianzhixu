@@ -272,14 +272,14 @@ var GROUPS=['成长','角色','内容','系统','生活'];
 function sideBadge(id){
   var t=todayStr();
   if(id==='home'){var n=collectDue().filter(function(i){return i.date<=t}).length;return n||''}
-  if(id==='level')return data.level.items.filter(function(l){return l.status==='doing'}).length||'';
-  if(id==='task')return data.dev.tasks.filter(function(x){return x.status!=='已完成'}).length||'';
-  if(id==='action')return actionTodayCount()||'';
+  if(id==='level')return liveRows(data.level.items).filter(function(l){return l.status==='doing'}).length||'';
+  if(id==='task')return liveRows(data.dev.tasks).filter(function(x){return x.status!=='已完成'}).length||'';
+  if(id==='action')return openActionCount()||'';
   // 【v77·A】原 checkin 徽标（今日待打卡数）已随页面并入 action；两个数字单位不同，不合并成一个徽标，
   //   待打卡数改在页面概览条里显示（overviewMetrics 的「今日待打卡」）。
   // 【第十批·2026-10-19】「作息」徽标 = 今日适用表里「已到点、关联习惯还没打卡」的时段数
   if(id==='review')return orphanCount()||'';
-  if(id==='media')return data.media.schedule.filter(function(x){return x.status==='待发布'}).length||'';
+  if(id==='media')return liveRows(data.media.schedule).filter(function(x){return x.status==='待发布'}).length||'';
   return '';
 }
 // 【v77·页面合并地基】旧 page id → 新页 的别名表。

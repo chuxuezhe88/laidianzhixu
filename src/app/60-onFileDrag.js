@@ -135,6 +135,10 @@ function dispatchAction(a,act){
   if(a==='inboxconvert')return inboxConvertUI(id,act.getAttribute('data-target'));
   if(a==='execdone')return completeNow(act.getAttribute('data-type'),id);
   if(a==='dayclose')return dayCloseFill();
+  if(a==='trashrestore')return trashRestoreUI(act.getAttribute('data-ds'),id);
+  if(a==='trashpurge')return trashPurgeUI(act.getAttribute('data-ds'),id);
+  if(a==='trashclear')return trashClearUI();
+  if(a==='trashcompact')return trashCompactUI();
   if(a==='diagcopy')return diagCopy();
   if(a==='snapdownload')return snapDownload(key);
   if(a==='clearsample')return clearSample();

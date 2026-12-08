@@ -1,4 +1,4 @@
-// _qa/port2_probe.js —— 第二批「AI问答」功能探针（注入到应用副本里运行）
+// _qa/port2_probe.js —— 第二批「问答库」功能探针（注入到应用副本里运行）
 // 覆盖：① 侧栏 14 页 + qa 页可达 + 表头  ② qa 弹窗 9 字段 + 模型 6 项 + 速加框
 //      ③ 四条关联全链路（qa→topic/idea/collection/level 四父记录反链）
 //      ④ 笔记反向（note.qaIds → qa 弹窗「笔记」反链）
@@ -140,7 +140,7 @@
       // DOM：打开父记录编辑器（#detailPanel），扫字段
       api.openRecord(ds,pid);
       var scope=$('#detailPanel'),t=tx(scope);
-      pr2.domHasLabel=t.indexOf('AI问答')>=0;
+      pr2.domHasLabel=t.indexOf('问答库')>=0;
       pr2.domHasTitle=t.indexOf(q.title)>=0;
       pr2.modalBad=badTokens(scope);
       api.closeModal();
@@ -216,7 +216,7 @@
     return R;
   }
 
-  // ---------- ⑤ 关联任务反向：task 详情出现「AI问答」组 ----------
+  // ---------- ⑤ 关联任务反向：task 详情出现「问答库」组 ----------
   function taskReverseCheck(){
     var api=A(),R={};
     var q=api.dsList('qa')[0];
@@ -230,7 +230,7 @@
     R.hasQa=!!(grp&&(grp.rows||[]).some(function(r){return r.id===q.id}));
     api.openRecord('task',q.taskId);
     var t=tx($('#detailPanel'));
-    R.domHasLabel=t.indexOf('AI问答')>=0;
+    R.domHasLabel=t.indexOf('问答库')>=0;
     R.domHasTitle=t.indexOf(q.title)>=0;
     R.modalBad=badTokens($('#detailPanel'));
     api.closeModal();

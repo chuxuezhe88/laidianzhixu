@@ -82,7 +82,7 @@ const PROBE = `
         var el=q('#detailPanel [data-pf="'+k+'"]');
         return !!el&&el.tagName==='SELECT';
       });
-      ck('⑧ 笔记的主题/关联图书馆/选题/AI问答 都是下拉单选',selOk,'');
+      ck('⑧ 笔记的主题/关联图书馆/选题/问答库 都是下拉单选',selOk,'');
       var colSel=q('#detailPanel [data-pf="collectionId"]');
       ck('⑨ 关联图书馆的下拉里能选到收藏',!!colSel&&txt(colSel).indexOf('卡片笔记写作法')>=0,'');
       A.closeModal();

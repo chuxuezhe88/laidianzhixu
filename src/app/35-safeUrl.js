@@ -313,51 +313,51 @@ function pageStats(pid){
   if(pid==='home'){
     var it=collectDue(),od=it.filter(function(i){return i.date<t}).length;
     out.push(['今天要处理',homeDueTotal()+' 项']);out.push(['其中逾期',od+' 项']);
-    out.push(['关卡倒计时',nearLevels(7).length+' 个']);out.push(['习惯未打卡',data.habit.defs.filter(function(hb){return !hasLogToday(hb.id)}).length+' 个']);
+    out.push(['关卡倒计时',nearLevels(7).length+' 个']);out.push(['习惯未打卡',liveRows(data.habit.defs).filter(function(hb){return !hasLogToday(hb.id)}).length+' 个']);
   }else if(pid==='review'){
     out.push(['未关联项',orphanCount()+' 处']);
-    out.push(['结局',data.ending.items.length+' 个']);
-    out.push(['关卡',data.level.items.length+' 个']);
-    out.push(['任务',data.dev.tasks.length+' 条']);
+    out.push(['结局',liveCount(data.ending.items)+' 个']);
+    out.push(['关卡',liveCount(data.level.items)+' 个']);
+    out.push(['任务',liveCount(data.dev.tasks)+' 条']);
   }else if(pid==='level'){
-    out.push(['关卡总数',data.level.items.length+' 个']);
-    out.push(['进行中',data.level.items.filter(function(l){return l.status==='doing'}).length+' 个']);
-    out.push(['已通关',data.level.items.filter(function(l){return l.status==='done'}).length+' 个']);
+    out.push(['关卡总数',liveCount(data.level.items)+' 个']);
+    out.push(['进行中',liveRows(data.level.items).filter(function(l){return l.status==='doing'}).length+' 个']);
+    out.push(['已通关',liveRows(data.level.items).filter(function(l){return l.status==='done'}).length+' 个']);
   }else if(pid==='task'){
     // 【2026-10-11 删待办/缺陷】原「待修缺陷」「待办」两项已删。
     // 【第十一批·2026-10-19】「习惯」随习惯模块拆出（习惯页有自己的 overviewMetrics 分支）。
-    out.push(['未完成任务',data.dev.tasks.filter(function(x){return x.status!=='已完成'}).length+' 条']);
-    out.push(['逾期任务',data.dev.tasks.filter(function(x){return x.status!=='已完成'&&x.due&&x.due<t}).length+' 条']);
+    out.push(['未完成任务',liveRows(data.dev.tasks).filter(function(x){return x.status!=='已完成'}).length+' 条']);
+    out.push(['逾期任务',liveRows(data.dev.tasks).filter(function(x){return x.status!=='已完成'&&x.due&&x.due<t}).length+' 条']);
   }else if(pid==='action'){
     // 【行动状态合并·2026-10-13】「未完成行动」= 未关闭（已完成 / 放弃 都不算未完成；暂停仍算在册）
-    out.push(['未完成行动',data.dev.actions.filter(function(a){return !isClosed(a)}).length+' 条']);
-    out.push(['今日打卡',data.habit.logs.filter(function(l){return l.date===t}).length+' 次']);
-    out.push(['习惯总数',data.habit.defs.length+' 个']);
+    out.push(['未完成行动',liveRows(data.dev.actions).filter(function(a){return !isClosed(a)}).length+' 条']);
+    out.push(['今日打卡',liveRows(data.habit.logs).filter(function(l){return l.date===t}).length+' 次']);
+    out.push(['习惯总数',liveCount(data.habit.defs)+' 个']);
   }else if(pid==='quality'){
-    out.push(['属性',data.quality.items.length+' 项']);
+    out.push(['属性',liveCount(data.quality.items)+' 项']);
   }else if(pid==='achieve'){
-    out.push(['成就',data.achieve.items.length+' 个']);
-    out.push(['已解锁',data.achieve.items.filter(function(a){return !!a.unlocked}).length+' 个']);
+    out.push(['成就',liveCount(data.achieve.items)+' 个']);
+    out.push(['已解锁',liveRows(data.achieve.items).filter(function(a){return !!a.unlocked}).length+' 个']);
   }else if(pid==='ending'){
-    out.push(['结局',data.ending.items.length+' 个']);
-    out.push(['已达成',data.ending.items.filter(function(e){return e.status==='已达成'}).length+' 个']);
+    out.push(['结局',liveCount(data.ending.items)+' 个']);
+    out.push(['已达成',liveRows(data.ending.items).filter(function(e){return e.status==='已达成'}).length+' 个']);
   }else if(pid==='library'){
     // 【收藏合并】读物与影音同表 → 统一计数；「类型数」按 kind 去重，反映用户自定义类型的丰富度
-    var cl=data.content.collection,kn={};
+    var cl=liveRows(data.content.collection),kn={};
     cl.forEach(function(x){if(x.kind)kn[x.kind]=true});
     out.push(['收藏',cl.length+' 条']);
     out.push(['类型',Object.keys(kn).length+' 种']);
   }else if(pid==='knowledge'){
-    out.push(['笔记',data.content.notes.length+' 篇']);
+    out.push(['笔记',liveCount(data.content.notes)+' 篇']);
   }else if(pid==='content'){
-    var tn=0;data.content.topics.forEach(function(tp){tn+=backlinkCount(tp.id)});
-    out.push(['主题',data.content.topics.length+' 个']);
+    var tn=0;liveRows(data.content.topics).forEach(function(tp){tn+=backlinkCount(tp.id)});
+    out.push(['主题',liveCount(data.content.topics)+' 个']);
     out.push(['已挂标签',tn+' 项']);
   }else if(pid==='qa'){
     // 【第二批·问答库】问答总数 / 本周新增（createdAt >= 本周一）/ 关联主题去重数
     // 【2026-10-28 修复】topicIds 已由多选 tags 改为单值 select，这里原写法「(x.topicIds||[]).forEach(…)」
     //   会把字符串当数组用 → 直接 TypeError（整块概览渲染中断）。单值只需判断非空。
-    var qn=data.content.qa,tk={};
+    var qn=liveRows(data.content.qa),tk={};
     qn.forEach(function(x){if(x.topicIds)tk[x.topicIds]=true});
     out.push(['问答总数',qn.length+' 条']);
     out.push(['本周新增',qn.filter(function(x){return x.createdAt&&x.createdAt>=ws}).length+' 条']);
@@ -365,14 +365,14 @@ function pageStats(pid){
   }else if(pid==='report'){
     // 【第三批·复盘】日报 / 月报 篇数 + 本周专注分钟（date >= 本周一）
     var pm=0;
-    data.report.pomodoro.forEach(function(x){if(x.date&&x.date>=ws)pm+=Number(x.minutes||0)});
-    out.push(['日报',data.report.daily.length+' 篇']);
-    out.push(['月报',data.report.monthly.length+' 篇']);
+    liveRows(data.report.pomodoro).forEach(function(x){if(x.date&&x.date>=ws)pm+=Number(x.minutes||0)});
+    out.push(['日报',liveCount(data.report.daily)+' 篇']);
+    out.push(['月报',liveCount(data.report.monthly)+' 篇']);
     out.push(['本周专注',pm+' 分钟']);
   }else if(pid==='media'){
-    out.push(['待写',data.media.ideas.filter(function(x){return x.stage==='灵感'||x.stage==='写作中'}).length+' 条']);
-    out.push(['待发布',data.media.schedule.filter(function(x){return x.status==='待发布'}).length+' 条']);
-    var mv=0,mw=0;data.media.stats.forEach(function(x){mv+=Number(x.views||0);if(x.date&&x.date>=ws)mw++});
+    out.push(['待写',liveRows(data.media.ideas).filter(function(x){return x.stage==='灵感'||x.stage==='写作中'}).length+' 条']);
+    out.push(['待发布',liveRows(data.media.schedule).filter(function(x){return x.status==='待发布'}).length+' 条']);
+    var mv=0,mw=0;liveRows(data.media.stats).forEach(function(x){mv+=Number(x.views||0);if(x.date&&x.date>=ws)mw++});
     out.push(['本周发布',mw+' 篇']);out.push(['总阅读',num(mv)]);
   }else if(pid==='settings'){
     out.push(['数据文件',(store.mode==='file'||store.mode==='host')?'已连接':'未连接']);

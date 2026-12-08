@@ -1,6 +1,10 @@
 function topicLinkText(ds,id){var a=childrenOf(ds,'topicIds',id).map(function(r){return recTitle(ds,r)});return a.length?cut(a.slice(0,2).join('、'),28)+(a.length>2?' +'+(a.length-2):''):'—';}
 function rawList(ds){var sc=SCHEMA[ds];return sc?sc.list():[]}
 function dsList(ds){return rawList(ds)}
+// 统计/概览唯一口径：墓碑与「放弃」都不进活跃统计；需要墓碑本身时用 tombstoneCount。
+function isAbandoned(rec){return !!(rec&&rec.status==='放弃')}
+function liveRows(list){return (list||[]).filter(function(r){return !isGone(r)&&!isAbandoned(r)})}
+function liveCount(list){return liveRows(list).length}
 // 【v120】记录元数据：createdAt 日期串、updatedAt 毫秒时间戳；统一给所有数据集补两个系统字段。
 function metaDateStr(v){
   if(v==null||v==='')return '';
@@ -34,62 +38,64 @@ function dsFields(ds){
 function ensureRecordMeta(ds,r){
   if(!r||typeof r!=='object')return false;
   var ch=false;
+  // 历史/导入/示例记录可能没有 id：没有 id 的按钮会传 undefined，打开与删除都会静默失效。
+  if(!r.id){r.id=uid();ch=true}
   if(!createdDateOf(r)){r.createdAt=updatedDateOf(r)||todayStr();ch=true}
   if((ds==='task'||ds==='action')&&!r.startDate){r.startDate=createdDateOf(r);ch=true}
   return ch;
 }
 function fieldOpts(f){return typeof f.options==='function'?f.options():(f.options||[])}
 
-function mediaPlatName(id){var n='';data.media.platforms.forEach(function(p){if(p.id===id)n=p.name});return n}
-function mpOpts(){return data.media.platforms.map(function(p){return{value:p.id,label:p.name}})}
+function mediaPlatName(id){var n='';data.media.platforms.forEach(function(p){if(!isGone(p)&&p.id===id)n=p.name});return n}
+function mpOpts(){return liveRows(data.media.platforms).map(function(p){return{value:p.id,label:p.name}})}
 // 【一期·1.4】新增数据集的名称解析与下拉选项（供 SCHEMA 外键 select 与 LABELERS 使用）
-function levelName(id){var n='';data.level.items.forEach(function(l){if(l.id===id)n=l.name});return n}
-function endingName(id){var n='';data.ending.items.forEach(function(e){if(e.id===id)n=e.name});return n}
-function habitName(id){var n='';data.habit.defs.forEach(function(h){if(h.id===id)n=h.name});return n}
+function levelName(id){var n='';data.level.items.forEach(function(l){if(!isGone(l)&&l.id===id)n=l.name});return n}
+function endingName(id){var n='';data.ending.items.forEach(function(e){if(!isGone(e)&&e.id===id)n=e.name});return n}
+function habitName(id){var n='';data.habit.defs.forEach(function(h){if(!isGone(h)&&h.id===id)n=h.name});return n}
 // 【第十批】作息表名解析（时段的 planId 外键 → 显示名，供表格/反链/表格列共用）
 // 【第八批·第五回】打卡记录的可读名（「MM-DD 习惯名」）——番茄钟关联下拉与 labeler 共用。
 function habitlogLabel(id){
-  var hit=null;data.habit.logs.forEach(function(l){if(l.id===id)hit=l});
+  var hit=null;data.habit.logs.forEach(function(l){if(!isGone(l)&&l.id===id)hit=l});
   if(!hit)return '';
   return (hit.date||'').slice(5)+' '+(habitName(hit.habitId)||'');
 }
-function devTaskName(id){var n='';data.dev.tasks.forEach(function(t){if(t.id===id)n=t.title});return n}
-function levelOpts(){return data.level.items.map(function(l){return{value:l.id,label:l.name||'未命名'}})}
+function devTaskName(id){var n='';data.dev.tasks.forEach(function(t){if(!isGone(t)&&t.id===id)n=t.title});return n}
+function levelOpts(){return liveRows(data.level.items).map(function(l){return{value:l.id,label:l.name||'未命名'}})}
 // 【角色属性】属性下拉：带「（未指定）」空选项，可取消已挂属性
-function qualityOpts(){var o=[{value:'',label:'（未指定）'}];data.quality.items.forEach(function(q){o.push({value:q.id,label:q.name||'未命名'})});return o}
-function endingOpts(){return data.ending.items.map(function(e){return{value:e.id,label:e.name||'未命名'}})}
-function taskOpts(){return data.dev.tasks.map(function(t){return{value:t.id,label:t.title||'未命名'}})}
-function habitOpts(){return data.habit.defs.map(function(h){return{value:h.id,label:h.name||'未命名'}})}
+function qualityOpts(){var o=[{value:'',label:'（未指定）'}];liveRows(data.quality.items).forEach(function(q){o.push({value:q.id,label:q.name||'未命名'})});return o}
+function endingOpts(){return liveRows(data.ending.items).map(function(e){return{value:e.id,label:e.name||'未命名'}})}
+function taskOpts(){return liveRows(data.dev.tasks).map(function(t){return{value:t.id,label:t.title||'未命名'}})}
+function habitOpts(){return liveRows(data.habit.defs).map(function(h){return{value:h.id,label:h.name||'未命名'}})}
 // 【第十批】作息表下拉（时段表单的「所属作息表」）
 // 【一期·第四步】主题 / 成就的名称解析与下拉（主题反链与结局双关联要用）
-function topicName(id){var n='';data.content.topics.forEach(function(t){if(t.id===id)n=t.name});return n}
-function achieveName(id){var n='';data.achieve.items.forEach(function(a){if(a.id===id)n=a.name});return n}
-function topicOpts(){return data.content.topics.map(function(t){return{value:t.id,label:t.name||'未命名'}})}
-function achieveOpts(){return data.achieve.items.map(function(a){return{value:a.id,label:a.name||'未命名'}})}
+function topicName(id){var n='';data.content.topics.forEach(function(t){if(!isGone(t)&&t.id===id)n=t.name});return n}
+function achieveName(id){var n='';data.achieve.items.forEach(function(a){if(!isGone(a)&&a.id===id)n=a.name});return n}
+function topicOpts(){return liveRows(data.content.topics).map(function(t){return{value:t.id,label:t.name||'未命名'}})}
+function achieveOpts(){return liveRows(data.achieve.items).map(function(a){return{value:a.id,label:a.name||'未命名'}})}
 // 【第二批·问答库】收藏 / 问答 的名称解析与下拉（qa 的「关联图书馆」与 note 的「关联问答库」要用）
-function collectionName(id){var n='';data.content.collection.forEach(function(x){if(x.id===id)n=x.name});return n}
-function qaName(id){var n='';data.content.qa.forEach(function(x){if(x.id===id)n=x.title});return n}
-function collectionOpts(){return data.content.collection.map(function(x){return{value:x.id,label:x.name||'未命名'}})}
-function qaOpts(){return data.content.qa.map(function(x){return{value:x.id,label:x.title||'未命名'}})}
+function collectionName(id){var n='';data.content.collection.forEach(function(x){if(!isGone(x)&&x.id===id)n=x.name});return n}
+function qaName(id){var n='';data.content.qa.forEach(function(x){if(!isGone(x)&&x.id===id)n=x.title});return n}
+function collectionOpts(){return liveRows(data.content.collection).map(function(x){return{value:x.id,label:x.name||'未命名'}})}
+function qaOpts(){return liveRows(data.content.qa).map(function(x){return{value:x.id,label:x.title||'未命名'}})}
 // 【v94】记账四张表的名称解析与下拉（billLedgerName/billAcctName/billCatName/…Opts）随模块删除
 // 【第三批·复盘】行动 / 日报 / 月报 的名称解析与下拉
-function actionName(id){var n='';data.dev.actions.forEach(function(x){if(x.id===id)n=x.name});return n}
-function dailyName(id){var n='';data.report.daily.forEach(function(x){if(x.id===id)n='日报 · '+(x.date||'无日期')});return n}
-function monthlyName(id){var n='';data.report.monthly.forEach(function(x){if(x.id===id)n=x.title});return n}
-function actionOpts(){return data.dev.actions.map(function(x){return{value:x.id,label:x.name||'未命名'}})}
+function actionName(id){var n='';data.dev.actions.forEach(function(x){if(!isGone(x)&&x.id===id)n=x.name});return n}
+function dailyName(id){var n='';data.report.daily.forEach(function(x){if(!isGone(x)&&x.id===id)n='日报 · '+(x.date||'无日期')});return n}
+function monthlyName(id){var n='';data.report.monthly.forEach(function(x){if(!isGone(x)&&x.id===id)n=x.title});return n}
+function actionOpts(){return liveRows(data.dev.actions).map(function(x){return{value:x.id,label:x.name||'未命名'}})}
 // 【第八批·第五回·2026-10-15】打卡选项：最近 40 条打卡记录（日期倒序），label=「MM-DD 习惯名」——
 // 供番茄钟「关联打卡」下拉用（habitlog 记录会逐日累积，全量列出没有意义）。
 function habitlogOpts(){
-  return data.habit.logs.slice().sort(function(a,b){
+  return liveRows(data.habit.logs).slice().sort(function(a,b){
     var x=a.date||'',y=b.date||'';
     return x<y?1:(x>y?-1:0);
   }).slice(0,40).map(function(l){
     return {value:l.id,label:(l.date||'').slice(5)+' '+(habitName(l.habitId)||'未关联')};
   });
 }
-function dailyOpts(){return data.report.daily.map(function(x){return{value:x.id,label:'日报 · '+(x.date||'无日期')}})}
-function monthlyOpts(){return data.report.monthly.map(function(x){return{value:x.id,label:x.title||'未命名'}})}
-function yearlyOpts(){return data.report.yearly.map(function(x){return{value:x.id,label:x.title||'未命名'}})}
+function dailyOpts(){return liveRows(data.report.daily).map(function(x){return{value:x.id,label:'日报 · '+(x.date||'无日期')}})}
+function monthlyOpts(){return liveRows(data.report.monthly).map(function(x){return{value:x.id,label:x.title||'未命名'}})}
+function yearlyOpts(){return liveRows(data.report.yearly).map(function(x){return{value:x.id,label:x.title||'未命名'}})}
 // 【第三批·番茄钟】某条行动下的专注总分钟数（纯派生，供 ROLLUPS 与行内 chip 共用，口径唯一）
 function pomoMinutes(actionId){
   var m=0;
@@ -219,12 +225,12 @@ function pubOpts(){
     return {value:s.id,label:(s.kind?('['+s.kind+'] '):'')+recTitle('source',s)};
   });
 }
-function pubName(id){var n='';data.content.sources.forEach(function(s){if(s.id===id)n=recTitle('source',s)});return n}
+function pubName(id){var n='';data.content.sources.forEach(function(s){if(!isGone(s)&&s.id===id)n=recTitle('source',s)});return n}
 // 【S1.8】选题 / 排期 下拉
-function ideaName(id){var n='';data.media.ideas.forEach(function(x){if(x.id===id)n=x.title});return n}
-function mplanName(id){var n='';data.media.schedule.forEach(function(x){if(x.id===id)n=x.title});return n}
-function ideaOpts(){return data.media.ideas.map(function(x){return{value:x.id,label:x.title||'未命名'}})}
-function mplanOpts(){return data.media.schedule.map(function(x){return{value:x.id,label:x.title||'未命名'}})}
+function ideaName(id){var n='';data.media.ideas.forEach(function(x){if(!isGone(x)&&x.id===id)n=x.title});return n}
+function mplanName(id){var n='';data.media.schedule.forEach(function(x){if(!isGone(x)&&x.id===id)n=x.title});return n}
+function ideaOpts(){return liveRows(data.media.ideas).map(function(x){return{value:x.id,label:x.title||'未命名'}})}
+function mplanOpts(){return liveRows(data.media.schedule).map(function(x){return{value:x.id,label:x.title||'未命名'}})}
 function optLabel(opts){return function(v){
   var lab='';
   opts.forEach(function(o){var val=(typeof o==='object')?o.value:o;if(String(val)===String(v))lab=(typeof o==='object')?o.label:o});

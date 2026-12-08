@@ -149,8 +149,8 @@ function progressHTML(){
 function actionTodayCount(){
   var n=0;
   // 【行动状态合并】口径与 actionTodayHTML 一致：已完成 / 放弃 / 暂停 均不计入
-  data.dev.actions.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;var tk=findById(data.dev.tasks,a.taskId);if(tk&&tk.status==='已完成')return;n++});
-  data.habit.defs.forEach(function(hb){if(!hasLogToday(hb.id))n++});
+  data.dev.actions.forEach(function(a){if(isGone(a))return;if(isClosed(a))return;if(isPaused(a))return;var tk=findById(data.dev.tasks,a.taskId);if(tk&&!isGone(tk)&&tk.status==='已完成')return;n++});
+  data.habit.defs.forEach(function(hb){if(!isGone(hb)&&!hasLogToday(hb.id))n++});
   return n;
 }
 // 【v74·小组件】只数"开放行动"，不含习惯。
@@ -158,7 +158,7 @@ function actionTodayCount(){
 //   卡片要分行显示，混在一起的数拆不开。谓词仍复用 actTodayFilter，口径不会分叉。
 function openActionCount(){
   var n=0;
-  (data.dev.actions||[]).forEach(function(a){if(actTodayFilter(a))n++});
+  (data.dev.actions||[]).forEach(function(a){if(!isGone(a)&&actTodayFilter(a))n++});
   return n;
 }
 function childMetaHTML(ds,r){

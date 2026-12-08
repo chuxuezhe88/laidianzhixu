@@ -4,7 +4,7 @@
 //   正确姿势：① 看**退出码**（锚点缺失计入 bad → exit 1）；
 //             ② 或跑 `node _qa/mut_audit.js`（会显式打 `❌ 锚点缺失：<套件>:<变异 id>`）。
 //   锚点缺失必须显式判红：变异体构造不出来 = 这条覆盖等于不存在，比断言松更隐蔽。
-// _qa/mut28.js —— 【2026-10-28·AI问答字段重构】静态变异自证
+// _qa/mut28.js —— 【2026-10-28·问答库字段重构】静态变异自证
 // 口径：在内存里改坏源码 → 交给 data.js 静态断言集跑，对应断言必须变红（且必须是预期的那几条）。
 'use strict';
 const fs=require('fs');
@@ -36,11 +36,11 @@ const mutations=[
    },
    expect:['LABELERS.qa 解析四个 select 外键 + 关联任务']},
 
-  {n:'S4 删掉 BACKLINKS.task 的 AI问答 边（任务详情看不到相关问答）',
+  {n:'S4 删掉 BACKLINKS.task 的 问答库 边（任务详情看不到相关问答）',
    apply:function(src){
-     return rep(src,"        {label:'AI问答',ds:'qa',fk:'taskId'}]","]");
+     return rep(src,"        {label:'问答库',ds:'qa',fk:'taskId'}]","]");
    },
-   expect:['BACKLINKS.task 新增 AI问答 边']},
+   expect:['BACKLINKS.task 新增 问答库 边']},
 
   {n:'S5 主题字段退回多选 tags（与「模型」同型的要求被破坏）',
    apply:function(src){return rep(src,"{key:'topicIds',label:'主题',type:'select'","{key:'topicIds',label:'主题',type:'tags'")},

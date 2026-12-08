@@ -75,7 +75,7 @@ function weekActionsHTML(view){
 // 今日打卡：未打卡在前、已打卡在后（同组按名称）；未打卡行可直接勾选（写 habit.logs，走 checkinHabit）。
 //   已打卡行**不给勾选框**——全站没有「取消打卡」链路，给个勾不掉的框只会制造假象。
 function todayCheckinHTML(){
-  var all=liveList('habit');
+  var all=liveRows('habit');
   if(!all.length)return '<div class="empty">还没有习惯，先去「习惯」页添加。</div>';
   var t=todayStr();
   // 【v111】只列今天该做的：工作日/周末/自定义周几/间隔/每月/每周 N 次都走 habitDueOn。
@@ -108,7 +108,7 @@ function todayCheckinHTML(){
 //   表头：习惯 + 一..日（下面 MM-DD）+ 本周；今天那列用 bluebg 底色标出；
 //   格子：有打卡 → 绿点，否则 muted «·»；末列 N / 7；底部 hint 给本周次数与完成率。
 function weekHabitsHTML(){
-  var habits=liveList('habit');
+  var habits=liveRows('habit');
   if(!habits.length)return '<div class="empty">还没有习惯，先去「习惯」页添加。</div>';
   habits=habits.slice().sort(function(a,b){
     var x=a.name||'',y=b.name||'';

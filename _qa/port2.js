@@ -1,4 +1,4 @@
-// _qa/port2.js —— 第二批「AI问答」无头功能回归 runner（单次 Edge 启动）
+// _qa/port2.js —— 第二批「问答库」无头功能回归 runner（单次 Edge 启动）
 'use strict';
 const fs=require('fs');
 const path=require('path');
@@ -98,14 +98,14 @@ function report(o){
   // 【v73·记账】20 → 21 页
   ok('PAGES 页数 = 20（v77 打卡页并入 action）',pg.pageCount===20,pg.pageCount);
   ok('存在 qa 页',pg.qaPageFound===true);
-  ok('qa 页 label=AI问答',pg.qaPageLabel==='AI问答',pg.qaPageLabel);
+  ok('qa 页 label=问答库',pg.qaPageLabel==='问答库',pg.qaPageLabel);
   ok('qa 页归属内容组',pg.qaGroup==='内容',pg.qaGroup);
   ok('qa 页 icon=chat',pg.qaIcon==='chat',pg.qaIcon);
   ok('qa 页恰 5 视图（v85 五标准形态）',pg.qaViewCount===5,pg.qaViewCount);
   ok('侧栏出现 qa 导航项',pg.sideHasQa===true,pg.sideQaText);
   ok('侧栏导航项数 = 21',pg.sideLinkCount===21,pg.sideLinkCount);
   ok('进入 qa 页成功',pg.qaOnPage===true);
-  ok('页标题为 AI问答',pg.pageTitle==='AI问答',pg.pageTitle);
+  ok('页标题为 问答库',pg.pageTitle==='问答库',pg.pageTitle);
   ok('渲染出表格',pg.tableFound===true);
   ok('表头含 名称/模型/提问日/主题',
      /名称[\s\S]*模型[\s\S]*提问日[\s\S]*主题/.test((pg.tableHead||[]).join(',')),pg.tableHead);
@@ -139,16 +139,16 @@ function report(o){
   ['topicIds','ideaIds','collectionIds','levelIds'].forEach(function(key){
     const pr=(as.parts||{})[key]||{};
     ok(key+' 反链命中 qa 且列出该记录',pr.hasQa===true,pr);
-    ok(key+' 父记录弹窗出现「AI问答」并含标题',pr.domHasLabel===true&&pr.domHasTitle===true,{label:pr.domHasLabel,title:pr.domHasTitle});
+    ok(key+' 父记录弹窗出现「问答库」并含标题',pr.domHasLabel===true&&pr.domHasTitle===true,{label:pr.domHasLabel,title:pr.domHasTitle});
     ok(key+' 父记录弹窗无脏标记',(pr.modalBad||[]).length===0,pr.modalBad);
   });
 
   // 【2026-10-28】新增：关联任务反向（BACKLINKS.task 的 qa 边）
-  sec('③-b 关联任务反向（qa.taskId → task 详情「AI问答」反链）');
+  sec('③-b 关联任务反向（qa.taskId → task 详情「问答库」反链）');
   const trv=o.taskRev||{};
   ok('qa 种子挂了 taskId',!!trv.taskId,trv);
   ok('task 反链命中 qa 且列出该记录',trv.hasQa===true,{found:trv.backlinkFound,rows:trv.rows});
-  ok('task 详情出现「AI问答」并含标题',trv.domHasLabel===true&&trv.domHasTitle===true,{label:trv.domHasLabel,title:trv.domHasTitle});
+  ok('task 详情出现「问答库」并含标题',trv.domHasLabel===true&&trv.domHasTitle===true,{label:trv.domHasLabel,title:trv.domHasTitle});
   ok('task 详情无脏标记',(trv.modalBad||[]).length===0,trv.modalBad);
 
   sec('④ 笔记反向（note.qaIds → qa 弹窗「笔记」反链）');
@@ -183,6 +183,6 @@ function report(o){
   ok('二次遍历仍无脏标记（探针写入已还原）',(rc.bad||[]).length===0,rc.bad);
 
   console.log('');
-  console.log('===== AI问答批次结果: '+pass+' 通过 / '+fail+' 失败 =====');
+  console.log('===== 问答库批次结果: '+pass+' 通过 / '+fail+' 失败 =====');
   process.exit(fail?1:0);
 }

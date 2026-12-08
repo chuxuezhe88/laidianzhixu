@@ -84,7 +84,7 @@ must('tomb 墓碑函数',/function tomb\(rec,on\)/);
 must('isGone 唯一判定',/function isGone\(rec\)/);
 must('normList 补元数据',/function normList\(arr\)/);
 must('boot 走加载守卫（读不出来不 seed、直接进恢复态）',/var ld=loadLocalStrict\(\);[\s\S]{0,160}startRecovery\(ld\)/);
-must('删除走墓碑',/function delRec[\s\S]{0,420}tomb\(rec,true\)/);
+must('删除走墓碑',/function delRec[\s\S]{0,1600}tomb\(rec,true\)/);
 must('渲染层跳过墓碑',/function liveList\(ds\)/);
 must('quickAddCommit 写元数据',/var rec=\{id:uid\(\),updatedAt:nowMs\(\),deletedAt:''\}/);
 must('onChange 刷时间戳',/touch\(rq2\)/);
@@ -209,8 +209,8 @@ must('任务行动进度条走 isDone',/acts\.forEach\(function\(a\)\{if\(isDone
 must('ROLLUPS.task 走 isDone',/task:function\(r\)\{var a=childrenOf\('action','taskId',r\.id\),d=0;a\.forEach\(function\(x\)\{if\(isDone\('action',x\)\)d\+\+\}\)/);
 must('成就「行动完成数」走 isDone',/\{key:'行动完成数',fn:function\(\)\{return data\.dev\.actions\.filter\(function\(a\)\{return isDone\('action',a\)\}\)\.length\}\}/);
 must('进度盘行动完成数走 isDone',/var acDone=ac\.filter\(function\(a\)\{return isDone\('action',a\)\}\)\.length;/);
-must('pageStats 未完成行动=未关闭',/out\.push\(\['未完成行动',data\.dev\.actions\.filter\(function\(a\)\{return !isClosed\(a\)\}\)\.length\+' 条'\]\)/);
-must('overviewMetrics 今日待做行动排除关闭/暂停',/data\.dev\.actions\.forEach\(function\(a\)\{if\(isClosed\(a\)\)return;if\(isPaused\(a\)\)return;var k=findById\(data\.dev\.tasks,a\.taskId\);if\(k&&k\.status==='已完成'\)return;aTodo\+\+\}\)/);
+must('pageStats 未完成行动=未关闭',/out\.push\(\['未完成行动',liveRows\(data\.dev\.actions\)\.filter\(function\(a\)\{return !isClosed\(a\)\}\)\.length\+' 条'\]\)/);
+must('overviewMetrics 今日待做行动排除关闭/暂停',/var acts=liveRows\(data\.dev\.actions\);[\s\S]{0,80}acts\.forEach\(function\(a\)\{if\(isClosed\(a\)\)return;if\(isPaused\(a\)\)return;var k=findById\(data\.dev\.tasks,a\.taskId\);if\(k&&!isGone\(k\)&&k\.status==='已完成'\)return;aTodo\+\+\}\)/);
 
 console.log('===== 行动·③ 来源回溯 =====');
 // 【2026-10-11 减字段】action.sourceIds 已删 → collection/note 上那两条 action 边成为死边，一并删除。
@@ -633,7 +633,7 @@ ok('别名 DATE_F.qa（且 v85 的五个新主日期都已登记）',
 must('别名 SECT2.qa',/qa:'问答信息',[\s\S]{0,120}daily:'日报内容',monthly:'月报内容',yearly:'年度复盘内容',pomodoro:'专注信息',[\s\S]{0,120}source:'来源信息'\};/);
 must('别名 QUICKADD_PH.qa',/qa:'问答',monthly:'月报',source:'来源'\};/);
 must('QUICK_OPTS 追加 qa',/\{ds:'qa',icon:'chat',label:'问答库',desc:'向 AI 提一个问题'/);
-must('设置页数据概览含 问答库',/\['问答库',data\.content\.qa\.length\]/);
+must('设置页数据概览含 问答库',/\['问答库',liveCount\(data\.content\.qa\)\]/);
 // 【2026-10-28】四个关联字段改单值 select 后，种子不再写数组（写数组会被 normSelectFields 取首元素）
 // 【2026-10-28·偏好收敛】网页链接改为**默认留空**（用户自己填「已保存在笔记里的答案」地址），种子不得预填。
 must('seed 播种一条 qa 且四个关联同挂',/s\.content\.qa=\[\{id:uid\(\),title:'如何把一周杂事自动化'[\s\S]{0,600}topicIds:tp1,ideaIds:id1,collectionIds:co1,levelIds:relId,/);
@@ -753,7 +753,7 @@ must('TITLEFN.pomodoro',/pomodoro:function\(r\)\{return '番茄钟 · '\+\(r\.da
 // 【v94】entry 死键已随记账删除：QUICKADD_SKIP 收尾回到 routineitem:1}
 must('QUICKADD_SKIP 含 daily/pomodoro',/var QUICKADD_SKIP=\{habitlog:1,daily:1,pomodoro:1\};/);
 must('QUICK_OPTS 追加 monthly',/\{ds:'monthly',icon:'chart',label:'月报',desc:'一个月度复盘'/);
-must('数据概览三行',/\['日报',data\.report\.daily\.length\],\['月报',data\.report\.monthly\.length\],\['番茄钟',data\.report\.pomodoro\.length\]/);
+must('数据概览三行',/\['日报',liveCount\(data\.report\.daily\)\],\['月报',liveCount\(data\.report\.monthly\)\],\['番茄钟',liveCount\(data\.report\.pomodoro\)\]/);
 must('pageStats report 三指标',/pid==='report'\)\{[\s\S]{0,420}\['日报'[\s\S]{0,200}\['月报'[\s\S]{0,200}\['本周专注'/);
 must('overviewMetrics report 三指标',/pid==='report'\)\{[\s\S]{0,420}\{k:'本周打卡'[\s\S]{0,220}\{k:'本周完成任务'[\s\S]{0,160}\{k:'本周通关'/);
 must('ROLLUPS.action 两行',/action:function\(r\)\{return \[\['番茄钟',rollupCount\('pomodoro','actionId',r\.id\)\+' 个'\],\['专注时长',pomoMinutes\(r\.id\)\+' 分钟'\]\]\}/);
@@ -1652,7 +1652,7 @@ mustNot('ending.qualityReqs label 不再写死分值',/label:'属性门槛（任
   ['核心属性','属性总产出','最高档位','未挂属性关卡'].forEach(function(k){
     ok('概览含「'+k+'」',m[0].indexOf("k:'"+k+"'")>=0);
   });
-  ok('概览属性总产出走 qualTotal()',/var qs=data\.quality\.items,tot=qualTotal\(\);/.test(m[0]));
+  ok('概览属性总产出走 qualTotal()',/var qs=liveRows\(data\.quality\.items\),tot=qualTotal\(\);/.test(m[0]));
   ok('概览最高档位走 qualTopRank()',/v:qualTopRank\(\)/.test(m[0]));
   ok('[反向] 概览不再输出「平均达成率」指标条目',m[0].indexOf("k:'平均达成率'")<0);
 })();
@@ -2840,12 +2840,13 @@ console.log('===== v71·D 设置页（左导航 + 6 个真生效的设置项）=
   ok('D1 设置页唯一视图 = set / custom:settings',/\{key:'set',label:'设置',type:'custom',custom:'settings'\}/.test(reg));
   ok('D1 [反向] 已无 data/pref/over 三个旧视图',!/key:'(data|pref|over)',label:/.test(reg));
   ok('D2 SET_TABS 七项齐全（账户/数据/默认值/日期/概览/外观/关于）',
-    ['账户','数据与备份','任务默认值','日期与时间','数据概览','外观','关于'].every(function(x){
+    ['账户','数据与备份','回收站','任务默认值','日期与时间','数据概览','外观','关于'].every(function(x){
       return s.indexOf("label:'"+x+"'")>0;
     }));
   ok('D2 SET_TABS 顺序固定（账户→数据→默认值→日期→概览→外观→关于）',
     s.indexOf("label:'账户'")<s.indexOf("label:'数据与备份'")
-    &&s.indexOf("label:'数据与备份'")<s.indexOf("label:'任务默认值'")
+    &&s.indexOf("label:'数据与备份'")<s.indexOf("label:'回收站'")
+    &&s.indexOf("label:'回收站'")<s.indexOf("label:'任务默认值'")
     &&s.indexOf("label:'任务默认值'")<s.indexOf("label:'日期与时间'")
     &&s.indexOf("label:'日期与时间'")<s.indexOf("label:'数据概览'")
     &&s.indexOf("label:'数据概览'")<s.indexOf("label:'外观'")
@@ -3120,7 +3121,7 @@ console.log('===== 【v84】年报 + 复盘趋势 =====');
   ok('[v84] SECT2.yearly 已登记（三节制第 2 节）',/yearly:'年度复盘内容'/.test(s));
   ok('[v84] SYNC_TYPES 登记 report/yearly = A（只增不改）',/'report\/yearly':'A'/.test(s));
   ok('[v84] SYNC_DSMAP 登记 report/yearly',/'report\/yearly':'yearly'/.test(s));
-  ok('[v84] 数据概览有「年报」行',/\['年报',data\.report\.yearly\.length\]/.test(s));
+  ok('[v84] 数据概览有「年报」行',/\['年报',liveCount\(data\.report\.yearly\)\]/.test(s));
   // 反向：year 是 'YYYY' 文本，绝不能进 DATE_F（同 week/month）
   ok('[v84] DATE_F 不登记 yearly（年份不是日期）',!/yearly:'year'/.test(s.slice(s.indexOf('var DATE_F='),s.indexOf('var DATE_F=')+1400)));
   ok('[v84] ensureYearReport 判存走 rawList（墓碑不复活）',

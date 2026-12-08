@@ -72,7 +72,7 @@ function prioShort(v){
 }
 // 应用版本号：此前版本号只活在注释里（对话里说 v70 而界面无从查证）。
 // 放在「关于」分区展示，也是排查「用户说的是哪一版」的唯一权威。
-var APP_VERSION='v132';
+var APP_VERSION='v133';
 // 产品名：用户看得见的名字只有一个来源，其余位置一律引用它。
 //   ⚠️ 静态首帧（<title> / 侧栏 DOM 字面量）引用不到常量，必须写死并靠 data.js 的一条
 //      「字面量 === APP_NAME」断言锁住 —— 否则改了常量 title 会永久停在旧名
@@ -112,7 +112,7 @@ var COLLECT_STATUS=['未开始','进行中','已完成','已放弃'];
 //   · 空串仅代表旧数据未迁移（建设期数据可全清、不留迁移函数）；新建记录由 newDef 写 '待办'
 var ACTION_STATUS=['待办','推进中','暂停','已完成','放弃'];
 // 【一期·1.4】新增数据集的选项常量
-var LEVEL_STATUS=[{value:'plan',label:'规划'},{value:'doing',label:'进行中'},{value:'done',label:'已通关'}];
+var LEVEL_STATUS=[{value:'plan',label:'规划'},{value:'doing',label:'进行中'},{value:'done',label:'已通关'},{value:'放弃',label:'放弃'}];
 // 【一期·1.6】关卡看板推进映射：规划 → 进行中 → 已通关（到顶返回空串，不显示推进按钮）
 var LEVEL_NEXT={plan:'doing',doing:'done'};
 // 【2026-10-13 任务看板】任务推进链：待开始 → 进行中 → 已完成。
@@ -186,7 +186,7 @@ var QUAL_TIER_STEP=1000;
 var ACHIEVE_RARITY=['普通','稀有','史诗','传说'];
 // 【一期·第四步】成就自动判定可选条件（与 evalAchieve 的 ACHIEVE_COND 一一对应）
 var ACHIEVE_CONDS=['关卡通关数','关卡数','连续打卡','打卡累计','任务完成数','行动完成数','习惯数','笔记数','结局达成数'];
-var ENDING_STATUS=['展望','进行中','已达成','已搁置'];
+var ENDING_STATUS=['展望','进行中','已达成','已搁置','放弃'];
 
 
 // 【唯一结构表】架构级防腐：集中描述「顶层数组」与「分组 → 组内数组」两组结构。

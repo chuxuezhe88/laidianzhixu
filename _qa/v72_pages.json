@@ -157,7 +157,7 @@
   },
   {
    "id": "qa",
-   "label": "AI问答",
+   "label": "问答库",
    "group": "内容",
    "keys": [
     "all"

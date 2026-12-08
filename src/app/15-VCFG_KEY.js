@@ -328,7 +328,7 @@ function seed(){
   // 【v124】AI 模型独立数据集（原 settings.qaModels 类型池迁出）
   s.content.models=QA_MODELS_INIT.map(function(nm){
     var v={DeepSeek:'深度求索',Kimi:'月之暗面',豆包:'字节跳动',通义:'阿里云',GPT:'OpenAI',Claude:'Anthropic'}[nm]||'';
-    return {name:nm,vendor:v,url:'',note:''};
+    return {id:uid(),name:nm,vendor:v,url:'',note:''};
   });
   // 【v99】笔记：kind 进第一行（看板按它分列）、三个关联单选、新增「关联图书馆」
   s.content.notes=[

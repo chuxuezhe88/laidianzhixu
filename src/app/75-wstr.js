@@ -18,7 +18,7 @@ function widgetSnapshot(){
   snap.today=widgetCard(function(){
     var acts=0;
     (data.dev.actions||[]).forEach(function(a){if(actTodayFilter(a))acts++});
-    var hab=liveList('habit');
+    var hab=liveRows('habit');
     var hd=0;
     hab.forEach(function(h){if(hasLogToday(h.id))hd++});
     var td=taskDueTotal();

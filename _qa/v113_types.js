@@ -30,7 +30,7 @@ const PROBE = `
         seen.push(pg+':'+n);
         if(n)noBtn=false;
       });
-      ck('① 关卡/图书馆/AI问答工具栏均无「类型」入口',noBtn,seen.join(' '));
+      ck('① 关卡/图书馆/问答库工具栏均无「类型」入口',noBtn,seen.join(' '));
 
       // ② 设置 → 类型选项：三节齐全
       goPage('settings');setTab('types');

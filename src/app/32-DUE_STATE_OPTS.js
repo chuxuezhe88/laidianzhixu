@@ -426,6 +426,10 @@ function rowsOf(view){
   rows=applyViewFilter(rows,view);
   var q=(ui.search||'').trim().toLowerCase();
   if(q)rows=rows.filter(function(r){return String(recTitle(view.ds,r)).toLowerCase().indexOf(q)>=0});
+  // 已放弃不是墓碑：默认活跃列表隐藏；显式按状态筛「放弃」或搜索时仍可找到。
+  var vf=vfilterOf(view)||{};
+  var pf=(ui.filter[ui.page]||{}).status||'';
+  if(!q&&pf!=='放弃'&&vf.status!=='放弃')rows=rows.filter(function(r){return !isAbandoned(r)});
   // 【第八批·第五回·2026-10-15】vcfg 排序在取数层统一生效（优先级：vcfg 显式配置 > view.sortFn > DATE_F 默认）：
   //   之前排序只在 tblHTML/groupHTML 各自消费（白名单 2 个视图），本回全站放开后**在这一处接入**——
   //   日历明细、看板列内、时间线、今日行动、断点列表等**所有 rowsOf 消费方自动获得**（不逐渲染器补）。

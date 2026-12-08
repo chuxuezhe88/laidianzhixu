@@ -199,7 +199,7 @@ task:{label:'任务',list:function(){return data.dev.tasks},fields:function(){re
   //     ⚠️ 本注释刻意**不写**旧三元组的方括号字面量：注释里留一份，会让「扫全文」的反向
   //        断言与变异自证都命中它 → 假红 / 假绿。（全库该字面量应恒为 0 命中。）
   {key:'priority',label:'优先级',type:'select',options:function(){return PRIO_OPTS}},
-  {key:'status',label:'状态',type:'select',options:['待开始','进行中','已完成']},
+  {key:'status',label:'状态',type:'select',options:['待开始','进行中','已完成','放弃']},
   // 【共用类型池·2026-10-13】任务「类型」与关卡/行动共用同一份池（settings.levelKinds）：
   // 任一处弹窗速加或设置页增删，三处的下拉即时同步显示（注册表见 KIND_LISTS 三条同键）。
   {key:'kind',label:'类型',type:'select',options:function(){return kindOptsOf('task','kind')},addNew:'新增类型…'},
@@ -363,7 +363,7 @@ action:{label:'行动',list:function(){return data.dev.actions},fields:function(
 habit:{label:'习惯',list:function(){return data.habit.defs},fields:function(){return[
   {key:'name',label:'名称',required:true,placeholder:'如 健身 / 饮食记录'},
   // 【v116】删图标字段；新增状态（进行中/已完成）
-  {key:'status',label:'状态',type:'select',options:['进行中','已完成']},
+  {key:'status',label:'状态',type:'select',options:['进行中','已完成','放弃']},
   {key:'freq',label:'频率',type:'select',options:HABIT_FREQ},
   // 【v111】条件字段：只在本频率下出现（showIf 由 baseSectionHTML 统一处理）。
   {key:'freqDays',label:'星期几',type:'tags',selbox:true,options:function(){return WEEKDAY_OPTS},

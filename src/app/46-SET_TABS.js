@@ -9,6 +9,7 @@
 var SET_TABS=[
   {key:'account',label:'账户',icon:'check'},
   {key:'data',label:'数据与备份',icon:'db'},
+  {key:'trash',label:'回收站',icon:'trash'},
   {key:'def',label:'任务默认值',icon:'sort'},
   // 【v113】类型池从模块页收回，集中管理
   {key:'types',label:'类型选项',icon:'tag'},
@@ -44,7 +45,7 @@ function setSelHTML(key,opts,cur){
 // 记录总数（「本机数据」一行用）：全部数据集长度之和，派生不落库
 function setTotalRecs(){
   var n=0;
-  Object.keys(SCHEMA).forEach(function(ds){n+=dsList(ds).length});
+  Object.keys(SCHEMA).forEach(function(ds){n+=liveCount(dsList(ds))});
   return n;
 }
 // —— ① 账户与安全（只做真能用的：不做灰按钮）——
@@ -171,17 +172,17 @@ function setDataHTML(){
 }
 // —— ⑤ 数据概览 ——
 function setOverHTML(){
-  var ov=[['关卡',data.level.items.length],['任务',data.dev.tasks.length],['行动',data.dev.actions.length],
-    ['习惯',data.habit.defs.length],['打卡',data.habit.logs.length],
+  var ov=[['关卡',liveCount(data.level.items)],['任务',liveCount(data.dev.tasks)],['行动',liveCount(data.dev.actions)],
+    ['习惯',liveCount(data.habit.defs)],['打卡',liveCount(data.habit.logs)],
     // 【第十批】作息（设置页数据概览）
-    ['成就',data.achieve.items.length],['结局',data.ending.items.length],['角色属性',data.quality.items.length],
-    ['收藏',data.content.collection.length],['笔记',data.content.notes.length],['主题',data.content.topics.length],
-    ['来源',data.content.sources.length],['问答库',data.content.qa.length],
-    ['日报',data.report.daily.length],['月报',data.report.monthly.length],['番茄钟',data.report.pomodoro.length],
+    ['成就',liveCount(data.achieve.items)],['结局',liveCount(data.ending.items)],['角色属性',liveCount(data.quality.items)],
+    ['收藏',liveCount(data.content.collection)],['笔记',liveCount(data.content.notes)],['主题',liveCount(data.content.topics)],
+    ['来源',liveCount(data.content.sources)],['问答库',liveCount(data.content.qa)],
+    ['日报',liveCount(data.report.daily)],['月报',liveCount(data.report.monthly)],['番茄钟',liveCount(data.report.pomodoro)],
     // 【v71】周报 / 倒数纪念日（新增数据集必须在概览里可见 —— 这是「全链路登记」的最后一环）
-    ['年报',data.report.yearly.length],
+    ['年报',liveCount(data.report.yearly)],
     // 【v94】记账四行（账本/账户/分类/流水）随模块删除
-    ['自媒体平台',data.media.platforms.length],['选题',data.media.ideas.length],['排期',data.media.schedule.length],['数据记录',data.media.stats.length]];
+    ['自媒体平台',liveCount(data.media.platforms)],['选题',liveCount(data.media.ideas)],['排期',liveCount(data.media.schedule)],['数据记录',liveCount(data.media.stats)]];
   return '<div class="nt-tblwrap"><table class="nt-tbl"><tbody>'+ov.map(function(r){
     return '<tr><td>'+esc(r[0])+'</td><td style="text-align:right;color:var(--tx2)">'+r[1]+'</td></tr>';
   }).join('')+'</tbody></table></div>'
@@ -397,6 +398,7 @@ function settingsHTML(){
   else if(on==='def')h+=setDefHTML();
   else if(on==='types')h+=typesSettingsHTML();
   else if(on==='data')h+=setDataHTML();
+  else if(on==='trash')h+=setTrashHTML();
   else if(on==='over')h+=setOverHTML();
   else if(on==='diag')h+=setDiagHTML();     // 【P0-C】
   else if(on==='appear')h+=setAppearHTML();

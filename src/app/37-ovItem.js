@@ -18,7 +18,7 @@ function ovItem(label,value,unit,pct){
 // 今日到期任务的完成度：分母＝今天到期/已逾期（含已完成），分子＝其中已完成。
 function taskDueTotal(){
   var t=todayStr();
-  var due=data.dev.tasks.filter(function(x){return x.due&&x.due<=t});
+  var due=liveRows(data.dev.tasks).filter(function(x){return x.due&&x.due<=t});
   return {done:due.filter(function(x){return isDone('task',x)}).length,total:due.length};
 }
 // 校准区「待补挂类型」：ORPHAN_SETS 各检查点里非空的类数（与校准区五视图同源）
@@ -40,18 +40,18 @@ function overviewMetrics(pid){
   var t=todayStr(),ws=weekStart(),m=[];
   if(pid==='home'){                                     // 今日进度% · 已完成/总数 · 待处理事项 · 连续打卡
     var dt=taskDueTotal(),prog=dt.total?Math.round(dt.done/dt.total*100):0;
-    var best=0;data.habit.defs.forEach(function(hb){var s=streakOf(hb.id);if(s>best)best=s});
+    var best=0;liveRows(data.habit.defs).forEach(function(hb){var s=streakOf(hb.id);if(s>best)best=s});
     m.push({k:'今日进度',v:String(prog),u:'%',pct:prog});
     m.push({k:'已完成',v:String(dt.done),u:' / '+dt.total});
     m.push({k:'待处理事项',v:String(homeDueTotal()),u:'项'});
     m.push({k:'连续打卡',v:String(best),u:'天'});
   }else if(pid==='review'){                             // 未关联项 · 待补挂类型 · 全链条目
-    var chain=data.level.items.length+data.dev.tasks.length+data.habit.defs.length+data.dev.actions.length+data.habit.logs.length;
+    var chain=liveCount(data.level.items)+liveCount(data.dev.tasks)+liveCount(data.habit.defs)+liveCount(data.dev.actions)+liveCount(data.habit.logs);
     m.push({k:'未关联项',v:String(orphanCount()),u:'处'});
     m.push({k:'待补挂类型',v:String(orphanKinds()),u:'类'});
     m.push({k:'全链条目',v:String(chain),u:'条'});
   }else if(pid==='level'){                              // 关卡总数 · 进行中 · 已通关 · 平均进度%
-    var lv=data.level.items,doing=0,done=0,sum=0;
+    var lv=liveRows(data.level.items),doing=0,done=0,sum=0;
     lv.forEach(function(l){if(l.status==='doing')doing++;if(l.status==='done')done++;sum+=levelStats(l.id).pct});
     var avg=lv.length?Math.round(sum/lv.length):0;
     m.push({k:'关卡总数',v:String(lv.length),u:'个'});
@@ -62,9 +62,10 @@ function overviewMetrics(pid){
     // 【2026-10-11 删待办数据集】原「待办」指标（data.today.filter）已删。
     // 【第十一批·2026-10-19】习惯两项（习惯数/当日打卡缺口）随习惯模块拆出，迁往 habit 分支；
     //   本页补「逾期任务 / 任务总数」，保持三条任务口径。
-    var tkAll=data.dev.tasks.length;
-    var tk=data.dev.tasks.filter(function(x){return x.status!=='已完成'}).length;
-    var tkLate=data.dev.tasks.filter(function(x){return x.status!=='已完成'&&x.due&&x.due<t}).length;
+    var tks=liveRows(data.dev.tasks);
+    var tkAll=tks.length;
+    var tk=tks.filter(function(x){return x.status!=='已完成'}).length;
+    var tkLate=tks.filter(function(x){return x.status!=='已完成'&&x.due&&x.due<t}).length;
     m.push({k:'任务未完成',v:String(tk),u:'条'});
     m.push({k:'逾期任务',v:String(tkLate),u:'条'});
     m.push({k:'任务总数',v:String(tkAll),u:'条'});
@@ -72,7 +73,8 @@ function overviewMetrics(pid){
     // 与 checkin 页的三项（今日待打卡/打卡累计/习惯）有意区分：本页看「定义」的健康度。
     var hDone=0,hDue=0,hLv={},td=todayStr();
     var hActive=0;
-    data.habit.defs.forEach(function(hb){
+    var hbs=liveRows(data.habit.defs);
+    hbs.forEach(function(hb){
       if(hb.status==='已完成')return;
       hActive++;
       // 【v111】分母只算「今天该做」的习惯；非今日频率不再稀释打卡率。
@@ -86,57 +88,59 @@ function overviewMetrics(pid){
     var aTodo=0;
     // 【行动状态合并·2026-10-13】口径与「今日」视图对齐：已完成/放弃（归档）与暂停（主动搁置）都不算「今日待做」。
     // （合并前该指标只排除 done，暂停仍被计入 —— 属于两处口径不一致，本次一并收齐。）
-    data.dev.actions.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;var k=findById(data.dev.tasks,a.taskId);if(k&&k.status==='已完成')return;aTodo++});
+    var acts=liveRows(data.dev.actions);
+    acts.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;var k=findById(data.dev.tasks,a.taskId);if(k&&!isGone(k)&&k.status==='已完成')return;aTodo++});
     // 【v110】打卡/习惯三项已随 v108 的「打卡视图迁入习惯页」一起移走：
     //   行动页只回答行动自己的两个数，习惯数在习惯页概览里（习惯 / 今日已打卡 / 关联关卡）。
     m.push({k:'今日待做行动',v:String(aTodo),u:'条'});
-    m.push({k:'行动总数',v:String(data.dev.actions.length),u:'条'});
+    m.push({k:'行动总数',v:String(acts.length),u:'条'});
   }else if(pid==='quality'){                            // 核心属性 · 属性总产出 · 最高档位 · 未挂属性关卡
     // 【素质 v2】「平均达成率」随 max 字段一起删除；档位取代达成率。
-    var qs=data.quality.items,tot=qualTotal();
-    var qOrph=data.level.items.filter(qualityMissing).length;
+    var qs=liveRows(data.quality.items),tot=qualTotal();
+    var qOrph=liveRows(data.level.items).filter(qualityMissing).length;
     m.push({k:'核心属性',v:String(qs.length),u:'项'});
     m.push({k:'属性总产出',v:String(tot),u:'分'});
     m.push({k:'最高档位',v:qualTopRank()});
     m.push({k:'未挂属性关卡',v:String(qOrph),u:'个'});
   }else if(pid==='achieve'){                            // 已解锁 · 未解锁 · 解锁率%
-    var ac=data.achieve.items,un=ac.filter(function(a){return !!a.unlocked}).length;
+    var ac=liveRows(data.achieve.items),un=ac.filter(function(a){return !!a.unlocked}).length;
     var rate=ac.length?Math.round(un/ac.length*100):0;
     m.push({k:'已解锁',v:String(un),u:'个'});
     m.push({k:'未解锁',v:String(ac.length-un),u:'个'});
     m.push({k:'解锁率',v:String(rate),u:'%',pct:rate});
   }else if(pid==='focus'){                              // 【第八批·第五回】今日番茄 · 今日专注 · 总番茄 · 总专注
     var ft=todayStr(),fCntT=0,fMinT=0,fMinAll=0;
-    data.report.pomodoro.forEach(function(x){
+    var pomos=liveRows(data.report.pomodoro);
+    pomos.forEach(function(x){
       var v=Number(x.minutes||0);fMinAll+=v;
       if(x.date===ft){fCntT++;fMinT+=v}
     });
     // 【素质 v2】今日番茄改为「X / 8」口径，超限时后缀标注（不出现 NaN）。
     m.push({k:'今日番茄',v:String(fCntT)+' / '+POMO_CAP,u:fCntT>POMO_CAP?'个（超限）':'个'});
     m.push({k:'今日专注',v:fmtFocusMin(fMinT)});
-    m.push({k:'总番茄',v:String(data.report.pomodoro.length),u:'个'});
+    m.push({k:'总番茄',v:String(pomos.length),u:'个'});
     m.push({k:'总专注',v:fmtFocusMin(fMinAll)});
   }else if(pid==='ending'){                             // 结局数 · 关联关卡数 · 平均进度%
-    var en=data.ending.items,lk=0,s3=0,n3=0;
+    var en=liveRows(data.ending.items),lk=0,s3=0,n3=0;
     en.forEach(function(e){var pr=endingProgress(e);lk+=pr.total;if(pr.total){s3+=pr.pct;n3++}});
     m.push({k:'结局',v:String(en.length),u:'个'});
     m.push({k:'关联关卡',v:String(lk),u:'个'});
     m.push({k:'平均进度',v:String(n3?Math.round(s3/n3):0),u:'%'});
   }else if(pid==='library'){                            // 收藏数 · 类型数 · 已完成（读物+影音合并口径）
-    var cl=data.content.collection,kn2={};
+    var cl=liveRows(data.content.collection),kn2={};
     cl.forEach(function(x){if(x.kind)kn2[x.kind]=true});
     var cDone=cl.filter(function(x){return x.status==='已完成'}).length;
     m.push({k:'收藏',v:String(cl.length),u:'条'});
     m.push({k:'类型',v:String(Object.keys(kn2).length),u:'种'});
     m.push({k:'已完成',v:String(cDone),u:'项'});
   }else if(pid==='knowledge'){                          // 笔记数 · 已挂主题 · 未挂主题
-    var no=data.content.notes;
+    var no=liveRows(data.content.notes);
     var noOrphan=no.filter(function(x){return emptyArr(x.topicIds)}).length;
     m.push({k:'笔记',v:String(no.length),u:'篇'});
     m.push({k:'已挂主题',v:String(no.length-noOrphan),u:'篇'});
     m.push({k:'未挂主题',v:String(noOrphan),u:'篇'});
   }else if(pid==='qa'){                                 // 问答总数 · 本周新增 · 覆盖模型（按模型去重）
-    var qq=data.content.qa,qm={};
+    var qq=liveRows(data.content.qa),qm={};
     qq.forEach(function(x){if(x.model)qm[x.model]=true});
     m.push({k:'问答总数',v:String(qq.length),u:'条'});
     m.push({k:'本周新增',v:String(qq.filter(function(x){return x.createdAt&&x.createdAt>=ws}).length),u:'条'});
@@ -147,23 +151,23 @@ function overviewMetrics(pid){
     m.push({k:'本周完成任务',v:String(rw.series[3].done[rlast]||0),u:'条'});
     m.push({k:'本周通关',v:String(rw.series[4].done[rlast]||0),u:'个'});
   }else if(pid==='content'){                            // 主题数 · 已关联项 · 空主题数
-    var tp=data.content.topics,linked=0,empty=0;
+    var tp=liveRows(data.content.topics),linked=0,empty=0;
     tp.forEach(function(x){var n=backlinkCount(x.id);linked+=n;if(!n)empty++});
     m.push({k:'主题',v:String(tp.length),u:'个'});
     m.push({k:'已关联项',v:String(linked),u:'项'});
     m.push({k:'空主题',v:String(empty),u:'个'});
   }else if(pid==='media'){                              // 平台数 · 选题数 · 待发布 · 本月已发布
-    var ms=data.media.schedule,mm=t.slice(0,7);
+    var ms=liveRows(data.media.schedule),mm=t.slice(0,7);
     var pend=ms.filter(function(x){return x.status==='待发布'}).length;
     var mpub=ms.filter(function(x){return x.status==='已发布'&&x.planAt&&String(x.planAt).slice(0,7)===mm}).length;
-    m.push({k:'平台',v:String(data.media.platforms.length),u:'个'});
-    m.push({k:'选题',v:String(data.media.ideas.length),u:'条'});
+    m.push({k:'平台',v:String(liveCount(data.media.platforms)),u:'个'});
+    m.push({k:'选题',v:String(liveCount(data.media.ideas)),u:'条'});
     m.push({k:'待发布',v:String(pend),u:'条'});
     m.push({k:'本月已发布',v:String(mpub),u:'篇'});
   }else if(pid==='settings'){                           // 记录总数 · 数据体积 · 存储模式 / 最近备份
     var rec=0;
-    STRUCT.lists.forEach(function(k){rec+=data[k].length});
-    Object.keys(STRUCT.groups).forEach(function(g){STRUCT.groups[g].forEach(function(k){rec+=data[g][k].length})});
+    STRUCT.lists.forEach(function(k){rec+=liveCount(data[k])});
+    Object.keys(STRUCT.groups).forEach(function(g){STRUCT.groups[g].forEach(function(k){rec+=liveCount(data[g][k])})});
     var bytes=0;try{bytes=JSON.stringify(data).length}catch(e){bytes=0}
     var last=store.lastSaved?((store.lastSaved.getMonth()+1)+'月'+store.lastSaved.getDate()+'日'):'—';
     m.push({k:'记录总数',v:String(rec),u:'条'});

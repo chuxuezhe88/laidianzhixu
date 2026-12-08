@@ -97,17 +97,17 @@ function inboxConvertUI(id,target){
 
 // ===== v132 今日执行台 =====
 function _execHasLog(doc,habitId,date){
-  return ((doc&&doc.habit&&doc.habit.logs)||[]).some(function(l){return l&&l.habitId===habitId&&l.date===date});
+  return ((doc&&doc.habit&&doc.habit.logs)||[]).some(function(l){return l&&!isGone(l)&&l.habitId===habitId&&l.date===date});
 }
 function executionNowItems(doc,today){
   doc=doc||data;
   var out=[];
   // 首页执行台只放「最小执行单元」：行动 + 未打卡习惯。任务属于计划，不进入这里。
   ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
-    if(a&&!isClosed(a)&&a.dueDate&&a.dueDate<=today)out.push({type:'action',id:a.id,title:a.name||'',due:a.dueDate,priority:a.priority||''});
+    if(a&&!isGone(a)&&!isClosed(a)&&a.dueDate&&a.dueDate<=today)out.push({type:'action',id:a.id,title:a.name||'',due:a.dueDate,priority:a.priority||''});
   });
   ((doc.habit&&doc.habit.defs)||[]).forEach(function(hb){
-    if(hb&&hb.status!=='暂停'&&habitDueOn(hb,today)&&!_execHasLog(doc,hb.id,today))out.push({type:'habit',id:hb.id,title:hb.name||'',due:'',priority:''});
+    if(hb&&!isGone(hb)&&hb.status!=='暂停'&&habitDueOn(hb,today)&&!_execHasLog(doc,hb.id,today))out.push({type:'habit',id:hb.id,title:hb.name||'',due:'',priority:''});
   });
   out.sort(function(a,b){return String(a.due||'9999').localeCompare(String(b.due||'9999'))});
   return out;
@@ -117,12 +117,12 @@ function executionTimeline(doc,today){
   var out=[];
   // 执行时间线只记录行动与打卡；任务截止不再混入执行流水。
   ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
-    if(!a)return;
+    if(!a||isGone(a))return;
     if(a.completedAt===today)out.push({kind:'done',type:'action',id:a.id,title:a.name||'',label:'完成行动'});
     else if(a.dueDate===today&&!isClosed(a))out.push({kind:'due',type:'action',id:a.id,title:a.name||'',label:'今日行动'});
   });
   ((doc.habit&&doc.habit.logs)||[]).forEach(function(l){
-    if(!l||l.date!==today)return;
+    if(!l||isGone(l)||l.date!==today)return;
     var hb=((doc.habit.defs)||[]).filter(function(x){return x.id===l.habitId})[0];
     out.push({kind:'habit',type:'habit',id:l.habitId,title:(hb&&hb.name)||'习惯',label:'打卡'});
   });
@@ -134,9 +134,9 @@ function executionTimeline(doc,today){
 function executionSummary(doc,today){
   doc=doc||data;
   var actions=(doc.dev&&doc.dev.actions)||[],defs=(doc.habit&&doc.habit.defs)||[];
-  var doneToday=actions.filter(function(a){return a&&a.status==='已完成'&&a.completedAt===today}).length;
-  var actionOpen=actions.filter(function(a){return a&&!isClosed(a)&&a.dueDate&&a.dueDate<=today}).length;
-  var dueDefs=defs.filter(function(hb){return hb&&habitDueOn(hb,today)});
+  var doneToday=actions.filter(function(a){return a&&!isGone(a)&&a.status==='已完成'&&a.completedAt===today}).length;
+  var actionOpen=actions.filter(function(a){return a&&!isGone(a)&&!isClosed(a)&&a.dueDate&&a.dueDate<=today}).length;
+  var dueDefs=defs.filter(function(hb){return hb&&!isGone(hb)&&habitDueOn(hb,today)});
   var inbox=((doc.content&&doc.content.notes)||[]).filter(function(n){return n&&n.kind==='收集箱'&&!isGone(n)}).length;
   var habitsDone=dueDefs.filter(function(hb){return _execHasLog(doc,hb.id,today)}).length;
   return {doneToday:doneToday,actionOpen:actionOpen,openNow:executionNowItems(doc,today).length,inbox:inbox,habitsDone:habitsDone,habitsTotal:dueDefs.length};
