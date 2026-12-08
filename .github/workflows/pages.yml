@@ -25,6 +25,7 @@ jobs:
         run: node tools/build.mjs
       - name: Prepare static site
         run: |
+          mkdir -p site
           cp "$(find . -maxdepth 1 -name '*.html' -print -quit)" site/index.html
           touch site/.nojekyll
       - uses: actions/configure-pages@v5
