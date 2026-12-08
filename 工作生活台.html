@@ -5908,11 +5908,22 @@ function galleryHTML(view){
 //   规则：用户在「字段」面板里配了 cols → 按它的顺序渲染 pill；没配 → 返回空串，
 //   调用方回落到各自原来的固定 meta（默认视觉零变化，老用户不会觉得"更新后卡片变样了"）。
 //   空值不出空 pill：卡片上「—」是最吵的东西，没值就别占位置。
+function dateFieldText(key,v){
+  var t=todayStr();
+  if(key==='startDate'){
+    if(v<t)return '已开始 '+Math.round((parseDay(t)-parseDay(v))/86400000)+' 天';
+    if(v===t)return '今天开始';
+    return Math.round((parseDay(v)-parseDay(t))/86400000)+' 天后开始';
+  }
+  if(key==='due'||key==='dueDate'||key==='targetDate'||key==='planDate'||key==='planAt')return cd(v);
+  // 完成日 / 创建日 / 更新日等是事实日期，不是倒计时。
+  return String(v);
+}
 function cardFieldText(ds,f,r){
   var v=r?r[f.key]:'';
   if(v===''||v==null)return '';
   if(f.type==='money')return fmtCents(v);
-  if(f.type==='date')return cd(v);                 // 截止日显示「逾期 2 天 / 今天」比裸日期有用
+  if(f.type==='date')return dateFieldText(f.key,v);
   if(f.type==='select')return labelOf(ds,f.key,v)||'';
   if(f.type==='tags'||f.type==='reqs')return isArr(v)?v.join('、'):String(v);
   return String(v);
