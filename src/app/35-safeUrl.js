@@ -262,8 +262,13 @@ function dateFieldText(key,v){
 function cardFieldText(ds,f,r){
   var v=r?r[f.key]:'';
   if(v===''||v==null)return '';
+  var closed=isDone(ds,r)||isAbandoned(r);
   if(f.type==='money')return fmtCents(v);
-  if(f.type==='date')return dateFieldText(f.key,v);
+  if(f.type==='date'){
+    // 已完成/已放弃的卡片不显示时间压力；完成日等事实日期仍可显示。
+    if(closed&&(f.key==='startDate'||f.key==='due'||f.key==='dueDate'||f.key==='targetDate'||f.key==='planDate'||f.key==='planAt'))return '';
+    return dateFieldText(f.key,v);
+  }
   if(f.type==='select')return labelOf(ds,f.key,v)||'';
   if(f.type==='tags'||f.type==='reqs')return isArr(v)?v.join('、'):String(v);
   return String(v);
@@ -283,6 +288,7 @@ function cardColsHTML(view,r){
     var cls='pill'+(f.type==='select'&&STCOLOR[t]?(' '+STCOLOR[t]):'');
     h+='<span class="'+cls+'" title="'+esc(f.label+'：'+t)+'">'+esc(cut(t,22))+'</span>';
   });
+  if(!h&&(isDone(ds,r)||isAbandoned(r)))h='<span class="pill">'+esc(isAbandoned(r)?'已放弃':'已完成')+'</span>';
   return h;
 }
 function cardMeta(ds,r){
@@ -306,15 +312,18 @@ function cardMeta(ds,r){
     if(ep.reqs)h+='<span class="pill purple">门槛 '+ep.reqHit+' / '+ep.reqs+'</span>';
   }else if(ds==='task'){
     // 【2026-10-13 任务看板】卡片元信息：关卡名 / 截止（逾期红·今天蓝）/ 优先级
+    var tclosed=isDone(ds,r)||isAbandoned(r);
     if(r.levelId)h+='<span class="pill blue">'+esc(levelName(r.levelId)||'未命名')+'</span>';
-    if(r.due){var dc=dueClass('task','due',r);h+='<span class="pill'+(dc?(' '+dc):'')+'">'+esc(cd(r.due))+'</span>'}
+    if(r.due&&!tclosed){var dc=dueClass('task','due',r);h+='<span class="pill'+(dc?(' '+dc):'')+'">'+esc(cd(r.due))+'</span>'}
     if(r.priority)h+='<span class="pill purple">'+esc(String(r.priority))+'</span>';
+    if(tclosed)h+='<span class="pill">'+esc(r.completedAt||(isAbandoned(r)?'已放弃':'已完成'))+'</span>';
   }else if(ds==='action'){
     // 【第九批·第一回·2026-10-16】行动看板卡片元信息：所属任务 / 状态 / 截止（逾期红·今天蓝）/ 优先级
+    var aclosed=isDone(ds,r)||isAbandoned(r);
     if(r.taskId)h+='<span class="pill blue">'+esc(devTaskName(r.taskId)||'未命名')+'</span>';
     var alab=labelOf('action','status',r.status);
     if(alab)h+='<span class="pill '+(STCOLOR[alab]||'')+'">'+esc(alab)+'</span>';
-    if(r.dueDate){var adc=dueClass('action','dueDate',r);h+='<span class="pill'+(adc?(' '+adc):'')+'">'+esc(cd(r.dueDate))+'</span>'}
+    if(r.dueDate&&!aclosed){var adc=dueClass('action','dueDate',r);h+='<span class="pill'+(adc?(' '+adc):'')+'">'+esc(cd(r.dueDate))+'</span>'}
     if(r.priority)h+='<span class="pill purple">'+esc(String(r.priority))+'</span>';
   }
   return h;

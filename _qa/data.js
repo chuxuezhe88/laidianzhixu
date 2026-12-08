@@ -360,7 +360,7 @@ must('tasks 视图声明行内子行动',/subrows:\{ds:'action',fk:'taskId'\}/);
 must('tblHTML 走 vcfg 白名单闸门',/function tblHTML\(view\)\{[\s\S]{0,700}var vc=vcfgAllowed\(view\)\?vcfgOf\(view\):null;/);
 // 【第八批·第五回】排序上移到 rowsOf 取数层统一做掉（tblHTML 不再二次 sort，避免双处维护）
 mustNot('tblHTML 不再二次排序（上移 rowsOf）',/function tblHTML\(view\)\{[\s\S]{0,1600}rows\.sort\(cmpBy/);
-must('rowsOf 接入 vcfg 排序（全站消费方自动获得）',/function rowsOf\(view\)\{[\s\S]{0,1900}var vc=vcfgAllowed\(view\)\?vcfgOf\(view\):null;\s*if\(vc&&vc\.sortBy\)rows\.sort\(cmpBy\(view\.ds,vc\.sortBy,vc\.sortDir\)\);/);
+must('rowsOf 接入 vcfg 排序（全站消费方自动获得）',/function rowsOf\(view\)\{[\s\S]{0,2600}var vc=vcfgAllowed\(view\)\?vcfgOf\(view\):null;\s*if\(vc&&vc\.sortBy\)rows\.sort\(cmpBy\(view\.ds,vc\.sortBy,vc\.sortDir\)\);/);
 must('tblHTML 分组复用 buildBuckets',/buildBuckets\(rows,vc\.groupBy,ds\)\.forEach\(function\(b\)\{/);
 // 【v77】原断言写死了组头行的完整 HTML 串，加了折叠（data-act="grptoggle"）就断。
 //   改成断言"能力"而不是"长相"：组头行仍在表内、仍带总列数 colspan、且可点击折叠。
@@ -1258,7 +1258,7 @@ must('TASK_NEXT 推进链常量',/var TASK_NEXT=\{'待开始':'进行中','进�
 must('task 页 board 视图（状态列 + advance task）',/\{key:'tsk_brd',label:'看板',type:'board',ds:'task',boardBy:'status',advance:'task',/);
 must('boardHTML 增加 advance task 分支',/else if\(view\.advance==='task'\)\{next=TASK_NEXT\[r\.status\|\|'待开始'\]\|\|''\}/);
 must('onClick adv 增加 task 分支',/else if\(kind==='task'\)\{var tk=findById\(data\.dev\.tasks,id\);if\(tk\)\{var tn=TASK_NEXT\[tk\.status\|\|'待开始'\];/);
-must('cardMeta 增加 task 分支（关卡名/截止/优先级）',/else if\(ds==='task'\)\{[\s\S]{0,140}levelName\(r\.levelId\)[\s\S]{0,300}dueClass\('task','due',r\)[\s\S]{0,180}r\.priority/);
+must('cardMeta 增加 task 分支（关卡名/截止/优先级）',/else if\(ds==='task'\)\{[\s\S]{0,500}levelName\(r\.levelId\)[\s\S]{0,500}dueClass\('task','due',r\)[\s\S]{0,300}r\.priority/);
 // N. 【v93】任务时间线视图及其渲染器断言已随「删全部日历/时间线视图」整块移除
 console.log('');
 // O. 表格行几何修复（2026-10-13）：裸 .row{display:flex} 曾命中 <tr class="row"> 致全单元格纵向堆叠。
@@ -1349,7 +1349,7 @@ must('action 看板视图（按状态分列 + 行动推进链）',/\{key:'act_br
 must('ACTION_NEXT 推进链（待办→推进中→已完成；暂停/放弃不入链）',/var ACTION_NEXT=\{'待办':'推进中','推进中':'已完成'\}/);
 must('boardHTML 行动推进支线（next 从 ACTION_NEXT 取）',/else if\(view\.advance==='action'\)\{next=ACTION_NEXT\[r\.status\|\|'待办'\]\|\|''\}/);
 must('adv 点击处理行动支线（推进到已完走完成联动统一入口）',/else if\(kind==='action'\)\{var ac=findById\(data\.dev\.actions,id\);[\s\S]{0,280}if\(an==='已完成'\)actionCompleteLink\(ac\);/);
-must('cardMeta 行动卡片（所属任务/状态/截止/优先级）',/else if\(ds==='action'\)\{[\s\S]{0,520}dueDate\)\{var adc=dueClass\('action','dueDate',r\)/);
+must('cardMeta 行动卡片（所属任务/状态/截止/优先级）',/else if\(ds==='action'\)\{[\s\S]{0,900}dueClass\('action','dueDate',r\)/);
 // T2. setDone 联动（勾选 → 完成日期=执行当天；取消 → 清空）
 // 【第九批·第二回·2026-10-16】setDone 联动升级：完成走 actionCompleteLink（补日期+自动关联日报）；取消成对清空
 must('setDone 行动联动（完成走 actionCompleteLink / 取消成对清空）',/if\(ds==='action'\)\{\s*if\(on\)actionCompleteLink\(r\);\s*else\{r\.completedAt='';r\.dailyIds='';\}/);

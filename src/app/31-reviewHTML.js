@@ -173,13 +173,13 @@ function childMetaHTML(ds,r){
     var ts='';
     if(r.status)ts+=chipHTML(r.status,STCOLOR[r.status]||'');
     if(r.priority)ts+=chipHTML(prioShort(r.priority),PRIO_COLOR[String(r.priority)]||'',{title:String(r.priority)});
-    if(r.due){var tc=dueClass('task','due',r);ts+=chipHTML(cd(r.due),tc,{icon:tc==='red'?'clock':''})}
+    if(r.due&&!isDone(ds,r)&&!isAbandoned(r)){var tc=dueClass('task','due',r);ts+=chipHTML(cd(r.due),tc,{icon:tc==='red'?'clock':''})}
     return ts;
   }
   if(ds==='level'){
     var ls='';
     if(r.status)ls+=chipHTML(labelOf('level','status',r.status),STCOLOR[labelOf('level','status',r.status)]||'');
-    if(r.targetDate){var lc=dueClass('level','targetDate',r);ls+=chipHTML(cd(r.targetDate),lc,{icon:lc==='red'?'clock':''})}
+    if(r.targetDate&&!isDone(ds,r)&&!isAbandoned(r)){var lc=dueClass('level','targetDate',r);ls+=chipHTML(cd(r.targetDate),lc,{icon:lc==='red'?'clock':''})}
     return ls;
   }
   if(ds==='action'){
@@ -191,7 +191,7 @@ function childMetaHTML(ds,r){
     if(r.priority)s+=chipHTML(prioShort(r.priority),PRIO_COLOR[String(r.priority)]||'',{title:String(r.priority)});
     // 【2026-10-27】类型（kind）：中性 pill，空值不渲染（行动页分组视图与任务行下子行动共用本函数）
     if(r.kind)s+=chipHTML(String(r.kind),'');
-    if(r.dueDate){
+    if(r.dueDate&&!isDone(ds,r)&&!isAbandoned(r)){
       var cc=dueClass(ds,'dueDate',r);
       s+=chipHTML(cd(r.dueDate),cc,{icon:cc==='red'?'clock':''});
     }
