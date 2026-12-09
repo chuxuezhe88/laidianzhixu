@@ -1785,7 +1785,8 @@ var emptyData=function(){
     pomoAutoRest:1,        // 1 | 0：番茄结束后自动开始休息
     pomoAutoNext:1,        // 1 | 0：休息结束后自动开始下一个番茄
     reminderOn:'1',        // v134：首页行动提醒（应用内）
-    reminderSystem:'0'     // v134：系统通知；默认关闭，开启时才申请权限
+    reminderSystem:'0',    // v134：系统通知；默认关闭，开启时才申请权限
+    reminderBackground:'0' // v135：Android 后台闹钟/Windows 托盘；默认关闭
   }};
   STRUCT.lists.forEach(function(k){o[k]=[]});
   Object.keys(STRUCT.groups).forEach(function(g){
@@ -2330,6 +2331,7 @@ function doSave(){
     } else p=Promise.resolve();
   }
   widgetPublish('save');   // 【v74】同步 void，刻意不进下面这条 Promise 链（宿主卡住不能拖住“保存中”）
+  try{reminderScheduleSync()}catch(e){note('reminder.schedule.save')}   // W2：数据变化后重排原生提醒
   nativeShadowWrite(json); // 【v130】Android 私有影子：主存储之外再留一份完整 JSON
   return Promise.resolve(p).then(function(){store.lastSaved=new Date();store.saving=false;statusUI()});
 }
@@ -7532,6 +7534,9 @@ function setRemindHTML(){
   h+=setRowHTML('系统通知',
     setSelHTML('reminderSystem',yn,data.settings.reminderSystem),
     '应用运行时发送 Windows / Android 系统通知；关闭时只有应用内提醒');
+  h+=setRowHTML('后台提醒',
+    setSelHTML('reminderBackground',yn,data.settings.reminderBackground),
+    'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知');
   h+=setRowHTML('提醒时间',
     '<b>09:00</b>',
     'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');
@@ -10017,11 +10022,11 @@ var SET_KEYS={timeFmt:1,weekStartDay:1,defPrio:1,defDate:1,
   // 【v96·番茄钟】时长与两条自动衔接开关
   pomoFocus:1,pomoRest:1,pomoAutoRest:1,pomoAutoNext:1,
   // 【v134】行动提醒
-  reminderOn:1,reminderSystem:1};
+  reminderOn:1,reminderSystem:1,reminderBackground:1};
 function setSetting(key,v){
   if(!SET_KEYS[key])return;
   var val=(v==null?'':String(v));
-  if(key==='pomoAutoRest'||key==='pomoAutoNext'||key==='reminderOn'||key==='reminderSystem')val=Number(val)?1:0;
+  if(key==='pomoAutoRest'||key==='pomoAutoNext'||key==='reminderOn'||key==='reminderSystem'||key==='reminderBackground')val=Number(val)?1:0;
   if(key==='pomoFocus'||key==='pomoRest'){
     // 数值型：非法值不写入（保持原值），避免把计时器搞成 NaN
     var n=Math.round(Number(val));
@@ -10030,6 +10035,8 @@ function setSetting(key,v){
   }
   data.settings[key]=val;
   if(key==='reminderSystem'&&val===1)reminderRequestSystemPermission();
+  if(key==='reminderBackground'&&val===1)reminderRequestBackgroundPermission();
+  if(key.indexOf('reminder')===0)reminderScheduleSync();
   scheduleSave();
   refreshAll();
 }
@@ -11661,6 +11668,39 @@ function reminderSaveState(s){
 }
 function reminderEnabled(){return String(data.settings&&data.settings.reminderOn||'0')==='1'}
 function reminderSystemEnabled(){return String(data.settings&&data.settings.reminderSystem||'0')==='1'}
+function reminderBackgroundEnabled(){return String(data.settings&&data.settings.reminderBackground||'0')==='1'}
+function reminderRequestBackgroundPermission(){
+  if(!reminderBackgroundEnabled())return;
+  try{
+    if(window.WBNotify&&typeof window.WBNotify.requestExact==='function')window.WBNotify.requestExact();
+  }catch(e){note('reminder.exact')}
+}
+// W2：把「提醒所需的行动/任务快照 + 下一次 09:00」交给原生壳。
+// 原生层只负责到点发通知；业务口径仍由 W1 的 reminderCandidates 保持。
+function reminderSchedulePayload(doc){
+  doc=doc||data;
+  var actions=liveRows((doc.dev&&doc.dev.actions)||[]).filter(function(a){
+    return a&&a.dueDate&&(a.status==='待办'||a.status==='推进中');
+  }).map(function(a){
+    return {id:a.id,status:a.status,dueDate:a.dueDate,taskId:a.taskId||''};
+  });
+  var tasks=liveRows((doc.dev&&doc.dev.tasks)||[]).map(function(t){
+    return {id:t.id,status:t.status};
+  });
+  return JSON.stringify({actions:actions,tasks:tasks});
+}
+function reminderScheduleSync(){
+  try{
+    if(!window.WBNotify)return;
+    var on=reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled();
+    if(!on){
+      if(typeof window.WBNotify.cancel==='function')window.WBNotify.cancel();
+      return;
+    }
+    if(typeof window.WBNotify.setSchedule!=='function')return;
+    window.WBNotify.setSchedule(reminderSchedulePayload(data),reminderNextAt(new Date()).getTime());
+  }catch(e){note('reminder.schedule')}
+}
 function reminderReady(now){
   now=now||new Date();
   return now.getHours()>=REMINDER_HOUR;
@@ -11839,6 +11879,7 @@ function boot(){
   syncAutoRun();                     // 【S2·云同步】开机自动拉取（全异步+静默，绝不阻塞启动）
   refreshAll();
   reminderNotifySystem();
+  reminderScheduleSync();            // W2：启动即同步后台调度
   reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动
   // 【M1】首次迁移（浏览器数据搬进文件）→ 启动就落一次盘，别等用户改东西才写
   if(HOST.needFlush&&store.mode==='host')setTimeout(function(){scheduleSave()},0);

@@ -7,11 +7,14 @@
         ② 云同步不可用 —— 页面要从 CDN 载入 WorkBuddyCloud SDK，没有网络权限必然失败
       所以这里申请 INTERNET。它不是给本地页面用的（本地页面走 WebViewAssetLoader 拦截，不产生真实请求），
       而是给「云端中转同步」用的；不开就等于把手机变成数据孤岛。
-      其它权限一律不申请：不做通知、不做后台服务。
+      其它权限：只申请通知、精确闹钟与开机重排；不建后台服务。
     -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- v134 行动提醒：仅前台应用运行时发本地通知，不建后台服务 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v135 后台提醒：精确闹钟 + 重启后重排 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="false"
@@ -50,6 +53,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_today_info" />
+        </receiver>
+
+        <!-- v135 后台提醒：闹钟触发 + 开机重排；均不对外导出 -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
         </receiver>
 
     </application>

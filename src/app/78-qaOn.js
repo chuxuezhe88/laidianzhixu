@@ -82,6 +82,7 @@ function boot(){
   syncAutoRun();                     // 【S2·云同步】开机自动拉取（全异步+静默，绝不阻塞启动）
   refreshAll();
   reminderNotifySystem();
+  reminderScheduleSync();            // W2：启动即同步后台调度
   reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动
   // 【M1】首次迁移（浏览器数据搬进文件）→ 启动就落一次盘，别等用户改东西才写
   if(HOST.needFlush&&store.mode==='host')setTimeout(function(){scheduleSave()},0);

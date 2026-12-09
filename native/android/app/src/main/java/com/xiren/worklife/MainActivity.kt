@@ -367,7 +367,7 @@ class MainActivity : Activity() {
 
     /**
      * v134 行动提醒桥：只做两件事 —— 请求通知权限、发一条本地通知。
-     * 不调度后台任务；应用关闭时不会触发。
+     * v135：前台通知 + 后台闹钟调度桥；后台由 ReminderAlarm/ReminderReceiver 负责。
      */
     private inner class NotifyBridge {
         @JavascriptInterface
@@ -405,6 +405,21 @@ class MainActivity : Activity() {
                 .build()
             getSystemService(NotificationManager::class.java).notify(NOTIFY_ID, n)
             return true
+        }
+
+        @JavascriptInterface
+        fun setSchedule(payload: String, nextAt: Double) {
+            ReminderAlarm.setSchedule(this@MainActivity, payload, nextAt.toLong())
+        }
+
+        @JavascriptInterface
+        fun cancel() {
+            ReminderAlarm.cancel(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun requestExact() {
+            runOnUiThread { ReminderAlarm.requestExact(this@MainActivity) }
         }
 
         private fun ensureNotifyChannel() {

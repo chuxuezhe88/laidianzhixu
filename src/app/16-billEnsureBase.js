@@ -395,6 +395,7 @@ function doSave(){
     } else p=Promise.resolve();
   }
   widgetPublish('save');   // 【v74】同步 void，刻意不进下面这条 Promise 链（宿主卡住不能拖住“保存中”）
+  try{reminderScheduleSync()}catch(e){note('reminder.schedule.save')}   // W2：数据变化后重排原生提醒
   nativeShadowWrite(json); // 【v130】Android 私有影子：主存储之外再留一份完整 JSON
   return Promise.resolve(p).then(function(){store.lastSaved=new Date();store.saving=false;statusUI()});
 }

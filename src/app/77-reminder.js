@@ -47,6 +47,39 @@ function reminderSaveState(s){
 }
 function reminderEnabled(){return String(data.settings&&data.settings.reminderOn||'0')==='1'}
 function reminderSystemEnabled(){return String(data.settings&&data.settings.reminderSystem||'0')==='1'}
+function reminderBackgroundEnabled(){return String(data.settings&&data.settings.reminderBackground||'0')==='1'}
+function reminderRequestBackgroundPermission(){
+  if(!reminderBackgroundEnabled())return;
+  try{
+    if(window.WBNotify&&typeof window.WBNotify.requestExact==='function')window.WBNotify.requestExact();
+  }catch(e){note('reminder.exact')}
+}
+// W2：把「提醒所需的行动/任务快照 + 下一次 09:00」交给原生壳。
+// 原生层只负责到点发通知；业务口径仍由 W1 的 reminderCandidates 保持。
+function reminderSchedulePayload(doc){
+  doc=doc||data;
+  var actions=liveRows((doc.dev&&doc.dev.actions)||[]).filter(function(a){
+    return a&&a.dueDate&&(a.status==='待办'||a.status==='推进中');
+  }).map(function(a){
+    return {id:a.id,status:a.status,dueDate:a.dueDate,taskId:a.taskId||''};
+  });
+  var tasks=liveRows((doc.dev&&doc.dev.tasks)||[]).map(function(t){
+    return {id:t.id,status:t.status};
+  });
+  return JSON.stringify({actions:actions,tasks:tasks});
+}
+function reminderScheduleSync(){
+  try{
+    if(!window.WBNotify)return;
+    var on=reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled();
+    if(!on){
+      if(typeof window.WBNotify.cancel==='function')window.WBNotify.cancel();
+      return;
+    }
+    if(typeof window.WBNotify.setSchedule!=='function')return;
+    window.WBNotify.setSchedule(reminderSchedulePayload(data),reminderNextAt(new Date()).getTime());
+  }catch(e){note('reminder.schedule')}
+}
 function reminderReady(now){
   now=now||new Date();
   return now.getHours()>=REMINDER_HOUR;
