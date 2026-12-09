@@ -149,7 +149,7 @@ function progressHTML(){
 function actionTodayCount(){
   var n=0;
   // 【行动状态合并】口径与 actionTodayHTML 一致：已完成 / 放弃 / 暂停 均不计入
-  data.dev.actions.forEach(function(a){if(isGone(a))return;if(isClosed(a))return;if(isPaused(a))return;var tk=findById(data.dev.tasks,a.taskId);if(tk&&!isGone(tk)&&tk.status==='已完成')return;n++});
+  data.dev.actions.forEach(function(a){if(isGone(a))return;if(isClosed(a))return;if(isPaused(a))return;n++});
   data.habit.defs.forEach(function(hb){if(!isGone(hb)&&!hasLogToday(hb.id))n++});
   return n;
 }

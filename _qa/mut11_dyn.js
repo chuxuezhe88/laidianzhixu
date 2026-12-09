@@ -27,10 +27,10 @@ const mutations=[
    from:"function actTodayFilter(r){\n  if(isClosed(r))return false;\n  if(isPaused(r))return false;",
    to:"function actTodayFilter(r){\n  if(isClosed(r))return false;",
    expect:['暂停不出现','两次渲染计数一致']},
-  {n:'D7 actTodayFilter 漏掉父任务已完成',
-   from:"  var tk=findById(data.dev.tasks,r.taskId);\n  if(tk&&tk.status==='已完成')return false;\n  return true;\n}",
-   to:"  return true;\n}",
-   expect:['父任务已完成的行动不出现','今日行动计数 = 2']},
+  {n:'D7 actTodayFilter 重新排除父任务已完成',
+   from:"function actTodayFilter(r){\n  if(isClosed(r))return false;\n  if(isPaused(r))return false;\n  return true;\n}",
+   to:"function actTodayFilter(r){\n  if(isClosed(r))return false;\n  if(isPaused(r))return false;\n  var tk=findById(data.dev.tasks,r.taskId);\n  if(tk&&tk.status==='已完成')return false;\n  return true;\n}",
+   expect:['父任务已完成的行动仍出现']},
   // 【v86 退役】D8：打卡四档区（view.checkin）的测点在 act_logs，port11 已不覆盖该区；四档区现有 data.js 的 act_logs 静态锚守
 
   // {n:'D8 打卡视图关掉「今日待打卡」勾选区',

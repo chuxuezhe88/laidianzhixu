@@ -41,7 +41,7 @@ function dispatchAction(a,act){
     else if(kind==='level'){var lv=findById(data.level.items,id);if(lv){var nx=LEVEL_NEXT[lv.status||'plan'];if(nx){lv.status=nx;if(nx==='done'&&levelCompleteLink(lv))over=true;scheduleSave();refreshAll();
       toast(over?'今日已超 8 个番茄，本次完成不计分':'已推进到「'+labelOf('level','status',nx)+'」')}}}
     // 【2026-10-13】任务看板推进：待开始 → 进行中 → 已完成（链末端无 next，按钮本就不渲染，这里再兜一层）
-    else if(kind==='task'){var tk=findById(data.dev.tasks,id);if(tk){var tn=TASK_NEXT[tk.status||'待开始'];if(tn){tk.status=tn;if(tn==='已完成'&&taskCompleteLink(tk))over=true;scheduleSave();refreshAll();
+    else if(kind==='task'){var tk=findById(data.dev.tasks,id);if(tk){var tn=TASK_NEXT[tk.status||'待开始'];if(tn){if(tn==='已完成'&&taskCompleteBlocked(tk))return;tk.status=tn;if(tn==='已完成'&&taskCompleteLink(tk))over=true;scheduleSave();refreshAll();
       toast(over?'今日已超 8 个番茄，本次完成不计分':'已推进到「'+tn+'」')}}}
     // 【第九批·第一回】行动看板推进：待办 → 推进中 → 已完成。
     // 【第九批·第二回·2026-10-16】推进到「已完成」改走 actionCompleteLink 统一入口（补完成日期 + 自动关联当日日报）。

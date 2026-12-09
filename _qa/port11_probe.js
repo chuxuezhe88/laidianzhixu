@@ -145,7 +145,7 @@
     R.pageNoC=!t1.some(function(x){return x.indexOf('CCC')===0});
     R.pageNoD=!t1.some(function(x){return x.indexOf('DDD')===0});
     R.pageNoE=!t1.some(function(x){return x.indexOf('EEE')===0});
-    R.pageNoF=!t1.some(function(x){return x.indexOf('FFF')===0});
+    R.pageHasF=t1.filter(function(x){return x.indexOf('FFF')===0}).length===1;
     R.pageCount=(function(){var m=tx($('#ntPage .page-primary')).match(/今日行动 · (\d+)/);return m?Number(m[1]):null})();
     R.pageHasCheckbox=$$('#ntPage input[data-chk="action"]').length>0;
     R.pageBad=badTokens($('#ntPage'));
@@ -156,7 +156,7 @@
     R.homeNoC=!t2.some(function(x){return x.indexOf('CCC')===0});
     R.homeNoD=!t2.some(function(x){return x.indexOf('DDD')===0});
     R.homeCount=(function(){var m=tx($('#ntPage .page-primary')).match(/今日行动 · (\d+)/);return m?Number(m[1]):null})();
-    R.sameCount=R.pageCount===R.homeCount&&R.pageCount===2;
+    R.sameCount=R.pageCount===R.homeCount&&R.pageCount===3;
     R.homeBad=badTokens($('#ntPage'));
     // 勾选 → 变已完成并消失
     // 【v86】行动页 acttoday 已删（v85 并入标准表格）→ 唯一幸存处是仪表盘

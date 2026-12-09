@@ -253,6 +253,7 @@ function completeNow(type,id){
   var today=todayStr();
   if(type==='task'){
     var t=findById(data.dev.tasks,id);if(!t)return;
+    if(taskCompleteBlocked(t))return;
     t.status='已完成';taskCompleteLink(t);
   }else if(type==='action'){
     var a=findById(data.dev.actions,id);if(!a)return;

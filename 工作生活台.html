@@ -3584,7 +3584,7 @@ function completeDue(key,id){
   // 【S2.5】手机端写权限：任务可完成（status 白名单）；版本/排期等完成动作留在电脑端
   if(!fieldWritable(key==='mplan'?'mplan':key,'_done')){toast('手机端此操作请到电脑上完成');return}
   var over=false;   // 【素质 v2】本次完成是否落在「当日超 8 番茄」的日期上（超限 → 不计分）
-  if(key==='task'){var b=findById(data.dev.tasks,id);if(b){b.status='已完成';over=taskCompleteLink(b)}}
+  if(key==='task'){var b=findById(data.dev.tasks,id);if(b){if(taskCompleteBlocked(b))return;b.status='已完成';over=taskCompleteLink(b)}}
   else if(key==='release'){var d=findById(data.dev.releases,id);if(d)d.status='已发布'}
   else if(key==='mplan'){publishPlan(id);return}
   scheduleSave();refreshAll();
@@ -4938,7 +4938,7 @@ function progressHTML(){
 function actionTodayCount(){
   var n=0;
   // 【行动状态合并】口径与 actionTodayHTML 一致：已完成 / 放弃 / 暂停 均不计入
-  data.dev.actions.forEach(function(a){if(isGone(a))return;if(isClosed(a))return;if(isPaused(a))return;var tk=findById(data.dev.tasks,a.taskId);if(tk&&!isGone(tk)&&tk.status==='已完成')return;n++});
+  data.dev.actions.forEach(function(a){if(isGone(a))return;if(isClosed(a))return;if(isPaused(a))return;n++});
   data.habit.defs.forEach(function(hb){if(!isGone(hb)&&!hasLogToday(hb.id))n++});
   return n;
 }
@@ -5514,6 +5514,19 @@ function actionCompleteLink(r){
   r.completedAt=todayStr();
   var did=autoLinkDaily();
   if(did)r.dailyIds=did;   // 今日日报被删过（墓碑）→ did 为空 → 不动既有值（尊重删除）
+}
+// 【v134·C】完成任务前检查未完成行动：父任务完成不等于子行动自动完成。
+// 暂停也算未完成（只是主动搁置）；已完成/放弃才算关闭。
+function taskOpenActionCount(taskId){
+  return liveRows(data.dev.actions).filter(function(a){
+    return a&&a.taskId===taskId&&!isClosed(a);
+  }).length;
+}
+function taskCompleteBlocked(task){
+  var n=task?taskOpenActionCount(task.id):0;
+  if(!n)return false;
+  toast('还有 '+n+' 个行动未完成，请先完成或放弃它们');
+  return true;
 }
 // 【素质 v2】任务「完成联动」统一入口：补写完成日期（completedAt，已有则不改）→ 返回当天是否超限。
 //   返回 true = 当天番茄 >8 个 → 本日完成不计分，调用方负责 toast。
@@ -6166,7 +6179,7 @@ function overviewMetrics(pid){
     // 【行动状态合并·2026-10-13】口径与「今日」视图对齐：已完成/放弃（归档）与暂停（主动搁置）都不算「今日待做」。
     // （合并前该指标只排除 done，暂停仍被计入 —— 属于两处口径不一致，本次一并收齐。）
     var acts=liveRows(data.dev.actions);
-    acts.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;var k=findById(data.dev.tasks,a.taskId);if(k&&!isGone(k)&&k.status==='已完成')return;aTodo++});
+    acts.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;aTodo++});
     // 【v110】打卡/习惯三项已随 v108 的「打卡视图迁入习惯页」一起移走：
     //   行动页只回答行动自己的两个数，习惯数在习惯页概览里（习惯 / 今日已打卡 / 关联关卡）。
     m.push({k:'今日待做行动',v:String(aTodo),u:'条'});
@@ -6292,7 +6305,7 @@ function viewDesc(p,v){
     // 【第八批】orphan（原单视图）→ orphanSet（按数据集分列的未关联项分布）
     orphanSet:'本类数据集的关联断点分布，点击条目即可跳转补挂',
     progress:'结局 → 关卡 → 任务/习惯 → 行动/打卡 逐层统计',
-    actToday:'今天该做的行动（已完成 / 暂停 / 父任务已完成的不进）',
+    actToday:'今天该做的行动（已完成 / 暂停的不进）',
     dueTask:'今天到期与已逾期、尚未完成的任务',
     // 【2026-10-21】nearLevel 随视图删除；新增三视图的描述
     weekAction:'本周到期的未关闭行动，按截止日分组',
@@ -6543,22 +6556,19 @@ function vcfgBarHTML(view){
 // ===== 【第八批·2026-10-15】仪表盘三张新视图 + 打卡「今日待打卡」勾选区 =====
 
 // 「今日行动」的唯一判定（行动页与仪表盘共用同一视图型 actToday）：
-//   已完成/放弃（isClosed）· 暂停（isPaused）· 父任务已完成 —— 三类都不再出现。
+//   已完成/放弃（isClosed）· 暂停（isPaused）不再出现。
+//   父任务完成不隐藏子行动：行动是最小执行单元，父任务完成时仍要看见未完成行动。
 function actTodayFilter(r){
   if(isClosed(r))return false;
   if(isPaused(r))return false;
-  var tk=findById(data.dev.tasks,r.taskId);
-  if(tk&&tk.status==='已完成')return false;
   return true;
 }
 // 【2026-10-21 本周行动】本周（周一至周日）到期的未关闭行动。
-//   口径与 actTodayFilter 一致（已完成/放弃/暂停/父任务已完成 都不算），另加「dueDate 落在本周」；
-//   无 dueDate 的行动不进本周视图（它属于「今日行动」的「截止未定」行）。
+//   口径与 actTodayFilter 一致（已完成/放弃/暂停都不算），另加「dueDate 落在本周」；
+//   父任务完成不隐藏子行动。
 //   ⚠️ 日期比较一律用 'YYYY-MM-DD' 字符串（与全站其它日期判断同口径），不拿 new Date() 参与业务判断。
 function weekActionFilter(r){
   if(isClosed(r)||isPaused(r))return false;
-  var tk=findById(data.dev.tasks,r.taskId);
-  if(tk&&tk.status==='已完成')return false;
   return !!r.dueDate && r.dueDate>=weekStart() && r.dueDate<=addDays(weekStart(),6);
 }
 // 行动状态的稳定排序位次（仅用于「同一天内按 status 排」；未登记值排最后）。
@@ -8295,6 +8305,7 @@ function completeNow(type,id){
   var today=todayStr();
   if(type==='task'){
     var t=findById(data.dev.tasks,id);if(!t)return;
+    if(taskCompleteBlocked(t))return;
     t.status='已完成';taskCompleteLink(t);
   }else if(type==='action'){
     var a=findById(data.dev.actions,id);if(!a)return;
@@ -9569,7 +9580,7 @@ function dispatchAction(a,act){
     else if(kind==='level'){var lv=findById(data.level.items,id);if(lv){var nx=LEVEL_NEXT[lv.status||'plan'];if(nx){lv.status=nx;if(nx==='done'&&levelCompleteLink(lv))over=true;scheduleSave();refreshAll();
       toast(over?'今日已超 8 个番茄，本次完成不计分':'已推进到「'+labelOf('level','status',nx)+'」')}}}
     // 【2026-10-13】任务看板推进：待开始 → 进行中 → 已完成（链末端无 next，按钮本就不渲染，这里再兜一层）
-    else if(kind==='task'){var tk=findById(data.dev.tasks,id);if(tk){var tn=TASK_NEXT[tk.status||'待开始'];if(tn){tk.status=tn;if(tn==='已完成'&&taskCompleteLink(tk))over=true;scheduleSave();refreshAll();
+    else if(kind==='task'){var tk=findById(data.dev.tasks,id);if(tk){var tn=TASK_NEXT[tk.status||'待开始'];if(tn){if(tn==='已完成'&&taskCompleteBlocked(tk))return;tk.status=tn;if(tn==='已完成'&&taskCompleteLink(tk))over=true;scheduleSave();refreshAll();
       toast(over?'今日已超 8 个番茄，本次完成不计分':'已推进到「'+tn+'」')}}}
     // 【第九批·第一回】行动看板推进：待办 → 推进中 → 已完成。
     // 【第九批·第二回·2026-10-16】推进到「已完成」改走 actionCompleteLink 统一入口（补完成日期 + 自动关联当日日报）。
@@ -10051,6 +10062,7 @@ function onChange(e){
     var f=fieldByKey(ui.sel.ds,k);
     if(isSysReadonlyField(ui.sel.ds,f))return;   // 【v120】系统字段只读
     var nv=(f&&f.type==='number')?(el.value===''?'':Number(el.value)):el.value;
+    if(ui.sel.ds==='task'&&k==='status'&&el.value==='已完成'&&taskCompleteBlocked(rec)){refreshAll();return}
     rec[k]=nv;
     touch(rec);                           // S1.2
     // 【素质 v2】手改状态时的完成日期联动：置完成 → 补完成日期（已填则不改）并检查当日番茄门槛；

@@ -37,6 +37,19 @@ function actionCompleteLink(r){
   var did=autoLinkDaily();
   if(did)r.dailyIds=did;   // 今日日报被删过（墓碑）→ did 为空 → 不动既有值（尊重删除）
 }
+// 【v134·C】完成任务前检查未完成行动：父任务完成不等于子行动自动完成。
+// 暂停也算未完成（只是主动搁置）；已完成/放弃才算关闭。
+function taskOpenActionCount(taskId){
+  return liveRows(data.dev.actions).filter(function(a){
+    return a&&a.taskId===taskId&&!isClosed(a);
+  }).length;
+}
+function taskCompleteBlocked(task){
+  var n=task?taskOpenActionCount(task.id):0;
+  if(!n)return false;
+  toast('还有 '+n+' 个行动未完成，请先完成或放弃它们');
+  return true;
+}
 // 【素质 v2】任务「完成联动」统一入口：补写完成日期（completedAt，已有则不改）→ 返回当天是否超限。
 //   返回 true = 当天番茄 >8 个 → 本日完成不计分，调用方负责 toast。
 function taskCompleteLink(r){

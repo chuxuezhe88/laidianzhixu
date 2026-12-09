@@ -151,6 +151,7 @@ function onChange(e){
     var f=fieldByKey(ui.sel.ds,k);
     if(isSysReadonlyField(ui.sel.ds,f))return;   // 【v120】系统字段只读
     var nv=(f&&f.type==='number')?(el.value===''?'':Number(el.value)):el.value;
+    if(ui.sel.ds==='task'&&k==='status'&&el.value==='已完成'&&taskCompleteBlocked(rec)){refreshAll();return}
     rec[k]=nv;
     touch(rec);                           // S1.2
     // 【素质 v2】手改状态时的完成日期联动：置完成 → 补完成日期（已填则不改）并检查当日番茄门槛；

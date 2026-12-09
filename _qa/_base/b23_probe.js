@@ -164,7 +164,7 @@
     // 三类不出现
     R.noDone=!R.titles.some(function(x){return x.indexOf('EEE')===0});
     R.noPaused=!R.titles.some(function(x){return x.indexOf('FFF')===0});
-    R.noParentDone=!R.titles.some(function(x){return x.indexOf('GGG')===0});
+    R.hasParentDone=R.titles.some(function(x){return x.indexOf('GGG')===0});
     R.noClosed=!R.titles.some(function(x){return x.indexOf('HHH')===0});
     // 原有结构未变：勾选框 / 任务 pill / data-open
     R.aHasChk=a?a.hasChk&&a.chkDs==='action':false;
@@ -262,7 +262,7 @@
     R.fNoDue=api.weekActionFilter(acts[4])===false;
     R.fDone=api.weekActionFilter(acts[5])===false;
     R.fPaused=api.weekActionFilter(acts[6])===false;
-    R.fParentDone=api.weekActionFilter(acts[7])===false;
+    R.fParentDone=api.weekActionFilter(acts[7])===true;
     R.rankTodo=api.actionStatusRank('待办');
     R.rankDoing=api.actionStatusRank('进行中');
     R.rankPaused=api.actionStatusRank('暂停');
@@ -283,7 +283,7 @@
     R.noNoDue=!rowByPrefix('M5');
     R.noDone=!rowByPrefix('M6');
     R.noPaused=!rowByPrefix('M7');
-    R.noParentDone=!rowByPrefix('M8');
+    R.hasParentDone=!!rowByPrefix('M8');
     R.noDropped=!rowByPrefix('T3');
     // 日分组标题（首个 gline 是视图标题，其余是日期分组）
     R.headers=glines().map(tx);

@@ -89,7 +89,7 @@ function overviewMetrics(pid){
     // 【行动状态合并·2026-10-13】口径与「今日」视图对齐：已完成/放弃（归档）与暂停（主动搁置）都不算「今日待做」。
     // （合并前该指标只排除 done，暂停仍被计入 —— 属于两处口径不一致，本次一并收齐。）
     var acts=liveRows(data.dev.actions);
-    acts.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;var k=findById(data.dev.tasks,a.taskId);if(k&&!isGone(k)&&k.status==='已完成')return;aTodo++});
+    acts.forEach(function(a){if(isClosed(a))return;if(isPaused(a))return;aTodo++});
     // 【v110】打卡/习惯三项已随 v108 的「打卡视图迁入习惯页」一起移走：
     //   行动页只回答行动自己的两个数，习惯数在习惯页概览里（习惯 / 今日已打卡 / 关联关卡）。
     m.push({k:'今日待做行动',v:String(aTodo),u:'条'});
@@ -215,7 +215,7 @@ function viewDesc(p,v){
     // 【第八批】orphan（原单视图）→ orphanSet（按数据集分列的未关联项分布）
     orphanSet:'本类数据集的关联断点分布，点击条目即可跳转补挂',
     progress:'结局 → 关卡 → 任务/习惯 → 行动/打卡 逐层统计',
-    actToday:'今天该做的行动（已完成 / 暂停 / 父任务已完成的不进）',
+    actToday:'今天该做的行动（已完成 / 暂停的不进）',
     dueTask:'今天到期与已逾期、尚未完成的任务',
     // 【2026-10-21】nearLevel 随视图删除；新增三视图的描述
     weekAction:'本周到期的未关闭行动，按截止日分组',

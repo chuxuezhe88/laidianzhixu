@@ -1,22 +1,19 @@
 // ===== 【第八批·2026-10-15】仪表盘三张新视图 + 打卡「今日待打卡」勾选区 =====
 
 // 「今日行动」的唯一判定（行动页与仪表盘共用同一视图型 actToday）：
-//   已完成/放弃（isClosed）· 暂停（isPaused）· 父任务已完成 —— 三类都不再出现。
+//   已完成/放弃（isClosed）· 暂停（isPaused）不再出现。
+//   父任务完成不隐藏子行动：行动是最小执行单元，父任务完成时仍要看见未完成行动。
 function actTodayFilter(r){
   if(isClosed(r))return false;
   if(isPaused(r))return false;
-  var tk=findById(data.dev.tasks,r.taskId);
-  if(tk&&tk.status==='已完成')return false;
   return true;
 }
 // 【2026-10-21 本周行动】本周（周一至周日）到期的未关闭行动。
-//   口径与 actTodayFilter 一致（已完成/放弃/暂停/父任务已完成 都不算），另加「dueDate 落在本周」；
-//   无 dueDate 的行动不进本周视图（它属于「今日行动」的「截止未定」行）。
+//   口径与 actTodayFilter 一致（已完成/放弃/暂停都不算），另加「dueDate 落在本周」；
+//   父任务完成不隐藏子行动。
 //   ⚠️ 日期比较一律用 'YYYY-MM-DD' 字符串（与全站其它日期判断同口径），不拿 new Date() 参与业务判断。
 function weekActionFilter(r){
   if(isClosed(r)||isPaused(r))return false;
-  var tk=findById(data.dev.tasks,r.taskId);
-  if(tk&&tk.status==='已完成')return false;
   return !!r.dueDate && r.dueDate>=weekStart() && r.dueDate<=addDays(weekStart(),6);
 }
 // 行动状态的稳定排序位次（仅用于「同一天内按 status 排」；未登记值排最后）。

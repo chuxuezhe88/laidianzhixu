@@ -64,7 +64,7 @@ function completeDue(key,id){
   // 【S2.5】手机端写权限：任务可完成（status 白名单）；版本/排期等完成动作留在电脑端
   if(!fieldWritable(key==='mplan'?'mplan':key,'_done')){toast('手机端此操作请到电脑上完成');return}
   var over=false;   // 【素质 v2】本次完成是否落在「当日超 8 番茄」的日期上（超限 → 不计分）
-  if(key==='task'){var b=findById(data.dev.tasks,id);if(b){b.status='已完成';over=taskCompleteLink(b)}}
+  if(key==='task'){var b=findById(data.dev.tasks,id);if(b){if(taskCompleteBlocked(b))return;b.status='已完成';over=taskCompleteLink(b)}}
   else if(key==='release'){var d=findById(data.dev.releases,id);if(d)d.status='已发布'}
   else if(key==='mplan'){publishPlan(id);return}
   scheduleSave();refreshAll();

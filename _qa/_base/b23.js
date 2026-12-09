@@ -140,7 +140,7 @@ function report(o){
 
   // ---------- ② 今日行动截止日 ----------
   sec('② 今日行动：行内截止日（逾期红 / 今天蓝 / 未来灰 / 截止未定）');
-  ok('计数「今日行动 · 4」（4 条未关闭行动，语义未按日期收窄）',ac.count===4,{count:ac.count,titles:ac.titles});
+  ok('计数「今日行动 · 5」（5 条未关闭行动，语义未按日期收窄）',ac.count===5,{count:ac.count,titles:ac.titles});
   ok('逾期行显示「MM-DD · 逾期 3 天」',/· 逾期 3 天$/.test(ac.aDueText||''),ac.aDueText);
   ok('逾期行截止 pill 为红色',ac.aDueRed===true,ac.a&&ac.a.pills);
   ok('逾期行截止是 pill（不是 meta）',ac.aDueIsPill===true);
@@ -156,7 +156,7 @@ function report(o){
   ok('已完成行动不出现',ac.noDone===true,ac.titles);
   ok('暂停行动不出现',ac.noPaused===true,ac.titles);
   ok('放弃行动不出现',ac.noClosed===true,ac.titles);
-  ok('父任务已完成的行动不出现',ac.noParentDone===true,ac.titles);
+  ok('父任务已完成的行动仍出现',ac.hasParentDone===true,ac.titles);
   ok('行仍保留勾选框（data-chk=action）',ac.aHasChk===true,ac.a&&ac.a.chkDs);
   ok('行仍保留任务 pill',ac.aTaskPill===true,ac.a&&ac.a.pills);
   ok('行仍可点开（data-open=1 / data-ds=action）',ac.aOpen===true,ac.a&&{o:ac.a.open,ds:ac.a.ds});
@@ -164,7 +164,7 @@ function report(o){
     ac.orderOk===true,ac.orderTitles);
   ok('行动页 acttoday 与仪表盘同序（同视图型同 sortFn）',
     ac.pageOrderOk===true,ac.pageTitles);
-  ok('行动页 acttoday 计数同为 4（同一 filter）',ac.pageCount===4,ac.pageCount);
+  ok('行动页 acttoday 计数同为 5（同一 filter）',ac.pageCount===5,ac.pageCount);
   ok('今日行动无脏标记',(ac.bad||[]).length===0,ac.bad);
 
   // ---------- ②b 今日行动默认排序 + VCFG 覆盖 ----------
@@ -188,12 +188,12 @@ function report(o){
   ok('weekActionFilter：无 dueDate 不命中',wk.fNoDue===true,wk.fNoDue);
   ok('weekActionFilter：已完成不命中',wk.fDone===true,wk.fDone);
   ok('weekActionFilter：暂停不命中',wk.fPaused===true,wk.fPaused);
-  ok('weekActionFilter：父任务已完成不命中',wk.fParentDone===true,wk.fParentDone);
+  ok('weekActionFilter：父任务已完成命中',wk.fParentDone===true,wk.fParentDone);
   ok('actionStatusRank 五态位次 = 0/1/2/3/4',
     J([wk.rankTodo,wk.rankDoing,wk.rankPaused,wk.rankDone,wk.rankDrop])===J([0,1,2,3,4]),
     [wk.rankTodo,wk.rankDoing,wk.rankPaused,wk.rankDone,wk.rankDrop]);
   ok('actionStatusRank 未登记值排最后（9）',wk.rankUnknown===9,wk.rankUnknown);
-  ok('计数「本周行动 · 4」（M1/M2/T1/T2）',wk.count===4,{count:wk.count,titles:wk.titles});
+  ok('计数「本周行动 · 5」（M1/M2/M8/T1/T2）',wk.count===5,{count:wk.count,titles:wk.titles});
   ok('标题计数 = 实际渲染行数（7 天分组不漏行）',wk.countEqRows===true,{count:wk.count,rows:(wk.titles||[]).length});
   ok('本周一那条在视图里',wk.hasMon===true,wk.titles);
   ok('本周日那条在视图里',wk.hasSun===true,wk.titles);
@@ -203,7 +203,7 @@ function report(o){
   ok('无日期那条不在视图里',wk.noNoDue===true,wk.titles);
   ok('已完成那条不在视图里',wk.noDone===true,wk.titles);
   ok('暂停那条不在视图里',wk.noPaused===true,wk.titles);
-  ok('父任务已完成那条不在视图里',wk.noParentDone===true,wk.titles);
+  ok('父任务已完成那条仍在视图里',wk.hasParentDone===true,wk.titles);
   ok('放弃那条不在视图里',wk.noDropped===true,wk.titles);
   ok('日分组恰 3 个（周一/今天/周日）',wk.groupCount===3,wk.dayHeaders);
   ok('分组按日期升序',wk.groupAsc===true,wk.dayHeaders);

@@ -210,7 +210,7 @@ must('ROLLUPS.task 走 isDone',/task:function\(r\)\{var a=childrenOf\('action','
 must('成就「行动完成数」走 isDone',/\{key:'行动完成数',fn:function\(\)\{return data\.dev\.actions\.filter\(function\(a\)\{return isDone\('action',a\)\}\)\.length\}\}/);
 must('进度盘行动完成数走 isDone',/var acDone=ac\.filter\(function\(a\)\{return isDone\('action',a\)\}\)\.length;/);
 must('pageStats 未完成行动=未关闭',/out\.push\(\['未完成行动',liveRows\(data\.dev\.actions\)\.filter\(function\(a\)\{return !isClosed\(a\)\}\)\.length\+' 条'\]\)/);
-must('overviewMetrics 今日待做行动排除关闭/暂停',/var acts=liveRows\(data\.dev\.actions\);[\s\S]{0,80}acts\.forEach\(function\(a\)\{if\(isClosed\(a\)\)return;if\(isPaused\(a\)\)return;var k=findById\(data\.dev\.tasks,a\.taskId\);if\(k&&!isGone\(k\)&&k\.status==='已完成'\)return;aTodo\+\+\}\)/);
+must('overviewMetrics 行动只排除关闭/暂停',/var acts=liveRows\(data\.dev\.actions\);[\s\S]{0,80}acts\.forEach\(function\(a\)\{if\(isClosed\(a\)\)return;if\(isPaused\(a\)\)return;aTodo\+\+\}\)/);
 
 console.log('===== 行动·③ 来源回溯 =====');
 // 【2026-10-11 减字段】action.sourceIds 已删 → collection/note 上那两条 action 边成为死边，一并删除。
@@ -1291,7 +1291,8 @@ mustNot('侧区「需要关注」卡已删',/title:'需要关注'/);
 // P2. 行动&打卡
 mustNot('action 页已无「今日」视图（键 today）',/\{key:'today',label:'今日',type:'actionToday'/);
 must('action 页「今日行动」视图',/\{key:'acttoday',label:'今日行动',type:'actToday',ds:'action'/);
-must('actTodayFilter 排除已关闭/暂停/父任务已完成',/function actTodayFilter\(r\)\{[\s\S]{0,400}if\(tk&&tk\.status==='已完成'\)return false;/);
+must('actTodayFilter 排除已关闭/暂停，不按父任务过滤',/function actTodayFilter\(r\)\{[\s\S]{0,300}if\(isClosed\(r\)\)return false;[\s\S]{0,100}if\(isPaused\(r\)\)return false;[\s\S]{0,80}return true;/);
+mustNot('actTodayFilter 不再排除父任务已完成',/function actTodayFilter\(r\)\{[\s\S]{0,300}tk&&tk\.status==='已完成'/);
 must('groupHTML 插入今日待打卡勾选区',/if\(view\.checkin\)h\+=checkinTodoHTML\(\);/);
 must('勾选即打卡（data-chk="checkin"）',/data-chk="checkin" data-id="'\+hb\.id\+'"[\s\S]{0,40}recordCreatable\('habitlog'\)/);
 must('onChange 拦截 checkin 走 checkinHabit',/if\(chk==='checkin'\)\{checkinHabit\(el\.getAttribute\('data-id'\)\);return\}/);
@@ -1586,8 +1587,8 @@ must('路径① setDone task 完成 → taskCompleteLink + 超限 toast',
 must('路径① setDone task 取消完成 → 清空 completedAt',
   /if\(ds==='task'\)\{[\s\S]{0,200}else r\.completedAt='';/);
 // 路径②：completeDue（今日到期任务）
-must('路径② completeDue task → status=已完成 + taskCompleteLink',
-  /if\(key==='task'\)\{var b=findById\(data\.dev\.tasks,id\);if\(b\)\{b\.status='已完成';over=taskCompleteLink\(b\)\}\}/);
+must('路径② completeDue task → 先过完成守卫，再 status=已完成 + taskCompleteLink',
+  /if\(key==='task'\)\{var b=findById\(data\.dev\.tasks,id\);if\(b\)\{if\(taskCompleteBlocked\(b\)\)return;b\.status='已完成';over=taskCompleteLink\(b\)\}\}/);
 // 路径③：看板 adv（task / level）
 must('路径③ 看板 adv task 推进到已完成 → taskCompleteLink',
   /if\(tn==='已完成'&&taskCompleteLink\(tk\)\)over=true/);
@@ -1751,7 +1752,7 @@ mustNot('viewDesc 无 nearLevel 描述（已随视图删除）',/\bnearLevel:'/)
   const b=fnBody('weekActionFilter');
   ok('weekActionFilter 函数体可截取',b.length>80,b.length);
   ok('weekActionFilter 排除已关闭/暂停（isClosed||isPaused）',/if\(isClosed\(r\)\|\|isPaused\(r\)\)return false;/.test(b));
-  ok('weekActionFilter 排除父任务已完成',/if\(tk&&tk\.status==='已完成'\)return false;/.test(b));
+  ok('weekActionFilter 排除父任务已完成',/if\(tk&&tk\.status==='已完成'\)return false;/.test(b)===false);
   ok('weekActionFilter 必须有 dueDate（无日期不进本周）',/return !!r\.dueDate\s*&&/.test(b));
   ok('weekActionFilter 下界 = weekStart()',/r\.dueDate>=weekStart\(\)/.test(b));
   ok('weekActionFilter 上界 = addDays(weekStart(),6)（含周日）',/r\.dueDate<=addDays\(weekStart\(\),6\)/.test(b));
