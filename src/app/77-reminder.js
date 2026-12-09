@@ -51,6 +51,27 @@ function reminderReady(now){
   now=now||new Date();
   return now.getHours()>=REMINDER_HOUR;
 }
+// W1：下一次 09:00（严格晚于 now；正好 09:00 时返回次日）。
+// 用本地日期构造，跨月/跨年交给 Date；不手算天数。
+function reminderNextAt(now){
+  now=now||new Date();
+  var t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),REMINDER_HOUR,0,0,0);
+  if(t.getTime()<=now.getTime())t.setDate(t.getDate()+1);
+  return t;
+}
+function reminderShouldFire(sum,state,now){
+  now=now||new Date();
+  if(!sum||!sum.total||!reminderReady(now))return false;
+  var day=ymd(now);
+  return (state?state.lastNotifiedDate:'')!==day;
+}
+// W1 的唯一调度计划：日期/候选/是否应触发/下一次时刻。
+// 原生层之后只需消费这个结果，不重复实现业务口径。
+function reminderPlan(doc,now,state){
+  now=now||new Date();
+  var day=ymd(now),sum=reminderSummary(doc,day);
+  return {day:day,summary:sum,shouldFire:reminderShouldFire(sum,state,now),nextAt:reminderNextAt(now)};
+}
 function reminderRequestSystemPermission(){
   if(!reminderSystemEnabled())return;
   try{
@@ -72,12 +93,13 @@ function reminderTestUI(){
   else toast('当前客户端不支持系统通知');
 }
 function reminderNotifySystem(){
-  if(!reminderEnabled()||!reminderSystemEnabled()||!reminderReady())return;
-  var today=todayStr(),sum=reminderSummary(data,today),st=reminderState();
-  if(!sum.total||st.lastNotifiedDate===today)return;
+  if(!reminderEnabled()||!reminderSystemEnabled())return;
+  var st=reminderState(),plan=reminderPlan(data,new Date(),st);
+  if(!plan.shouldFire)return;
+  var sum=plan.summary;
   var body='今天有 '+sum.total+' 个行动到期'+(sum.overdue?('，其中 '+sum.overdue+' 个已逾期'):'');
   if(!reminderSendSystem('行动提醒',body))return;
-  st.lastNotifiedDate=today;
+  st.lastNotifiedDate=plan.day;
   st.lastCount=sum.total;
   reminderSaveState(st);
 }
