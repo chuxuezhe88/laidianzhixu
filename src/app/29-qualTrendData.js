@@ -220,7 +220,7 @@ function linksSectionHTML(ds,r){
     var show=(open||g.rows.length<=4)?g.rows:g.rows.slice(0,3);
     h+='<div class="nt-list" style="margin-top:2px">';
     show.forEach(function(cr){
-      h+='<div class="nt-li" data-open="1" data-ds="'+g.ds+'" data-id="'+cr.id+'" style="padding:4px 2px">'
+      h+='<div class="nt-li" data-act="relopen" data-ds="'+g.ds+'" data-id="'+cr.id+'" style="padding:4px 2px;cursor:pointer">'
         +'<span class="t">'+esc(cut(recTitle(g.ds,cr),40))+'</span></div>';
     });
     h+='</div>';

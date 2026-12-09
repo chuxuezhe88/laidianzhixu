@@ -19,7 +19,7 @@ var BACKLINKS={
            {label:'任务',ds:'task',fk:'qualityId'},
            {label:'行动',ds:'action',fk:'qualityId'},
            {label:'收藏',ds:'collection',fk:'qualityId'}],
-  ending:[{label:'关联关卡',ds:'level',ids:'levelIds'},{label:'关联成就',ds:'achieve',ids:'achievementIds'}],
+  ending:[{label:'关联关卡',ds:'level',ids:'levelIds'}],
   // 注意：note/book 的 topicIds 是「子表持有的数组外键」，属 fk 模式（linkMatch 内部吃数组）；
   // 而 ending 的 levelIds 是「父表持有的数组」，才用 ids 模式。二者方向相反，勿混。
   // 【S1.6】创作侧三表接入主题。此前只有 note/book/watch，主题反链永远看不到创作侧。

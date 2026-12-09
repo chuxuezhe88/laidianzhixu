@@ -400,8 +400,8 @@ ending:{label:'结局',list:function(){return data.ending.items},fields:function
   // 【Notion 移植·第一批】优先级沿用任务优先级词表（用户 2026-10-12 确认）
   // 【v71·四象限】词表升级为 PRIO_OPTS
   {key:'priority',label:'优先级',type:'select',options:function(){return PRIO_OPTS}},
-  {key:'levelIds',label:'关联关卡',type:'tags',options:function(){return levelOpts()}},
-  {key:'achievementIds',label:'关联成就',type:'tags',options:function(){return achieveOpts()}},
+  {key:'levelIds',label:'关联关卡',type:'tags',selbox:true,options:function(){return levelOpts()}},
+  // v134：结局与成就互不关联（用户 2026-12-09 指定）；旧数据字段保留但不显示、不更新。
   // 门槛文案的分值引用 QUAL_WEIGHT（任务 10 / 关卡 100），不在 SCHEMA 里写死数字。
   {key:'qualityReqs',label:'属性门槛（任务'+QUAL_WEIGHT.task+' / 关卡'+QUAL_WEIGHT.level+'）',type:'reqs',options:function(){return qualityOpts()}},
   // 【Notion 移植·第一批】达成日期（次要日期，不进 DATE_F）
@@ -508,7 +508,7 @@ pomodoro:{label:'番茄钟',list:function(){return data.report.pomodoro},fields:
 //   ⚠️ 原记账四个数据集（ledger / account / billcat / entry）已随记账模块在 v94 整块删除；
 //      「金额存整数分（type:'money'）」的存储约定仍留在 cellHTML 的 money 分支（现无字段使用）。
 };
-// 注：ending 的 levelIds / achievementIds、book/note 的 topicIds 属「数组型外键」，由页面层统一走 linkMatch 处理，
+// 注：ending 的 levelIds、book/note 的 topicIds 属「数组型外键」，由页面层统一走 linkMatch 处理，
 // 不进 SCHEMA（单值 select 无法承载多值），故此处不列。
 // dsList 保持原始数组引用（写入路径 push/length 重排依赖这一点，**不可改成过滤后的新数组**）。
 // 墓碑过滤由 delRec 在删除时做「本地移除」保证；存活的记录里不会有墓碑，

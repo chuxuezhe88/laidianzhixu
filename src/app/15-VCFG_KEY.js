@@ -366,7 +366,7 @@ function seed(){
   // 结局双关联：levelIds（关联关卡）+ achievementIds（关联成就）+ qualityReqs（属性门槛）
   s.ending.items=[
     // 【第三批·复盘】enId 挂月报（演示 结局 → 月报 反向边）
-    {id:enId,name:'成为独立开发者',vision:'用作品换自由',year:2027,status:'进行中',levelIds:[relId],achievementIds:[ac1],qualityReqs:[],yearlyIds:[],note:''}];
+    {id:enId,name:'成为独立开发者',vision:'用作品换自由',year:2027,status:'进行中',levelIds:[relId],qualityReqs:[],yearlyIds:[],note:''}];
   // 成就：满足 condType + threshold 时由 evalAchieve 自动解锁
   s.achieve.items=[
     {id:ac1,name:'初次通关',desc:'通关 1 个关卡',condType:'关卡通关数',threshold:1,rarity:'普通',unlocked:false,unlockTime:''},

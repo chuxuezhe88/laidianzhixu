@@ -28,6 +28,8 @@ function dispatchAction(a,act){
   if(a==='quicknew')return newRecForDs(ds);
   if(a==='del')return delRec(ds,id);
   if(a==='open')return openRecord(ds,id);
+  // 【v134】详情「关联」里的任务/习惯等行：显式入口，避免依赖 data-open 冒泡
+  if(a==='relopen')return openRecord(ds,id);
   if(a==='rowexp'){
     // 【滴答一期】任务行展开/收起子行动（纯内存态；ui.expand 归键 '<ds>:<id>'）
     var ek=(act.getAttribute('data-ds')||'')+':'+id;

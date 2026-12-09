@@ -1890,7 +1890,7 @@ function seed(){
   // 结局双关联：levelIds（关联关卡）+ achievementIds（关联成就）+ qualityReqs（属性门槛）
   s.ending.items=[
     // 【第三批·复盘】enId 挂月报（演示 结局 → 月报 反向边）
-    {id:enId,name:'成为独立开发者',vision:'用作品换自由',year:2027,status:'进行中',levelIds:[relId],achievementIds:[ac1],qualityReqs:[],yearlyIds:[],note:''}];
+    {id:enId,name:'成为独立开发者',vision:'用作品换自由',year:2027,status:'进行中',levelIds:[relId],qualityReqs:[],yearlyIds:[],note:''}];
   // 成就：满足 condType + threshold 时由 evalAchieve 自动解锁
   s.achieve.items=[
     {id:ac1,name:'初次通关',desc:'通关 1 个关卡',condType:'关卡通关数',threshold:1,rarity:'普通',unlocked:false,unlockTime:''},
@@ -3130,8 +3130,8 @@ ending:{label:'结局',list:function(){return data.ending.items},fields:function
   // 【Notion 移植·第一批】优先级沿用任务优先级词表（用户 2026-10-12 确认）
   // 【v71·四象限】词表升级为 PRIO_OPTS
   {key:'priority',label:'优先级',type:'select',options:function(){return PRIO_OPTS}},
-  {key:'levelIds',label:'关联关卡',type:'tags',options:function(){return levelOpts()}},
-  {key:'achievementIds',label:'关联成就',type:'tags',options:function(){return achieveOpts()}},
+  {key:'levelIds',label:'关联关卡',type:'tags',selbox:true,options:function(){return levelOpts()}},
+  // v134：结局与成就互不关联（用户 2026-12-09 指定）；旧数据字段保留但不显示、不更新。
   // 门槛文案的分值引用 QUAL_WEIGHT（任务 10 / 关卡 100），不在 SCHEMA 里写死数字。
   {key:'qualityReqs',label:'属性门槛（任务'+QUAL_WEIGHT.task+' / 关卡'+QUAL_WEIGHT.level+'）',type:'reqs',options:function(){return qualityOpts()}},
   // 【Notion 移植·第一批】达成日期（次要日期，不进 DATE_F）
@@ -3238,7 +3238,7 @@ pomodoro:{label:'番茄钟',list:function(){return data.report.pomodoro},fields:
 //   ⚠️ 原记账四个数据集（ledger / account / billcat / entry）已随记账模块在 v94 整块删除；
 //      「金额存整数分（type:'money'）」的存储约定仍留在 cellHTML 的 money 分支（现无字段使用）。
 };
-// 注：ending 的 levelIds / achievementIds、book/note 的 topicIds 属「数组型外键」，由页面层统一走 linkMatch 处理，
+// 注：ending 的 levelIds、book/note 的 topicIds 属「数组型外键」，由页面层统一走 linkMatch 处理，
 // 不进 SCHEMA（单值 select 无法承载多值），故此处不列。
 // dsList 保持原始数组引用（写入路径 push/length 重排依赖这一点，**不可改成过滤后的新数组**）。
 // 墓碑过滤由 delRec 在删除时做「本地移除」保证；存活的记录里不会有墓碑，
@@ -3981,7 +3981,7 @@ var BACKLINKS={
            {label:'任务',ds:'task',fk:'qualityId'},
            {label:'行动',ds:'action',fk:'qualityId'},
            {label:'收藏',ds:'collection',fk:'qualityId'}],
-  ending:[{label:'关联关卡',ds:'level',ids:'levelIds'},{label:'关联成就',ds:'achieve',ids:'achievementIds'}],
+  ending:[{label:'关联关卡',ds:'level',ids:'levelIds'}],
   // 注意：note/book 的 topicIds 是「子表持有的数组外键」，属 fk 模式（linkMatch 内部吃数组）；
   // 而 ending 的 levelIds 是「父表持有的数组」，才用 ids 模式。二者方向相反，勿混。
   // 【S1.6】创作侧三表接入主题。此前只有 note/book/watch，主题反链永远看不到创作侧。
@@ -4688,7 +4688,7 @@ function linksSectionHTML(ds,r){
     var show=(open||g.rows.length<=4)?g.rows:g.rows.slice(0,3);
     h+='<div class="nt-list" style="margin-top:2px">';
     show.forEach(function(cr){
-      h+='<div class="nt-li" data-open="1" data-ds="'+g.ds+'" data-id="'+cr.id+'" style="padding:4px 2px">'
+      h+='<div class="nt-li" data-act="relopen" data-ds="'+g.ds+'" data-id="'+cr.id+'" style="padding:4px 2px;cursor:pointer">'
         +'<span class="t">'+esc(cut(recTitle(g.ds,cr),40))+'</span></div>';
     });
     h+='</div>';
@@ -9567,6 +9567,8 @@ function dispatchAction(a,act){
   if(a==='quicknew')return newRecForDs(ds);
   if(a==='del')return delRec(ds,id);
   if(a==='open')return openRecord(ds,id);
+  // 【v134】详情「关联」里的任务/习惯等行：显式入口，避免依赖 data-open 冒泡
+  if(a==='relopen')return openRecord(ds,id);
   if(a==='rowexp'){
     // 【滴答一期】任务行展开/收起子行动（纯内存态；ui.expand 归键 '<ds>:<id>'）
     var ek=(act.getAttribute('data-ds')||'')+':'+id;
