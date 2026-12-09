@@ -2886,10 +2886,10 @@ console.log('===== v71·D 设置页（左导航 + 6 个真生效的设置项）=
   // 【v96.3】SET_KEYS 收敛为 8 键（日期两项 + 默认值两项 + 番茄钟四项）
   ok('D6 setSetting 有键白名单（防止野键写进 settings）',
     /var SET_KEYS=\{/.test(s)&&['timeFmt','weekStartDay','defPrio','defDate',
-      'pomoFocus','pomoRest','pomoAutoRest','pomoAutoNext']
-      .every(function(k){return new RegExp('SET_KEYS=\\{[\\s\\S]{0,300}' + k + ':1').test(s)}));
+      'pomoFocus','pomoRest','pomoAutoRest','pomoAutoNext','reminderOn','reminderSystem']
+      .every(function(k){return new RegExp('SET_KEYS=\\{[\\s\\S]{0,500}' + k + ':1').test(s)}));
   ok('D6 setSetting 写值后 scheduleSave + refreshAll，且开关值转 0/1',
-    /data\.settings\[key\]=val;/.test(s)&&/if\(key==='pomoAutoRest'\|\|key==='pomoAutoNext'\)val=Number\(val\)\?1:0;/.test(s));
+    /data\.settings\[key\]=val;/.test(s)&&/if\(key==='pomoAutoRest'\|\|key==='pomoAutoNext'\|\|key==='reminderOn'\|\|key==='reminderSystem'\)val=Number\(val\)\?1:0;/.test(s));
   ok('[v98] D5 账户与安全必写 hint（邮箱验证码登录；没有密码/2FA/第三方登录/API 口令）',
     /本应用没有邮箱、密码、双重验证、第三方登录与 API 口令/.test(s)===false
     &&/登录只用邮箱验证码，其余不提供/.test(s));

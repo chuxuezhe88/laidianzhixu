@@ -940,12 +940,21 @@ select.npin{cursor:pointer}
   .home-tl-label{flex-basis:48px}
   .style-grid{grid-template-columns:1fr}
 }
-/* 760 以下再收一档：统计与时间线类别缩紧，给标题留出宽度 */
+/* —— v134 行动提醒条：只放在首页日条与捕获之间 —— */
+.home-reminder{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:9px 11px;border:1px solid var(--bd2);background:var(--surface);border-radius:6px;font-size:12px;line-height:1.5;color:var(--tx2)}
+.home-reminder-ic{display:inline-flex;color:var(--amber);flex:0 0 auto}
+.home-reminder-ic .ic{width:15px;height:15px}
+.home-reminder-t{min-width:0;flex:1}
+.home-reminder-t b{color:var(--tx);font-weight:600}
+.home-reminder-go{flex:0 0 auto;border:1px solid var(--bd2);background:transparent;color:var(--tx);border-radius:5px;padding:3px 8px;font-size:12px;cursor:pointer}
+.home-reminder-go:hover{background:var(--hover)}
+.home-reminder-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:transparent;color:var(--tx3);cursor:pointer;border-radius:4px}
+.home-reminder-x:hover{background:var(--hover);color:var(--tx)}
 @media(max-width:760px){
-  .home-day{gap:8px}
-  .home-figures{gap:14px}
-  .home-tl-label{flex-basis:44px}
+  .home-reminder{margin-top:10px;font-size:11px;gap:7px}
+  .home-reminder-go{padding:2px 7px}
 }
+
 </style>
 <!-- 防闪烁：首帧前同步应用外观偏好（唯一职责，无其它逻辑） -->
 <!-- 【v84】首帧同步应用颜色偏好：读 wb_xiren_theme_v1 → 归一化 → auto 时问系统 → 同时落 appearance+theme。
@@ -1069,7 +1078,7 @@ function prioShort(v){
 }
 // 应用版本号：此前版本号只活在注释里（对话里说 v70 而界面无从查证）。
 // 放在「关于」分区展示，也是排查「用户说的是哪一版」的唯一权威。
-var APP_VERSION='v133';
+var APP_VERSION='v134';
 // 产品名：用户看得见的名字只有一个来源，其余位置一律引用它。
 //   ⚠️ 静态首帧（<title> / 侧栏 DOM 字面量）引用不到常量，必须写死并靠 data.js 的一条
 //      「字面量 === APP_NAME」断言锁住 —— 否则改了常量 title 会永久停在旧名
@@ -1760,7 +1769,9 @@ var emptyData=function(){
     pomoFocus:45,          // 5..180
     pomoRest:10,           // 1..60
     pomoAutoRest:1,        // 1 | 0：番茄结束后自动开始休息
-    pomoAutoNext:1         // 1 | 0：休息结束后自动开始下一个番茄
+    pomoAutoNext:1,        // 1 | 0：休息结束后自动开始下一个番茄
+    reminderOn:'1',        // v134：首页行动提醒（应用内）
+    reminderSystem:'0'     // v134：系统通知；默认关闭，开启时才申请权限
   }};
   STRUCT.lists.forEach(function(k){o[k]=[]});
   Object.keys(STRUCT.groups).forEach(function(g){
@@ -7340,6 +7351,8 @@ var SET_TABS=[
   // 【v113】类型池从模块页收回，集中管理
   {key:'types',label:'类型选项',icon:'tag'},
   {key:'datetime',label:'日期与时间',icon:'clock'},
+  // 【v134】行动提醒
+  {key:'remind',label:'提醒',icon:'clock'},
   // 【v96】番茄钟的时长与自动衔接
   {key:'focus',label:'专注',icon:'timer'},
   {key:'over',label:'数据概览',icon:'chart'},
@@ -7415,7 +7428,27 @@ function setDateTimeHTML(){
   h+='</div></section>';
   return h;
 }
-// —— ③ 任务默认值（新建记录时预填什么）+ 选项池 ——
+// —— ②c 【v134】行动提醒 ——
+function setRemindHTML(){
+  var yn=[{value:'1',label:'开'},{value:'0',label:'关'}];
+  var h='<section class="sec-card" style="margin-bottom:16px">'
+    +'<div class="sec-head"><div class="sec-tx"><h3>行动提醒</h3><p>只提醒未完成、未放弃的行动；截止日当天 09:00 起汇总一次</p></div></div>'
+    +'<div class="sec-body">';
+  h+=setRowHTML('行动提醒',
+    setSelHTML('reminderOn',yn,data.settings.reminderOn),
+    '首页显示「今天 N 个行动到期」提醒条；关闭后不显示');
+  h+=setRowHTML('系统通知',
+    setSelHTML('reminderSystem',yn,data.settings.reminderSystem),
+    '应用运行时发送 Windows / Android 系统通知；关闭时只有应用内提醒');
+  h+=setRowHTML('提醒时间',
+    '<b>09:00</b>',
+    'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');
+  h+=setRowHTML('测试通知',
+    '<button class="nt-tb" data-act="remindertest" type="button" style="border:1px solid var(--bd2);padding:5px 12px">发送测试通知</button>',
+    '先开启系统通知；Windows / Android 应用运行时生效');
+  h+='</div></section>';
+  return h;
+}
 // 两个下拉都只作用于**新建**：改默认值不会动任何已有记录（否则就是「改设置毁历史」）。
 // —— ②b 【v96】专注（番茄钟）：时长 + 两条自动衔接 ——
 //   时长只影响「下一次开始」的计时长度；已经在跑的计时不受影响（改设置不撕毁当前这一轮）。
@@ -7720,6 +7753,7 @@ function settingsHTML(){
   h+='</nav><div class="set-body">';
   if(on==='account')h+=setAccountHTML();
   else if(on==='datetime')h+=setDateTimeHTML();
+  else if(on==='remind')h+=setRemindHTML();
   else if(on==='focus')h+=setFocusHTML();   // 【v96】番茄钟时长与自动衔接
   else if(on==='def')h+=setDefHTML();
   else if(on==='types')h+=typesSettingsHTML();
@@ -8248,6 +8282,7 @@ function homeDeskHTML(){
     +'<span class="home-fig"><b>'+sum.habitsDone+'/'+sum.habitsTotal+'</b><small>打卡</small></span>'
     +'<span class="home-fig"><b>'+sum.inbox+'</b><small>收集箱</small></span>'
     +'</div></header>';
+  h+=reminderBannerHTML();
   h+=capturePanelHTML();
   h+='<div class="home-main"><section class="home-panel home-now">'+homeNowHTML(now)+'</section>'
     +'<div class="home-side"><section class="home-panel home-timeline">'+homeTimelineHTML(timeline)+'</section>'
@@ -9542,6 +9577,10 @@ function dispatchAction(a,act){
     return;
   }
   if(a==='checkin')return checkinHabit(act.getAttribute('data-habit'));
+  // 【v134】首页行动提醒
+  if(a==='reminderopen')return reminderOpenUI();
+  if(a==='reminderdismiss')return reminderDismissUI();
+  if(a==='remindertest')return reminderTestUI();
   // 【v115】习惯月历：翻月 / 点日期补或取消打卡
   if(a==='focusgran'){ui.focusGran=act.getAttribute('data-v')||'day';refreshAll();return}
   if(a==='hbprev'||a==='hbnext'){
@@ -9861,11 +9900,13 @@ function onClick(e){
 //     不转会写出 '1'/'0'，虽能比较但会让导出的 JSON 出现同键两种类型。
 var SET_KEYS={timeFmt:1,weekStartDay:1,defPrio:1,defDate:1,
   // 【v96·番茄钟】时长与两条自动衔接开关
-  pomoFocus:1,pomoRest:1,pomoAutoRest:1,pomoAutoNext:1};
+  pomoFocus:1,pomoRest:1,pomoAutoRest:1,pomoAutoNext:1,
+  // 【v134】行动提醒
+  reminderOn:1,reminderSystem:1};
 function setSetting(key,v){
   if(!SET_KEYS[key])return;
   var val=(v==null?'':String(v));
-  if(key==='pomoAutoRest'||key==='pomoAutoNext')val=Number(val)?1:0;
+  if(key==='pomoAutoRest'||key==='pomoAutoNext'||key==='reminderOn'||key==='reminderSystem')val=Number(val)?1:0;
   if(key==='pomoFocus'||key==='pomoRest'){
     // 数值型：非法值不写入（保持原值），避免把计时器搞成 NaN
     var n=Math.round(Number(val));
@@ -9873,6 +9914,7 @@ function setSetting(key,v){
     val=n;
   }
   data.settings[key]=val;
+  if(key==='reminderSystem'&&val===1)reminderRequestSystemPermission();
   scheduleSave();
   refreshAll();
 }
@@ -11454,6 +11496,127 @@ function reviewDigestHTML(ds,r){
     +'<button class="nt-tb" data-act="rdfill" style="margin-left:auto;border:1px solid var(--bd2);padding:3px 10px">填入总结</button></div>'
     +sec('完成',d.done,'done')+sec('超时',d.late,'late')+sec('放弃',d.drop,'drop')+'</div>';
 }
+// ===== v134 行动提醒（MVP）=====
+// 只读派生：不改 dueDate、不新增行动字段。提醒窗口是截止日当天 09:00 起，
+// 当天只做一次汇总；应用关闭时错过，下次打开补提醒。
+var REMINDER_LS_KEY='wb_action_reminder_v1';
+var REMINDER_HOUR=9;
+
+function reminderParentClosed(doc,a){
+  if(!a||!a.taskId)return false;
+  var t=findById(((doc&&doc.dev&&doc.dev.tasks)||[]),a.taskId);
+  if(!t)return false;
+  return isGone(t)||isAbandoned(t)||t.status==='已完成';
+}
+function reminderCandidates(doc,today){
+  doc=doc||data;
+  var out=[];
+  ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){
+    if(!a||isGone(a)||isAbandoned(a))return;
+    if(a.status!=='待办'&&a.status!=='推进中')return;
+    if(!a.dueDate||a.dueDate>today)return;
+    if(reminderParentClosed(doc,a))return;
+    out.push(a);
+  });
+  out.sort(function(a,b){
+    var x=String(a.dueDate||''),y=String(b.dueDate||'');
+    if(x!==y)return x<y?-1:1;
+    return String(a.name||'').localeCompare(String(b.name||''));
+  });
+  return out;
+}
+function reminderSummary(doc,today){
+  var rows=reminderCandidates(doc,today);
+  var overdue=rows.filter(function(a){return a.dueDate<today}).length;
+  return {total:rows.length,overdue:overdue,dueToday:rows.length-overdue,rows:rows};
+}
+function reminderState(){
+  var s=null;
+  try{s=JSON.parse(lsGet(REMINDER_LS_KEY)||'null')}catch(e){s=null}
+  if(!s||typeof s!=='object')s={};
+  return {
+    lastNotifiedDate:typeof s.lastNotifiedDate==='string'?s.lastNotifiedDate:'',
+    dismissedDate:typeof s.dismissedDate==='string'?s.dismissedDate:'',
+    lastCount:Number(s.lastCount)||0
+  };
+}
+function reminderSaveState(s){
+  try{lsSet(REMINDER_LS_KEY,JSON.stringify(s))}catch(e){note('reminder.save')}
+}
+function reminderEnabled(){return String(data.settings&&data.settings.reminderOn||'0')==='1'}
+function reminderSystemEnabled(){return String(data.settings&&data.settings.reminderSystem||'0')==='1'}
+function reminderReady(now){
+  now=now||new Date();
+  return now.getHours()>=REMINDER_HOUR;
+}
+function reminderRequestSystemPermission(){
+  if(!reminderSystemEnabled())return;
+  try{
+    if(window.WBNotify&&typeof window.WBNotify.request==='function')window.WBNotify.request();
+  }catch(e){note('reminder.permission')}
+}
+function reminderSendSystem(title,body){
+  try{
+    if(window.WBNotify&&typeof window.WBNotify.notify==='function')return !!window.WBNotify.notify(title,body);
+    if(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function'){
+      window.__TAURI__.core.invoke('notify_action',{title:title,body:body}).catch(function(){note('reminder.notify')});
+      return true;
+    }
+  }catch(e){note('reminder.notify')}
+  return false;
+}
+function reminderTestUI(){
+  if(reminderSendSystem('行动提醒','这是一条测试通知'))toast('已发送测试通知');
+  else toast('当前客户端不支持系统通知');
+}
+function reminderNotifySystem(){
+  if(!reminderEnabled()||!reminderSystemEnabled()||!reminderReady())return;
+  var today=todayStr(),sum=reminderSummary(data,today),st=reminderState();
+  if(!sum.total||st.lastNotifiedDate===today)return;
+  var body='今天有 '+sum.total+' 个行动到期'+(sum.overdue?('，其中 '+sum.overdue+' 个已逾期'):'');
+  if(!reminderSendSystem('行动提醒',body))return;
+  st.lastNotifiedDate=today;
+  st.lastCount=sum.total;
+  reminderSaveState(st);
+}
+function reminderBannerHTML(){
+  if(!reminderEnabled()||!reminderReady())return '';
+  var today=todayStr(),sum=reminderSummary(data,today),st=reminderState();
+  if(!sum.total||st.dismissedDate===today)return '';
+  var extra=sum.overdue?(' · <b>'+sum.overdue+' 个已逾期</b>'):'';
+  return '<div class="home-reminder" data-reminder-day="'+esc(today)+'" role="status">'
+    +'<span class="home-reminder-ic">'+ic('clock')+'</span>'
+    +'<span class="home-reminder-t">今天 <b>'+sum.total+'</b> 个行动到期'+extra+'</span>'
+    +'<button class="home-reminder-go" data-act="reminderopen" type="button">查看</button>'
+    +'<button class="home-reminder-x" data-act="reminderdismiss" type="button" aria-label="关闭今天提醒">'+ic('close')+'</button>'
+    +'</div>';
+}
+var _reminderTimerBound=false;
+function reminderTick(){
+  if(!reminderEnabled()||!reminderReady())return;
+  reminderNotifySystem();
+  if(ui.page!=='home')return;
+  var today=todayStr(),sum=reminderSummary(data,today),st=reminderState();
+  if(!sum.total||st.dismissedDate===today)return;
+  var el=document.querySelector('.home-reminder');
+  if(el&&el.getAttribute('data-reminder-day')===today)return;
+  refreshAll();
+}
+function reminderBindTimer(){
+  if(_reminderTimerBound)return;
+  _reminderTimerBound=true;
+  setInterval(reminderTick,60000);
+}
+function reminderDismissUI(){
+  var today=todayStr(),st=reminderState();
+  st.dismissedDate=today;
+  reminderSaveState(st);
+  refreshAll();
+}
+function reminderOpenUI(){
+  setPage('action');
+  toast('已到行动页');
+}
 // ============================================================================
 /* QA-EXPOSE-ANCHOR */
 /* #if QA */
@@ -11537,6 +11700,8 @@ function boot(){
   PAGES.forEach(function(p){ui.tab[p.id]=p.views[0].key});
   syncAutoRun();                     // 【S2·云同步】开机自动拉取（全异步+静默，绝不阻塞启动）
   refreshAll();
+  reminderNotifySystem();
+  reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动
   // 【M1】首次迁移（浏览器数据搬进文件）→ 启动就落一次盘，别等用户改东西才写
   if(HOST.needFlush&&store.mode==='host')setTimeout(function(){scheduleSave()},0);
   widgetPublish('boot');             // 【v74】冷启动首帧就推一次；必须插在 tryReconnect 之前（qa 锚点 + 数据最终态见文档）

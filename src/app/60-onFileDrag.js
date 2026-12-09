@@ -49,6 +49,10 @@ function dispatchAction(a,act){
     return;
   }
   if(a==='checkin')return checkinHabit(act.getAttribute('data-habit'));
+  // 【v134】首页行动提醒
+  if(a==='reminderopen')return reminderOpenUI();
+  if(a==='reminderdismiss')return reminderDismissUI();
+  if(a==='remindertest')return reminderTestUI();
   // 【v115】习惯月历：翻月 / 点日期补或取消打卡
   if(a==='focusgran'){ui.focusGran=act.getAttribute('data-v')||'day';refreshAll();return}
   if(a==='hbprev'||a==='hbnext'){

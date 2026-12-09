@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 use tauri::Manager;
+use tauri_plugin_notification::NotificationExt;
 
 /// 数据文件信息（页面用它显示「数据文件：…」并判断是否需要迁移）。
 #[derive(Serialize, Clone)]
@@ -285,6 +286,17 @@ fn save_text(app: tauri::AppHandle, name: String, content: String) -> Result<Str
     Ok(target.to_string_lossy().to_string())
 }
 
+/// v134 行动提醒：只发一条系统通知；不负责调度，页面在应用运行时调用。
+#[tauri::command]
+fn notify_action(app: tauri::AppHandle, title: String, body: String) -> Result<(), String> {
+    app.notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show()
+        .map_err(|e| format!("系统通知失败：{e}"))
+}
+
 /// 打开某个文件所在位置（导出后「打开所在文件夹」用）。
 #[tauri::command]
 fn reveal_path(path: String) -> Result<(), String> {
@@ -386,13 +398,15 @@ mod tests {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
             doc_info,
             doc_read,
             doc_write,
             open_url,
             save_text,
-            reveal_path
+            reveal_path,
+            notify_action
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

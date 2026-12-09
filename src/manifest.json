@@ -97,7 +97,8 @@
     "src/app/74-part.js",
     "src/app/75-wstr.js",
     "src/app/76-part.js",
-    "src/app/77-qaOn.js",
+    "src/app/77-reminder.js",
+    "src/app/78-qaOn.js",
     "src/shell/04-tail.html"
   ]
 }

@@ -14,6 +14,8 @@ var SET_TABS=[
   // 【v113】类型池从模块页收回，集中管理
   {key:'types',label:'类型选项',icon:'tag'},
   {key:'datetime',label:'日期与时间',icon:'clock'},
+  // 【v134】行动提醒
+  {key:'remind',label:'提醒',icon:'clock'},
   // 【v96】番茄钟的时长与自动衔接
   {key:'focus',label:'专注',icon:'timer'},
   {key:'over',label:'数据概览',icon:'chart'},
@@ -89,7 +91,27 @@ function setDateTimeHTML(){
   h+='</div></section>';
   return h;
 }
-// —— ③ 任务默认值（新建记录时预填什么）+ 选项池 ——
+// —— ②c 【v134】行动提醒 ——
+function setRemindHTML(){
+  var yn=[{value:'1',label:'开'},{value:'0',label:'关'}];
+  var h='<section class="sec-card" style="margin-bottom:16px">'
+    +'<div class="sec-head"><div class="sec-tx"><h3>行动提醒</h3><p>只提醒未完成、未放弃的行动；截止日当天 09:00 起汇总一次</p></div></div>'
+    +'<div class="sec-body">';
+  h+=setRowHTML('行动提醒',
+    setSelHTML('reminderOn',yn,data.settings.reminderOn),
+    '首页显示「今天 N 个行动到期」提醒条；关闭后不显示');
+  h+=setRowHTML('系统通知',
+    setSelHTML('reminderSystem',yn,data.settings.reminderSystem),
+    '应用运行时发送 Windows / Android 系统通知；关闭时只有应用内提醒');
+  h+=setRowHTML('提醒时间',
+    '<b>09:00</b>',
+    'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');
+  h+=setRowHTML('测试通知',
+    '<button class="nt-tb" data-act="remindertest" type="button" style="border:1px solid var(--bd2);padding:5px 12px">发送测试通知</button>',
+    '先开启系统通知；Windows / Android 应用运行时生效');
+  h+='</div></section>';
+  return h;
+}
 // 两个下拉都只作用于**新建**：改默认值不会动任何已有记录（否则就是「改设置毁历史」）。
 // —— ②b 【v96】专注（番茄钟）：时长 + 两条自动衔接 ——
 //   时长只影响「下一次开始」的计时长度；已经在跑的计时不受影响（改设置不撕毁当前这一轮）。
@@ -394,6 +416,7 @@ function settingsHTML(){
   h+='</nav><div class="set-body">';
   if(on==='account')h+=setAccountHTML();
   else if(on==='datetime')h+=setDateTimeHTML();
+  else if(on==='remind')h+=setRemindHTML();
   else if(on==='focus')h+=setFocusHTML();   // 【v96】番茄钟时长与自动衔接
   else if(on==='def')h+=setDefHTML();
   else if(on==='types')h+=typesSettingsHTML();

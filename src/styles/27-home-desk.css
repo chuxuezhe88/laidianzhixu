@@ -228,9 +228,18 @@
   .home-tl-label{flex-basis:48px}
   .style-grid{grid-template-columns:1fr}
 }
-/* 760 以下再收一档：统计与时间线类别缩紧，给标题留出宽度 */
+/* —— v134 行动提醒条：只放在首页日条与捕获之间 —— */
+.home-reminder{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:9px 11px;border:1px solid var(--bd2);background:var(--surface);border-radius:6px;font-size:12px;line-height:1.5;color:var(--tx2)}
+.home-reminder-ic{display:inline-flex;color:var(--amber);flex:0 0 auto}
+.home-reminder-ic .ic{width:15px;height:15px}
+.home-reminder-t{min-width:0;flex:1}
+.home-reminder-t b{color:var(--tx);font-weight:600}
+.home-reminder-go{flex:0 0 auto;border:1px solid var(--bd2);background:transparent;color:var(--tx);border-radius:5px;padding:3px 8px;font-size:12px;cursor:pointer}
+.home-reminder-go:hover{background:var(--hover)}
+.home-reminder-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:transparent;color:var(--tx3);cursor:pointer;border-radius:4px}
+.home-reminder-x:hover{background:var(--hover);color:var(--tx)}
 @media(max-width:760px){
-  .home-day{gap:8px}
-  .home-figures{gap:14px}
-  .home-tl-label{flex-basis:44px}
+  .home-reminder{margin-top:10px;font-size:11px;gap:7px}
+  .home-reminder-go{padding:2px 7px}
 }
+

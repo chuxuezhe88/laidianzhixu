@@ -240,6 +240,7 @@ function homeDeskHTML(){
     +'<span class="home-fig"><b>'+sum.habitsDone+'/'+sum.habitsTotal+'</b><small>打卡</small></span>'
     +'<span class="home-fig"><b>'+sum.inbox+'</b><small>收集箱</small></span>'
     +'</div></header>';
+  h+=reminderBannerHTML();
   h+=capturePanelHTML();
   h+='<div class="home-main"><section class="home-panel home-now">'+homeNowHTML(now)+'</section>'
     +'<div class="home-side"><section class="home-panel home-timeline">'+homeTimelineHTML(timeline)+'</section>'

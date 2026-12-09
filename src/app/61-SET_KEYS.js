@@ -1,10 +1,12 @@
 var SET_KEYS={timeFmt:1,weekStartDay:1,defPrio:1,defDate:1,
   // 【v96·番茄钟】时长与两条自动衔接开关
-  pomoFocus:1,pomoRest:1,pomoAutoRest:1,pomoAutoNext:1};
+  pomoFocus:1,pomoRest:1,pomoAutoRest:1,pomoAutoNext:1,
+  // 【v134】行动提醒
+  reminderOn:1,reminderSystem:1};
 function setSetting(key,v){
   if(!SET_KEYS[key])return;
   var val=(v==null?'':String(v));
-  if(key==='pomoAutoRest'||key==='pomoAutoNext')val=Number(val)?1:0;
+  if(key==='pomoAutoRest'||key==='pomoAutoNext'||key==='reminderOn'||key==='reminderSystem')val=Number(val)?1:0;
   if(key==='pomoFocus'||key==='pomoRest'){
     // 数值型：非法值不写入（保持原值），避免把计时器搞成 NaN
     var n=Math.round(Number(val));
@@ -12,6 +14,7 @@ function setSetting(key,v){
     val=n;
   }
   data.settings[key]=val;
+  if(key==='reminderSystem'&&val===1)reminderRequestSystemPermission();
   scheduleSave();
   refreshAll();
 }

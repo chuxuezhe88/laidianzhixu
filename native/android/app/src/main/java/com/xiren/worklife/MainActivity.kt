@@ -1,13 +1,21 @@
 package com.xiren.worklife
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -57,6 +65,9 @@ class MainActivity : Activity() {
         private const val RETRY_DELAY_MS = 400L
         private const val REQ_PICK_JSON = 7301
         private const val REQ_SAVE_JSON = 7302
+        private const val REQ_NOTIFY = 7303
+        private const val NOTIFY_CHANNEL = "action_reminders"
+        private const val NOTIFY_ID = 7304
         private val CALLBACK_ID = Regex("^[A-Za-z_$][A-Za-z0-9_$]{0,63}$")
     }
 
@@ -91,6 +102,7 @@ class MainActivity : Activity() {
 
         // 顺序不能换：先注入桥，再挂 client，最后才 loadUrl
         webView.addJavascriptInterface(WidgetBridge(this, this), BRIDGE_NAME)
+        webView.addJavascriptInterface(NotifyBridge(), "WBNotify")
         webView.webViewClient = createClient()
         if (BuildConfig.DEBUG) {
             // 把页面 console 的输出转到 Logcat。白屏时不必连 chrome://inspect 就知道原因：
@@ -353,10 +365,64 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * v134 行动提醒桥：只做两件事 —— 请求通知权限、发一条本地通知。
+     * 不调度后台任务；应用关闭时不会触发。
+     */
+    private inner class NotifyBridge {
+        @JavascriptInterface
+        fun request() {
+            runOnUiThread {
+                ensureNotifyChannel()
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFY)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun notify(title: String, body: String): Boolean {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return false
+            }
+            ensureNotifyChannel()
+            val intent = Intent(this@MainActivity, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            val pi = PendingIntent.getActivity(
+                this@MainActivity, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val n = Notification.Builder(this@MainActivity, NOTIFY_CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build()
+            getSystemService(NotificationManager::class.java).notify(NOTIFY_ID, n)
+            return true
+        }
+
+        private fun ensureNotifyChannel() {
+            if (Build.VERSION.SDK_INT < 26) return
+            val mgr = getSystemService(NotificationManager::class.java)
+            if (mgr.getNotificationChannel(NOTIFY_CHANNEL) == null) {
+                mgr.createNotificationChannel(
+                    NotificationChannel(NOTIFY_CHANNEL, "行动提醒", NotificationManager.IMPORTANCE_DEFAULT)
+                )
+            }
+        }
+    }
+
     override fun onDestroy() {
         try {
             if (::webView.isInitialized) {
                 webView.removeJavascriptInterface(BRIDGE_NAME)
+                webView.removeJavascriptInterface("WBNotify")
                 (webView.parent as? ViewGroup)?.removeView(webView)
                 webView.loadUrl("about:blank")
                 webView.destroy()

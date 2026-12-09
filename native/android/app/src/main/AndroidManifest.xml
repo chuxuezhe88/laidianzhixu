@@ -10,6 +10,8 @@
       其它权限一律不申请：不做通知、不做后台服务。
     -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- v134 行动提醒：仅前台应用运行时发本地通知，不建后台服务 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="false"

@@ -245,7 +245,9 @@ var emptyData=function(){
     pomoFocus:45,          // 5..180
     pomoRest:10,           // 1..60
     pomoAutoRest:1,        // 1 | 0：番茄结束后自动开始休息
-    pomoAutoNext:1         // 1 | 0：休息结束后自动开始下一个番茄
+    pomoAutoNext:1,        // 1 | 0：休息结束后自动开始下一个番茄
+    reminderOn:'1',        // v134：首页行动提醒（应用内）
+    reminderSystem:'0'     // v134：系统通知；默认关闭，开启时才申请权限
   }};
   STRUCT.lists.forEach(function(k){o[k]=[]});
   Object.keys(STRUCT.groups).forEach(function(g){

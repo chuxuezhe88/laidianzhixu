@@ -81,6 +81,8 @@ function boot(){
   PAGES.forEach(function(p){ui.tab[p.id]=p.views[0].key});
   syncAutoRun();                     // 【S2·云同步】开机自动拉取（全异步+静默，绝不阻塞启动）
   refreshAll();
+  reminderNotifySystem();
+  reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动
   // 【M1】首次迁移（浏览器数据搬进文件）→ 启动就落一次盘，别等用户改东西才写
   if(HOST.needFlush&&store.mode==='host')setTimeout(function(){scheduleSave()},0);
   widgetPublish('boot');             // 【v74】冷启动首帧就推一次；必须插在 tryReconnect 之前（qa 锚点 + 数据最终态见文档）
