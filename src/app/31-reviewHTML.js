@@ -1,5 +1,34 @@
 // ============================================================================
 
+// 【v134】复盘提醒：父任务仍在进行中，但已经没有未完成行动（全部完成/放弃，或还没有行动）。
+// 这不是「任务逾期」，而是「任务该收口或该补下一步」。
+function reviewStaleParentTasks(doc){
+  doc=doc||data;
+  var out=[];
+  liveRows((doc.dev&&doc.dev.tasks)||[]).forEach(function(t){
+    if(!t||isGone(t)||isAbandoned(t))return;
+    if(t.status!=='进行中'&&t.status!=='推进中')return;
+    var kids=liveRows((doc.dev&&doc.dev.actions)||[]).filter(function(a){return a&&a.taskId===t.id});
+    var open=kids.filter(function(a){return !isClosed(a)});
+    if(open.length)return;
+    out.push({task:t,actions:kids.length,done:kids.length});
+  });
+  return out;
+}
+function reviewStaleReminderHTML(){
+  var rows=reviewStaleParentTasks(data);
+  if(!rows.length)return '';
+  var h='<div class="rv-reminder"><div class="rv-reminder-h">'+ic('chart')+'<b>复盘提醒 · '+rows.length+' 个任务待收口</b></div>'
+    +'<div class="rv-reminder-sub">这些任务仍在进行中，但已没有未完成行动。完成它们，或补一个下一步行动。</div>';
+  rows.slice(0,6).forEach(function(x){
+    h+='<button class="rv-reminder-item" data-act="relopen" data-ds="task" data-id="'+esc(x.task.id)+'" type="button">'
+      +'<span class="t">'+esc(cut(x.task.title||'未命名',40))+'</span>'
+      +'<span class="m">'+(x.actions?('行动 '+x.actions+' / '+x.actions):'没有行动')+'</span>'+ic('chev')+'</button>';
+  });
+  if(rows.length>6)h+='<div class="rv-reminder-more">还有 '+(rows.length-6)+' 个，去任务页查看</div>';
+  return h+'</div>';
+}
+
 // 校准区：全链总览（只读）
 function reviewHTML(){
   var lv=data.level.items,en=data.ending.items;

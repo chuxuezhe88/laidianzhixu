@@ -676,9 +676,19 @@ select.npin{cursor:pointer}
 .hb-stat .k{font-size:11px;color:var(--tx3)}
 .hb-stat .v{font-size:18px;font-weight:600;color:var(--tx);margin-top:2px}
 .hb-stat .v small{font-size:11px;font-weight:400;color:var(--tx3);margin-left:3px}
-/* v134 习惯目标摘要：把频率/每次目标/累计次数/截止日翻成一句话 */
-.hb-goal{display:flex;align-items:flex-start;gap:7px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--bd2);border-radius:7px;background:var(--bg2);font-size:12px;line-height:1.6;color:var(--tx2)}
+/* v134 习惯目标摘要：把频率/每次目标/累计次数/截止日翻成一句话 */.hb-goal{display:flex;align-items:flex-start;gap:7px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--bd2);border-radius:7px;background:var(--bg2);font-size:12px;line-height:1.6;color:var(--tx2)}
 .hb-goal .ic{width:14px;height:14px;flex:0 0 auto;color:var(--blue);margin-top:2px}
+/* v134 复盘提醒：进行中但没有未完成行动的任务 */
+.rv-reminder{border:1px solid var(--amber);border-radius:8px;background:var(--amberbg);padding:10px 12px;margin:0 0 12px}
+.rv-reminder-h{display:flex;align-items:center;gap:6px;color:var(--amber);font-size:12px}
+.rv-reminder-h .ic{width:14px;height:14px}
+.rv-reminder-sub{color:var(--tx2);font-size:11px;line-height:1.6;margin:4px 0 7px}
+.rv-reminder-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--tx);padding:3px 0;cursor:pointer;text-align:left;font:inherit;font-size:12px}
+.rv-reminder-item:hover{color:var(--blue)}
+.rv-reminder-item .t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-reminder-item .m{color:var(--tx3);font-size:11px;white-space:nowrap}
+.rv-reminder-item .ic{width:13px;height:13px;color:var(--tx3)}
+.rv-reminder-more{font-size:11px;color:var(--tx3);margin-top:4px}
 @media (max-width:720px){
   .hb-row{gap:8px}
   .hb-week{display:none}
@@ -4818,6 +4828,35 @@ function statusPill(opts,val){
 // 【一期·1.7】新增视图渲染器（都是通用引擎的消费方）
 // ============================================================================
 
+// 【v134】复盘提醒：父任务仍在进行中，但已经没有未完成行动（全部完成/放弃，或还没有行动）。
+// 这不是「任务逾期」，而是「任务该收口或该补下一步」。
+function reviewStaleParentTasks(doc){
+  doc=doc||data;
+  var out=[];
+  liveRows((doc.dev&&doc.dev.tasks)||[]).forEach(function(t){
+    if(!t||isGone(t)||isAbandoned(t))return;
+    if(t.status!=='进行中'&&t.status!=='推进中')return;
+    var kids=liveRows((doc.dev&&doc.dev.actions)||[]).filter(function(a){return a&&a.taskId===t.id});
+    var open=kids.filter(function(a){return !isClosed(a)});
+    if(open.length)return;
+    out.push({task:t,actions:kids.length,done:kids.length});
+  });
+  return out;
+}
+function reviewStaleReminderHTML(){
+  var rows=reviewStaleParentTasks(data);
+  if(!rows.length)return '';
+  var h='<div class="rv-reminder"><div class="rv-reminder-h">'+ic('chart')+'<b>复盘提醒 · '+rows.length+' 个任务待收口</b></div>'
+    +'<div class="rv-reminder-sub">这些任务仍在进行中，但已没有未完成行动。完成它们，或补一个下一步行动。</div>';
+  rows.slice(0,6).forEach(function(x){
+    h+='<button class="rv-reminder-item" data-act="relopen" data-ds="task" data-id="'+esc(x.task.id)+'" type="button">'
+      +'<span class="t">'+esc(cut(x.task.title||'未命名',40))+'</span>'
+      +'<span class="m">'+(x.actions?('行动 '+x.actions+' / '+x.actions):'没有行动')+'</span>'+ic('chev')+'</button>';
+  });
+  if(rows.length>6)h+='<div class="rv-reminder-more">还有 '+(rows.length-6)+' 个，去任务页查看</div>';
+  return h+'</div>';
+}
+
 // 校准区：全链总览（只读）
 function reviewHTML(){
   var lv=data.level.items,en=data.ending.items;
@@ -8817,6 +8856,7 @@ function bodyHTML(p,v){
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
   h+=overviewStripHTML(p);
+  if(p.id==='report')h+=reviewStaleReminderHTML();
   var main;
   if(p.id==='home'&&v.type==='actToday'&&!rowsOf(v).length){
     // 首页的「今日行动」清空后不再留一张大空卡；文案仍走统一 emptyText（筛选/搜索提示不丢）。

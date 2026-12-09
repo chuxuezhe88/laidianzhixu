@@ -251,6 +251,7 @@ function bodyHTML(p,v){
   // 【v101】概览从右侧窄栏搬到页面主区上方（横排自动换行）。理由：侧栏 320px 被一张只读聚合卡占满，
   //   正文表格反而被挤窄；而概览只需要一行高度。
   h+=overviewStripHTML(p);
+  if(p.id==='report')h+=reviewStaleReminderHTML();
   var main;
   if(p.id==='home'&&v.type==='actToday'&&!rowsOf(v).length){
     // 首页的「今日行动」清空后不再留一张大空卡；文案仍走统一 emptyText（筛选/搜索提示不丢）。
