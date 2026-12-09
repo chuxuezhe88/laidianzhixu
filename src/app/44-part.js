@@ -106,6 +106,13 @@ function habitCalendarHTML(hb){
   h+='</div><div class="hb-callegend"><span><i class="dot on"></i>已完成</span><span><i class="dot due"></i>应做</span><span><i class="dot off"></i>非应做</span></div></div>';
   return h;
 }
+function habitGoalSummaryHTML(hb){
+  var bits=[habitFreqText(hb)||'按频率打卡'];
+  if(hb.target)bits.push('每次 '+hb.target+(hb.unit?' '+hb.unit:''));
+  if(hb.targetCount)bits.push('累计 '+hb.targetCount+' 次后自动完成');
+  if(hb.endDate)bits.push('目标截止日 '+hb.endDate);
+  return '<div class="hb-goal">'+ic('check')+'<span>'+esc(bits.join('；'))+'</span></div>';
+}
 function habitModalBody(hb){
   var t=todayStr(),done=hasLogToday(hb.id),due=habitDueOn(hb,t);
   var h='<div class="hb-mhead">'
@@ -116,7 +123,10 @@ function habitModalBody(hb){
         :'<span class="muted">'+(habitFreqInfo(hb).kind==='weeklyN'?'本周已完成':'今天不用打卡')+'</span>'))+'</div></div>';
   h+=habitCalendarHTML(hb);
   h+=habitStatsHTML(hb);
-  h+=baseSectionHTML('habit',hb,{title:'习惯设置',fields:['status','freq','freqDays','freqN','freqWeekN','levelId','startDate','endDate','targetCount','target','unit','note']});
+  h+=baseSectionHTML('habit',hb,{title:'频率与时间',fields:['freq','freqDays','freqN','freqWeekN','startDate','endDate']});
+  h+=baseSectionHTML('habit',hb,{title:'打卡目标',fields:['target','unit','targetCount']});
+  h+=habitGoalSummaryHTML(hb);
+  h+=baseSectionHTML('habit',hb,{title:'所属与状态',fields:['levelId','status','note']});
   if(BACKLINKS.habit&&BACKLINKS.habit.length)h+=linksSectionHTML('habit',hb);
   h+=sysMetaHTML('habit',hb);
   return mobileReadonlyBanner('habit')+h;

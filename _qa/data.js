@@ -435,7 +435,7 @@ ok('R1 纯 ES5 0/0/0/0',
    let:(s.match(/\blet /g)||[]).length,backtick:(s.match(/`/g)||[]).length});
 ok('R2 零外链',(s.match(/(src|href)\s*=\s*["']https?:/gi)||[]).length===0);
 const fc=(s.match(/fields:\[/g)||[]).length;
-ok('R5 弹窗白名单仍为 2 处',fc===2,'实际 '+fc);
+ok('R5 弹窗白名单仍为 4 处（level/task + habit 分组 2）',fc===4,'实际 '+fc);
 must('R5 level 白名单仍含 qualityId',/fields:\['name','status','priority','kind','startDate','targetDate','endingId','qualityId','note','achievedAt','monthlyIds'\]/);
 must('R3 STRUCT 单一来源',/var STRUCT=\{/);
 must('R4 派生值不落盘（无底分：qualValue = qualRaw）',/function qualValue\(q\)\{return qualRaw\(q\?q\.id:''\)\}/);

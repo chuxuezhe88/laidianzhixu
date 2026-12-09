@@ -375,10 +375,10 @@ habit:{label:'习惯',list:function(){return data.habit.defs},fields:function(){
   {key:'levelId',label:'所属关卡',type:'select',options:function(){return levelOpts()}},
   {key:'startDate',label:'开始日',type:'date',noDue:true},
   // v134：习惯可以设截止日期或累计截止次数；只有状态=已完成才计入关卡进度。
-  {key:'endDate',label:'截止日期',type:'date'},
-  {key:'targetCount',label:'截止次数',type:'number',placeholder:'如 30（累计打卡达到 30 次）'},
-  {key:'target',label:'目标值',type:'number'},
-  {key:'unit',label:'单位',placeholder:'如 克 / 次 / 分钟'},
+  {key:'endDate',label:'目标截止日',type:'date'},
+  {key:'targetCount',label:'累计打卡次数',type:'number',placeholder:'如 30（累计达到 30 次）'},
+  {key:'target',label:'每次目标值',type:'number'},
+  {key:'unit',label:'每次单位',placeholder:'如 克 / 次 / 分钟'},
   {key:'note',label:'备注',type:'textarea'}]}},
 habitlog:{label:'打卡',list:function(){return data.habit.logs},fields:function(){return[
   {key:'habitId',label:'所属习惯',type:'select',options:function(){return habitOpts()}},
