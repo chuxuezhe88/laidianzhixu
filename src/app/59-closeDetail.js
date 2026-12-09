@@ -245,6 +245,7 @@ function refreshAll(){
   $('#appAvatar').textContent=(data.settings.name||APP_NAME).slice(0,1);
   // 面板先于弹窗渲染：renderDetail 可能在"窄屏回落"时把状态转成弹窗，renderModal 同帧接住。
   renderSide();renderTop();renderPage();renderDetail();renderModal();statusUI();
+  reminderRefreshNativeStatus();
 }
 // 【D3 · 2026-11-18】局部重绘：跳过侧栏与顶栏，只重绘正文 / 详情 / 弹窗 + 状态徽标。
 //   用途：高频、且**不会改变导航结构或标题**的交互（勾选完成态是第一例）。

@@ -480,6 +480,7 @@ pub fn run() {
             save_text,
             reveal_path,
             notify_action,
+            get_autostart,
             set_autostart,
             set_background_mode
         ])
@@ -501,6 +502,13 @@ fn set_background_mode(state: tauri::State<BackgroundState>, enabled: bool) {
 }
 
 /// v135：Windows 开机启动开关。状态由系统持久化，页面只负责写开/关。
+/// v135：Windows 开机启动开关。状态由系统持久化，页面只负责写开/关。
+#[tauri::command]
+fn get_autostart(app: tauri::AppHandle) -> Result<bool, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    app.autolaunch().is_enabled().map_err(|e| format!("读取开机启动失败：{e}"))
+}
+
 #[tauri::command]
 fn set_autostart(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
     use tauri_plugin_autostart::ManagerExt;

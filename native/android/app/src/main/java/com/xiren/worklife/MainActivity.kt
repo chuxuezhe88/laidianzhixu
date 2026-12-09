@@ -422,6 +422,21 @@ class MainActivity : Activity() {
             runOnUiThread { ReminderAlarm.requestExact(this@MainActivity) }
         }
 
+        @JavascriptInterface
+        fun status(): String {
+            val notification = if (Build.VERSION.SDK_INT >= 33) {
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            } else true
+            val exact = if (Build.VERSION.SDK_INT >= 31) {
+                try {
+                    (getSystemService(ALARM_SERVICE) as? android.app.AlarmManager)?.canScheduleExactAlarms() ?: false
+                } catch (_: Throwable) {
+                    false
+                }
+            } else true
+            return JSONObject().put("notification", notification).put("exact", exact).toString()
+        }
+
         private fun ensureNotifyChannel() {
             if (Build.VERSION.SDK_INT < 26) return
             val mgr = getSystemService(NotificationManager::class.java)

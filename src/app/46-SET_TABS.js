@@ -109,6 +109,10 @@ function setRemindHTML(){
   h+=setRowHTML('开机启动',
     setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
     '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');
+  h+=setRowHTML('当前状态',
+    '<span id="reminderNativeStatus" class="hint">检查中…</span>'
+      +'<button class="nt-tb" data-act="reminderstatus" type="button" style="margin-left:8px;border:1px solid var(--bd2);padding:3px 8px">刷新</button>',
+    'Android：通知/精确闹钟权限；Windows：托盘与开机启动状态');
   h+=setRowHTML('提醒时间',
     '<b>09:00</b>',
     'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');

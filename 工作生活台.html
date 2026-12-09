@@ -7541,6 +7541,10 @@ function setRemindHTML(){
   h+=setRowHTML('开机启动',
     setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
     '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');
+  h+=setRowHTML('当前状态',
+    '<span id="reminderNativeStatus" class="hint">检查中…</span>'
+      +'<button class="nt-tb" data-act="reminderstatus" type="button" style="margin-left:8px;border:1px solid var(--bd2);padding:3px 8px">刷新</button>',
+    'Android：通知/精确闹钟权限；Windows：托盘与开机启动状态');
   h+=setRowHTML('提醒时间',
     '<b>09:00</b>',
     'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');
@@ -9621,6 +9625,7 @@ function refreshAll(){
   $('#appAvatar').textContent=(data.settings.name||APP_NAME).slice(0,1);
   // 面板先于弹窗渲染：renderDetail 可能在"窄屏回落"时把状态转成弹窗，renderModal 同帧接住。
   renderSide();renderTop();renderPage();renderDetail();renderModal();statusUI();
+  reminderRefreshNativeStatus();
 }
 // 【D3 · 2026-11-18】局部重绘：跳过侧栏与顶栏，只重绘正文 / 详情 / 弹窗 + 状态徽标。
 //   用途：高频、且**不会改变导航结构或标题**的交互（勾选完成态是第一例）。
@@ -9705,6 +9710,7 @@ function dispatchAction(a,act){
   if(a==='reminderopen')return reminderOpenUI();
   if(a==='reminderdismiss')return reminderDismissUI();
   if(a==='remindertest')return reminderTestUI();
+  if(a==='reminderstatus'){reminderRefreshNativeStatus();return}
   // 【v115】习惯月历：翻月 / 点日期补或取消打卡
   if(a==='focusgran'){ui.focusGran=act.getAttribute('data-v')||'day';refreshAll();return}
   if(a==='hbprev'||a==='hbnext'){
@@ -11732,6 +11738,26 @@ function reminderBindNativeEvents(){
       });
     }
   }catch(e){note('reminder.events')}
+}
+function reminderRefreshNativeStatus(){
+  var el=document.getElementById('reminderNativeStatus');
+  if(!el)return;
+  try{
+    if(window.WBNotify&&typeof window.WBNotify.status==='function'){
+      var s=JSON.parse(window.WBNotify.status()||'{}');
+      el.textContent='Android · 通知 '+(s.notification?'已授权':'未授权')
+        +' · 精确闹钟 '+(s.exact?'已授权':'未授权/窗口降级');
+      return;
+    }
+    if(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function'){
+      var bg=reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled();
+      window.__TAURI__.core.invoke('get_autostart').then(function(on){
+        el.textContent='Windows · 托盘 '+(bg?'已启用':'未启用')+' · 开机启动 '+(on?'已开启':'关闭');
+      }).catch(function(){el.textContent='Windows · 状态读取失败'});
+      return;
+    }
+    el.textContent='浏览器 · 仅应用内提醒';
+  }catch(e){el.textContent='状态读取失败'}
 }
 function reminderReady(now){
   now=now||new Date();

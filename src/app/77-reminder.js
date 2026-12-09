@@ -107,6 +107,26 @@ function reminderBindNativeEvents(){
     }
   }catch(e){note('reminder.events')}
 }
+function reminderRefreshNativeStatus(){
+  var el=document.getElementById('reminderNativeStatus');
+  if(!el)return;
+  try{
+    if(window.WBNotify&&typeof window.WBNotify.status==='function'){
+      var s=JSON.parse(window.WBNotify.status()||'{}');
+      el.textContent='Android · 通知 '+(s.notification?'已授权':'未授权')
+        +' · 精确闹钟 '+(s.exact?'已授权':'未授权/窗口降级');
+      return;
+    }
+    if(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function'){
+      var bg=reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled();
+      window.__TAURI__.core.invoke('get_autostart').then(function(on){
+        el.textContent='Windows · 托盘 '+(bg?'已启用':'未启用')+' · 开机启动 '+(on?'已开启':'关闭');
+      }).catch(function(){el.textContent='Windows · 状态读取失败'});
+      return;
+    }
+    el.textContent='浏览器 · 仅应用内提醒';
+  }catch(e){el.textContent='状态读取失败'}
+}
 function reminderReady(now){
   now=now||new Date();
   return now.getHours()>=REMINDER_HOUR;

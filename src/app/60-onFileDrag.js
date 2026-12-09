@@ -55,6 +55,7 @@ function dispatchAction(a,act){
   if(a==='reminderopen')return reminderOpenUI();
   if(a==='reminderdismiss')return reminderDismissUI();
   if(a==='remindertest')return reminderTestUI();
+  if(a==='reminderstatus'){reminderRefreshNativeStatus();return}
   // 【v115】习惯月历：翻月 / 点日期补或取消打卡
   if(a==='focusgran'){ui.focusGran=act.getAttribute('data-v')||'day';refreshAll();return}
   if(a==='hbprev'||a==='hbnext'){
