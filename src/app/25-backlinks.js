@@ -78,12 +78,33 @@ function childrenOf(dsKey,fkField,parentId){
 function rollupCount(dsKey,fkField,parentId){return childrenOf(dsKey,fkField,parentId).length}
 
 
-// 关卡统计：任务完成度（+ 习惯数）。无任务时退化为状态折算。
+// v134：习惯累计打卡次数 / 达到截止次数后自动完成（状态=已完成才计入关卡进度）。
+// 截止日期只作为时间目标，不自动改状态；完成与否仍由状态字段表达。
+function habitLogCount(habitId){
+  return liveRows(data.habit.logs).filter(function(l){return l&&l.habitId===habitId}).length;
+}
+function habitReachedTarget(h){
+  var n=Number(h&&h.targetCount)||0;
+  return n>0&&habitLogCount(h.id)>=n;
+}
+function maybeCompleteHabit(habitId){
+  var h=findById(data.habit.defs,habitId);
+  if(!h||isGone(h)||isAbandoned(h)||h.status==='已完成')return false;
+  if(!habitReachedTarget(h))return false;
+  h.status='已完成';
+  touch(h);
+  return true;
+}
+// 关卡统计：任务完成度 + 已完成的习惯（状态=已完成）；无任何项目时退化为状态折算。
 function levelStats(levelId){
-  var tasks=childrenOf('task','levelId',levelId),done=0;
+  var tasks=liveRows(data.dev.tasks).filter(function(t){return t.levelId===levelId});
+  var habits=liveRows(data.habit.defs).filter(function(h){return h.levelId===levelId});
+  var done=0,habitsDone=0;
   tasks.forEach(function(t){if(t.status==='已完成')done++});
-  var pct=tasks.length?Math.round(done/tasks.length*100):statusPctOfLevel(levelId);
-  return {tasks:tasks.length,done:done,habits:rollupCount('habit','levelId',levelId),pct:pct};
+  habits.forEach(function(h){if(h.status==='已完成')habitsDone++});
+  var total=tasks.length+habits.length;
+  var pct=total?Math.round((done+habitsDone)/total*100):statusPctOfLevel(levelId);
+  return {tasks:tasks.length,done:done,habits:habits.length,habitsDone:habitsDone,pct:pct};
 }
 function statusPctOfLevel(levelId){
   var l=findById(data.level.items,levelId);if(!l)return 0;
@@ -146,6 +167,7 @@ function checkinHabit(habitId){
   if(!recordCreatable('habitlog')){toast('手机端此模块只读');return}   // 【S2.5】
   if(hasLogToday(habitId)){toast('今天已经打过卡了');return}
   data.habit.logs.push({id:uid(),habitId:habitId,date:todayStr(),value:'',note:''});
+  var auto=maybeCompleteHabit(habitId);
   scheduleSave();refreshAll();
-  toast('已打卡');
+  toast(auto?'已打卡 · 习惯达到截止次数，已标记完成':'已打卡');
 }

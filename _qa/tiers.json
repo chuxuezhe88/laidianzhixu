@@ -53,7 +53,7 @@
   "DATE_F 补 collection",
   "DETAIL_MIN 分界常量 1080",
   "DEVID_KEY 独立存储键",
-  "DONE_MAP 含 action（on=已完成/off=待办）",
+  "DONE_MAP 含 action + habit（on=已完成/off 对应状态）",
   "DUE_STATE_OPTS 四档 = 逾期/今天/本周内/无日期",
   "IC 图标集新增 chat",
   "LABELERS.action.dailyIds 名称解析（dailyName）",

@@ -180,7 +180,7 @@ must('SCHEMA.action.status 走 ACTION_STATUS',/\{key:'status',label:'状态',typ
   ok('SCHEMA.action 已无 done 字段',blk.indexOf("{key:'done'")<0,blk.indexOf("{key:'done'"));
 })();
 // action 登记进 DONE_MAP：完成态唯一映射（on 写已完成 / off 写待办）
-must('DONE_MAP 含 action（on=已完成/off=待办）',/DONE_MAP=\{\s*task:\{on:'已完成',off:'待开始'\},\s*action:\{on:'已完成',off:'待办'\},\s*release:/);
+must('DONE_MAP 含 action + habit（on=已完成/off 对应状态）',/DONE_MAP=\{\s*task:\{on:'已完成',off:'待开始'\},\s*action:\{on:'已完成',off:'待办'\},\s*habit:\{on:'已完成',off:'进行中'\},\s*release:/);
 // off 值必须落在选项表内（否则取消勾选会写出无法在下拉中选中的值）——行为化校验，非文本匹配
 (function(){
   const mo=s.match(/var ACTION_STATUS=\[([^\]]*)\]/);
@@ -842,10 +842,10 @@ must('dueClass 归一化后才读 f.key（顺序正确）',/f=\{key:f\};[^\n]*\n
       if(/noDue:true/.test(l))withNoDue.push(rec);else withoutNoDue.push(rec);
     }
   });
-  // 截止 / 计划类 —— 必须**恰**这 5 个（修完 unlockTime 后应恰为 5；含 action.dueDate）
-  const EXPECT_NODUE=['task|due','action|dueDate','level|targetDate','release|planDate','mplan|planAt'];
+  // 截止 / 计划类 —— 必须**恰**这 6 个（含 habit.endDate；含 action.dueDate）
+  const EXPECT_NODUE=['task|due','action|dueDate','habit|endDate','level|targetDate','release|planDate','mplan|planAt'];
   const sorted=withoutNoDue.slice().sort();
-  ok('未加 noDue 的 date 字段恰为 5 个截止/计划类',sorted.join(',')===EXPECT_NODUE.slice().sort().join(','),sorted);
+  ok('未加 noDue 的 date 字段恰为 6 个截止/计划类',sorted.join(',')===EXPECT_NODUE.slice().sort().join(','),sorted);
   ok('截止类含 action.dueDate',withoutNoDue.indexOf('action|dueDate')>=0,withoutNoDue);
   ok('achieve.unlockTime 已归入 noDue 集',withNoDue.indexOf('achieve|unlockTime')>=0,withNoDue);
   ok('qa.createdAt 已归入 noDue 集',withNoDue.indexOf('qa|createdAt')>=0,withNoDue);
@@ -853,7 +853,7 @@ must('dueClass 归一化后才读 f.key（顺序正确）',/f=\{key:f\};[^\n]*\n
 })();
 (function(){
   // 负向断言：截止/计划类**必须仍标红**（不得被顺手加上 noDue）
-  const DUE=[['task','due'],['action','dueDate'],['level','targetDate'],['release','planDate'],['mplan','planAt']];
+  const DUE=[['task','due'],['action','dueDate'],['habit','endDate'],['level','targetDate'],['release','planDate'],['mplan','planAt']];
   const wrong=DUE.filter(function(k){
     const blk=schemaBlock(k[0]);
     return new RegExp("\\{key:'"+k[1]+"'[^}]*noDue").test(blk);

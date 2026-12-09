@@ -79,6 +79,8 @@ function habitStatsHTML(hb){
     ['最长',habitBestStreak(hb),unit],
     ['本月完成',ms.done+' / '+ms.due,ms.rate+'%']
   ];
+  if(Number(hb.targetCount)>0)cards.push(['截止次数',total+' / '+hb.targetCount,'次']);
+  if(hb.endDate)cards.push(['截止日期',hb.endDate,'']);
   return '<div class="hb-stats">'+cards.map(function(c){
     return '<div class="hb-stat"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(String(c[1]))+'<small>'+esc(c[2])+'</small></div></div>';
   }).join('')+'</div>';
@@ -114,7 +116,7 @@ function habitModalBody(hb){
         :'<span class="muted">'+(habitFreqInfo(hb).kind==='weeklyN'?'本周已完成':'今天不用打卡')+'</span>'))+'</div></div>';
   h+=habitCalendarHTML(hb);
   h+=habitStatsHTML(hb);
-  h+=baseSectionHTML('habit',hb,{title:'习惯设置',fields:['status','freq','freqDays','freqN','freqWeekN','levelId','startDate','target','unit','note']});
+  h+=baseSectionHTML('habit',hb,{title:'习惯设置',fields:['status','freq','freqDays','freqN','freqWeekN','levelId','startDate','endDate','targetCount','target','unit','note']});
   if(BACKLINKS.habit&&BACKLINKS.habit.length)h+=linksSectionHTML('habit',hb);
   h+=sysMetaHTML('habit',hb);
   return mobileReadonlyBanner('habit')+h;
@@ -136,5 +138,7 @@ function toggleHabitLog(habitId,date){
     return;
   }
   data.habit.logs.push({id:uid(),habitId:habitId,date:date,value:'',note:''});
-  scheduleSave();refreshAll();toast('已补打卡 '+date);
+  var auto=maybeCompleteHabit(habitId);
+  scheduleSave();refreshAll();
+  toast(auto?'已补打卡 · 习惯达到截止次数，已标记完成':'已补打卡 '+date);
 }

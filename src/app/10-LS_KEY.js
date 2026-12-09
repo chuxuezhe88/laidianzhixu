@@ -41,6 +41,7 @@ var STCOLOR={'已完成':'ok','已验证':'ok','已发布':'ok','看完':'ok',
 var DONE_MAP={
   task:{on:'已完成',off:'待开始'},
   action:{on:'已完成',off:'待办'},
+  habit:{on:'已完成',off:'进行中'},
   release:{on:'已发布',off:'规划'},
   collection:{on:'已完成',off:'未开始'},
   ending:{on:'已达成',off:'进行中'}

@@ -1047,6 +1047,7 @@ var STCOLOR={'已完成':'ok','已验证':'ok','已发布':'ok','看完':'ok',
 var DONE_MAP={
   task:{on:'已完成',off:'待开始'},
   action:{on:'已完成',off:'待办'},
+  habit:{on:'已完成',off:'进行中'},
   release:{on:'已发布',off:'规划'},
   collection:{on:'已完成',off:'未开始'},
   ending:{on:'已达成',off:'进行中'}
@@ -3104,6 +3105,9 @@ habit:{label:'习惯',list:function(){return data.habit.defs},fields:function(){
     showIf:function(r){return habitFreqInfo(r).kind==='weeklyN'}},
   {key:'levelId',label:'所属关卡',type:'select',options:function(){return levelOpts()}},
   {key:'startDate',label:'开始日',type:'date',noDue:true},
+  // v134：习惯可以设截止日期或累计截止次数；只有状态=已完成才计入关卡进度。
+  {key:'endDate',label:'截止日期',type:'date'},
+  {key:'targetCount',label:'截止次数',type:'number',placeholder:'如 30（累计打卡达到 30 次）'},
   {key:'target',label:'目标值',type:'number'},
   {key:'unit',label:'单位',placeholder:'如 克 / 次 / 分钟'},
   {key:'note',label:'备注',type:'textarea'}]}},
@@ -3941,7 +3945,7 @@ var SECT2={
 
 // —— Rollup 登记表：父表 → 汇总行生成器（每个返回 [label, value] 数组）——
 var ROLLUPS={
-  level:function(r){var s=levelStats(r.id);return [['任务数',s.tasks],['已完成',s.done],['习惯数',s.habits],['进度',s.pct+'%']]},
+  level:function(r){var s=levelStats(r.id);return [['任务数',s.tasks],['任务完成',s.done],['习惯数',s.habits],['习惯完成',s.habitsDone],['进度',s.pct+'%']]},
   // 【行动状态合并·2026-10-13】行动完成态由 isDone('action') 唯一判定（原 x.done 布尔已删）
   task:function(r){var a=childrenOf('action','taskId',r.id),d=0;a.forEach(function(x){if(isDone('action',x))d++});return [['行动数',a.length],['已完成',d]]},
   habit:function(r){return [['连续天数',streakOf(r.id)+' 天'],['累计打卡',rollupCount('habitlog','habitId',r.id)]]},
@@ -4040,12 +4044,33 @@ function childrenOf(dsKey,fkField,parentId){
 function rollupCount(dsKey,fkField,parentId){return childrenOf(dsKey,fkField,parentId).length}
 
 
-// 关卡统计：任务完成度（+ 习惯数）。无任务时退化为状态折算。
+// v134：习惯累计打卡次数 / 达到截止次数后自动完成（状态=已完成才计入关卡进度）。
+// 截止日期只作为时间目标，不自动改状态；完成与否仍由状态字段表达。
+function habitLogCount(habitId){
+  return liveRows(data.habit.logs).filter(function(l){return l&&l.habitId===habitId}).length;
+}
+function habitReachedTarget(h){
+  var n=Number(h&&h.targetCount)||0;
+  return n>0&&habitLogCount(h.id)>=n;
+}
+function maybeCompleteHabit(habitId){
+  var h=findById(data.habit.defs,habitId);
+  if(!h||isGone(h)||isAbandoned(h)||h.status==='已完成')return false;
+  if(!habitReachedTarget(h))return false;
+  h.status='已完成';
+  touch(h);
+  return true;
+}
+// 关卡统计：任务完成度 + 已完成的习惯（状态=已完成）；无任何项目时退化为状态折算。
 function levelStats(levelId){
-  var tasks=childrenOf('task','levelId',levelId),done=0;
+  var tasks=liveRows(data.dev.tasks).filter(function(t){return t.levelId===levelId});
+  var habits=liveRows(data.habit.defs).filter(function(h){return h.levelId===levelId});
+  var done=0,habitsDone=0;
   tasks.forEach(function(t){if(t.status==='已完成')done++});
-  var pct=tasks.length?Math.round(done/tasks.length*100):statusPctOfLevel(levelId);
-  return {tasks:tasks.length,done:done,habits:rollupCount('habit','levelId',levelId),pct:pct};
+  habits.forEach(function(h){if(h.status==='已完成')habitsDone++});
+  var total=tasks.length+habits.length;
+  var pct=total?Math.round((done+habitsDone)/total*100):statusPctOfLevel(levelId);
+  return {tasks:tasks.length,done:done,habits:habits.length,habitsDone:habitsDone,pct:pct};
 }
 function statusPctOfLevel(levelId){
   var l=findById(data.level.items,levelId);if(!l)return 0;
@@ -4108,8 +4133,9 @@ function checkinHabit(habitId){
   if(!recordCreatable('habitlog')){toast('手机端此模块只读');return}   // 【S2.5】
   if(hasLogToday(habitId)){toast('今天已经打过卡了');return}
   data.habit.logs.push({id:uid(),habitId:habitId,date:todayStr(),value:'',note:''});
+  var auto=maybeCompleteHabit(habitId);
   scheduleSave();refreshAll();
-  toast('已打卡');
+  toast(auto?'已打卡 · 习惯达到截止次数，已标记完成':'已打卡');
 }
 // ============================================================================
 // 【v78·习惯增进】四态派生（全部不存，删记录即自动回算）
@@ -7241,6 +7267,8 @@ function habitStatsHTML(hb){
     ['最长',habitBestStreak(hb),unit],
     ['本月完成',ms.done+' / '+ms.due,ms.rate+'%']
   ];
+  if(Number(hb.targetCount)>0)cards.push(['截止次数',total+' / '+hb.targetCount,'次']);
+  if(hb.endDate)cards.push(['截止日期',hb.endDate,'']);
   return '<div class="hb-stats">'+cards.map(function(c){
     return '<div class="hb-stat"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(String(c[1]))+'<small>'+esc(c[2])+'</small></div></div>';
   }).join('')+'</div>';
@@ -7276,7 +7304,7 @@ function habitModalBody(hb){
         :'<span class="muted">'+(habitFreqInfo(hb).kind==='weeklyN'?'本周已完成':'今天不用打卡')+'</span>'))+'</div></div>';
   h+=habitCalendarHTML(hb);
   h+=habitStatsHTML(hb);
-  h+=baseSectionHTML('habit',hb,{title:'习惯设置',fields:['status','freq','freqDays','freqN','freqWeekN','levelId','startDate','target','unit','note']});
+  h+=baseSectionHTML('habit',hb,{title:'习惯设置',fields:['status','freq','freqDays','freqN','freqWeekN','levelId','startDate','endDate','targetCount','target','unit','note']});
   if(BACKLINKS.habit&&BACKLINKS.habit.length)h+=linksSectionHTML('habit',hb);
   h+=sysMetaHTML('habit',hb);
   return mobileReadonlyBanner('habit')+h;
@@ -7298,7 +7326,9 @@ function toggleHabitLog(habitId,date){
     return;
   }
   data.habit.logs.push({id:uid(),habitId:habitId,date:date,value:'',note:''});
-  scheduleSave();refreshAll();toast('已补打卡 '+date);
+  var auto=maybeCompleteHabit(habitId);
+  scheduleSave();refreshAll();
+  toast(auto?'已补打卡 · 习惯达到截止次数，已标记完成':'已补打卡 '+date);
 }
 // ============================================================================
 // 【v113】类型池集中管理：从各模块页工具栏收回「数据与设置 → 类型选项」。

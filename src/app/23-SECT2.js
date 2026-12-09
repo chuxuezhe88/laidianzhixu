@@ -14,7 +14,7 @@ var SECT2={
 
 // —— Rollup 登记表：父表 → 汇总行生成器（每个返回 [label, value] 数组）——
 var ROLLUPS={
-  level:function(r){var s=levelStats(r.id);return [['任务数',s.tasks],['已完成',s.done],['习惯数',s.habits],['进度',s.pct+'%']]},
+  level:function(r){var s=levelStats(r.id);return [['任务数',s.tasks],['任务完成',s.done],['习惯数',s.habits],['习惯完成',s.habitsDone],['进度',s.pct+'%']]},
   // 【行动状态合并·2026-10-13】行动完成态由 isDone('action') 唯一判定（原 x.done 布尔已删）
   task:function(r){var a=childrenOf('action','taskId',r.id),d=0;a.forEach(function(x){if(isDone('action',x))d++});return [['行动数',a.length],['已完成',d]]},
   habit:function(r){return [['连续天数',streakOf(r.id)+' 天'],['累计打卡',rollupCount('habitlog','habitId',r.id)]]},

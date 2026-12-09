@@ -374,6 +374,9 @@ habit:{label:'习惯',list:function(){return data.habit.defs},fields:function(){
     showIf:function(r){return habitFreqInfo(r).kind==='weeklyN'}},
   {key:'levelId',label:'所属关卡',type:'select',options:function(){return levelOpts()}},
   {key:'startDate',label:'开始日',type:'date',noDue:true},
+  // v134：习惯可以设截止日期或累计截止次数；只有状态=已完成才计入关卡进度。
+  {key:'endDate',label:'截止日期',type:'date'},
+  {key:'targetCount',label:'截止次数',type:'number',placeholder:'如 30（累计打卡达到 30 次）'},
   {key:'target',label:'目标值',type:'number'},
   {key:'unit',label:'单位',placeholder:'如 克 / 次 / 分钟'},
   {key:'note',label:'备注',type:'textarea'}]}},
