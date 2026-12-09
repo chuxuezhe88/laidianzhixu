@@ -13,9 +13,13 @@
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Serialize;
-use tauri::Manager;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{Emitter, Manager, WindowEvent};
+use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_notification::NotificationExt;
 
 /// 数据文件信息（页面用它显示「数据文件：…」并判断是否需要迁移）。
@@ -395,10 +399,79 @@ mod tests {
     }
 }
 
+#[derive(Default)]
+struct BackgroundState {
+    enabled: AtomicBool,
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(BackgroundState::default())
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            show_main(app);
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec!["--hidden"]),
+        ))
         .plugin(tauri_plugin_notification::init())
+        .setup(|app| {
+            let open = MenuItem::with_id(app, "open", "打开工作台", true, None::<&str>)?;
+            let check = MenuItem::with_id(app, "check", "立即检查提醒", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&open, &check, &quit])?;
+            let icon = app
+                .default_window_icon()
+                .cloned()
+                .ok_or_else(|| "缺少应用图标".to_string())?;
+            TrayIconBuilder::with_id("main")
+                .icon(icon)
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "open" => show_main(app),
+                    "check" => {
+                        let _ = app.emit("reminder-check", ());
+                    }
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        show_main(tray.app_handle());
+                    }
+                })
+                .build(app)?;
+            if std::env::args().any(|a| a == "--hidden") {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                // v135：只有开启后台提醒时才隐藏到托盘；否则按普通窗口关闭退出。
+                let enabled = window
+                    .app_handle()
+                    .state::<BackgroundState>()
+                    .enabled
+                    .load(Ordering::Relaxed);
+                if enabled {
+                    api.prevent_close();
+                    let _ = window.hide();
+                } else {
+                    // 未启用后台提醒：关窗就是退出，托盘不残留。
+                    window.app_handle().exit(0);
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             doc_info,
             doc_read,
@@ -406,8 +479,35 @@ pub fn run() {
             open_url,
             save_text,
             reveal_path,
-            notify_action
+            notify_action,
+            set_autostart,
+            set_background_mode
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+fn show_main(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+/// v135：告诉 Rust 当前是否启用后台托盘模式；关闭时关窗会正常退出。
+#[tauri::command]
+fn set_background_mode(state: tauri::State<BackgroundState>, enabled: bool) {
+    state.enabled.store(enabled, Ordering::Relaxed);
+}
+
+/// v135：Windows 开机启动开关。状态由系统持久化，页面只负责写开/关。
+#[tauri::command]
+fn set_autostart(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let al = app.autolaunch();
+    if enabled {
+        al.enable().map_err(|e| format!("开启开机启动失败：{e}"))
+    } else {
+        al.disable().map_err(|e| format!("关闭开机启动失败：{e}"))
+    }
 }

@@ -1786,7 +1786,8 @@ var emptyData=function(){
     pomoAutoNext:1,        // 1 | 0：休息结束后自动开始下一个番茄
     reminderOn:'1',        // v134：首页行动提醒（应用内）
     reminderSystem:'0',    // v134：系统通知；默认关闭，开启时才申请权限
-    reminderBackground:'0' // v135：Android 后台闹钟/Windows 托盘；默认关闭
+    reminderBackground:'0', // v135：Android 后台闹钟/Windows 托盘；默认关闭
+    reminderAutostart:'0'  // v135：Windows 开机启动；默认关闭
   }};
   STRUCT.lists.forEach(function(k){o[k]=[]});
   Object.keys(STRUCT.groups).forEach(function(g){
@@ -7537,6 +7538,9 @@ function setRemindHTML(){
   h+=setRowHTML('后台提醒',
     setSelHTML('reminderBackground',yn,data.settings.reminderBackground),
     'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知');
+  h+=setRowHTML('开机启动',
+    setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
+    '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');
   h+=setRowHTML('提醒时间',
     '<b>09:00</b>',
     'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');
@@ -10022,11 +10026,11 @@ var SET_KEYS={timeFmt:1,weekStartDay:1,defPrio:1,defDate:1,
   // 【v96·番茄钟】时长与两条自动衔接开关
   pomoFocus:1,pomoRest:1,pomoAutoRest:1,pomoAutoNext:1,
   // 【v134】行动提醒
-  reminderOn:1,reminderSystem:1,reminderBackground:1};
+  reminderOn:1,reminderSystem:1,reminderBackground:1,reminderAutostart:1};
 function setSetting(key,v){
   if(!SET_KEYS[key])return;
   var val=(v==null?'':String(v));
-  if(key==='pomoAutoRest'||key==='pomoAutoNext'||key==='reminderOn'||key==='reminderSystem'||key==='reminderBackground')val=Number(val)?1:0;
+  if(key==='pomoAutoRest'||key==='pomoAutoNext'||key==='reminderOn'||key==='reminderSystem'||key==='reminderBackground'||key==='reminderAutostart')val=Number(val)?1:0;
   if(key==='pomoFocus'||key==='pomoRest'){
     // 数值型：非法值不写入（保持原值），避免把计时器搞成 NaN
     var n=Math.round(Number(val));
@@ -10036,7 +10040,8 @@ function setSetting(key,v){
   data.settings[key]=val;
   if(key==='reminderSystem'&&val===1)reminderRequestSystemPermission();
   if(key==='reminderBackground'&&val===1)reminderRequestBackgroundPermission();
-  if(key.indexOf('reminder')===0)reminderScheduleSync();
+  if(key==='reminderAutostart')reminderSetAutostart(val===1);
+  if(key.indexOf('reminder')===0){reminderScheduleSync();reminderSyncBackgroundMode()}
   scheduleSave();
   refreshAll();
 }
@@ -11701,6 +11706,33 @@ function reminderScheduleSync(){
     window.WBNotify.setSchedule(reminderSchedulePayload(data),reminderNextAt(new Date()).getTime());
   }catch(e){note('reminder.schedule')}
 }
+// Windows：后台模式开关/开机启动交给 Tauri 命令；Web 与 Android 无操作。
+function reminderSyncBackgroundMode(){
+  try{
+    if(!window.__TAURI__||!window.__TAURI__.core||typeof window.__TAURI__.core.invoke!=='function')return;
+    var enabled=reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled();
+    window.__TAURI__.core.invoke('set_background_mode',{enabled:!!enabled}).catch(function(){note('reminder.background')});
+  }catch(e){note('reminder.background')}
+}
+function reminderSetAutostart(enabled){
+  try{
+    if(!window.__TAURI__||!window.__TAURI__.core||typeof window.__TAURI__.core.invoke!=='function')return;
+    window.__TAURI__.core.invoke('set_autostart',{enabled:!!enabled}).catch(function(){note('reminder.autostart')});
+  }catch(e){note('reminder.autostart')}
+}
+var _reminderNativeBound=false;
+function reminderBindNativeEvents(){
+  if(_reminderNativeBound)return;
+  _reminderNativeBound=true;
+  try{
+    if(window.__TAURI__&&window.__TAURI__.event&&typeof window.__TAURI__.event.listen==='function'){
+      window.__TAURI__.event.listen('reminder-check',function(){
+        reminderNotifySystem();
+        reminderScheduleSync();
+      });
+    }
+  }catch(e){note('reminder.events')}
+}
 function reminderReady(now){
   now=now||new Date();
   return now.getHours()>=REMINDER_HOUR;
@@ -11880,6 +11912,8 @@ function boot(){
   refreshAll();
   reminderNotifySystem();
   reminderScheduleSync();            // W2：启动即同步后台调度
+  reminderBindNativeEvents();        // W3：托盘「立即检查」事件
+  reminderSyncBackgroundMode();      // W3：Windows 后台模式/关窗行为
   reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动
   // 【M1】首次迁移（浏览器数据搬进文件）→ 启动就落一次盘，别等用户改东西才写
   if(HOST.needFlush&&store.mode==='host')setTimeout(function(){scheduleSave()},0);

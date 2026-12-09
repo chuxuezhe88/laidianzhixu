@@ -80,6 +80,33 @@ function reminderScheduleSync(){
     window.WBNotify.setSchedule(reminderSchedulePayload(data),reminderNextAt(new Date()).getTime());
   }catch(e){note('reminder.schedule')}
 }
+// Windows：后台模式开关/开机启动交给 Tauri 命令；Web 与 Android 无操作。
+function reminderSyncBackgroundMode(){
+  try{
+    if(!window.__TAURI__||!window.__TAURI__.core||typeof window.__TAURI__.core.invoke!=='function')return;
+    var enabled=reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled();
+    window.__TAURI__.core.invoke('set_background_mode',{enabled:!!enabled}).catch(function(){note('reminder.background')});
+  }catch(e){note('reminder.background')}
+}
+function reminderSetAutostart(enabled){
+  try{
+    if(!window.__TAURI__||!window.__TAURI__.core||typeof window.__TAURI__.core.invoke!=='function')return;
+    window.__TAURI__.core.invoke('set_autostart',{enabled:!!enabled}).catch(function(){note('reminder.autostart')});
+  }catch(e){note('reminder.autostart')}
+}
+var _reminderNativeBound=false;
+function reminderBindNativeEvents(){
+  if(_reminderNativeBound)return;
+  _reminderNativeBound=true;
+  try{
+    if(window.__TAURI__&&window.__TAURI__.event&&typeof window.__TAURI__.event.listen==='function'){
+      window.__TAURI__.event.listen('reminder-check',function(){
+        reminderNotifySystem();
+        reminderScheduleSync();
+      });
+    }
+  }catch(e){note('reminder.events')}
+}
 function reminderReady(now){
   now=now||new Date();
   return now.getHours()>=REMINDER_HOUR;

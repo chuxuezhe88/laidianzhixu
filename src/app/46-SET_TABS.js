@@ -106,6 +106,9 @@ function setRemindHTML(){
   h+=setRowHTML('后台提醒',
     setSelHTML('reminderBackground',yn,data.settings.reminderBackground),
     'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知');
+  h+=setRowHTML('开机启动',
+    setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
+    '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');
   h+=setRowHTML('提醒时间',
     '<b>09:00</b>',
     'MVP 固定时间，不新增提醒时间字段；错过时下次打开补提醒');

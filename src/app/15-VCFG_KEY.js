@@ -248,7 +248,8 @@ var emptyData=function(){
     pomoAutoNext:1,        // 1 | 0：休息结束后自动开始下一个番茄
     reminderOn:'1',        // v134：首页行动提醒（应用内）
     reminderSystem:'0',    // v134：系统通知；默认关闭，开启时才申请权限
-    reminderBackground:'0' // v135：Android 后台闹钟/Windows 托盘；默认关闭
+    reminderBackground:'0', // v135：Android 后台闹钟/Windows 托盘；默认关闭
+    reminderAutostart:'0'  // v135：Windows 开机启动；默认关闭
   }};
   STRUCT.lists.forEach(function(k){o[k]=[]});
   Object.keys(STRUCT.groups).forEach(function(g){
