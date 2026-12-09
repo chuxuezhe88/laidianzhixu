@@ -81,8 +81,8 @@ function reminderNotifySystem(){
   st.lastCount=sum.total;
   reminderSaveState(st);
 }
-function reminderBannerHTML(){
-  if(!reminderEnabled()||!reminderReady())return '';
+function reminderBannerHTML(now){
+  if(!reminderEnabled()||!reminderReady(now))return '';
   var today=todayStr(),sum=reminderSummary(data,today),st=reminderState();
   if(!sum.total||st.dismissedDate===today)return '';
   var extra=sum.overdue?(' · <b>'+sum.overdue+' 个已逾期</b>'):'';
