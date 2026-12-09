@@ -8397,12 +8397,31 @@ function completeNow(type,id){
   }else return;
   scheduleSave();refreshAll();toast('已完成');
 }
+function dayCloseText(sum){
+  return '今日收尾：完成 '+sum.doneToday+' 项，待处理 '+sum.openNow+' 项，收集箱 '+sum.inbox+' 项。';
+}
+// 同一日报里只保留一条今日收尾：重复点击只更新那一行，不追加。
+function mergeDayCloseSummary(summary,txt){
+  var old=String(summary==null?'':summary);
+  var lines=old.split(/\r?\n/),out=[],placed=false;
+  lines.forEach(function(line){
+    if(/^今日收尾：/.test(line)){
+      if(!placed){out.push(txt);placed=true}
+      return;
+    }
+    out.push(line);
+  });
+  if(!placed)out.push(txt);
+  return out.join('\n').replace(/\s+$/,'');
+}
 function dayCloseFill(){
-  var today=todayStr(),sum=executionSummary(data,today),txt='今日收尾：完成 '+sum.doneToday+' 项，待处理 '+sum.openNow+' 项，收集箱 '+sum.inbox+' 项。';
+  var today=todayStr(),sum=executionSummary(data,today),txt=dayCloseText(sum);
   var d=liveList('daily').filter(function(x){return x.date===today})[0];
   if(!d){ensureDailyReport();d=liveList('daily').filter(function(x){return x.date===today})[0];}
   if(!d){toast('无法创建今日日报');return}
-  d.summary=d.summary?(String(d.summary).replace(/\s+$/,'')+'\n'+txt):txt;
+  var next=mergeDayCloseSummary(d.summary,txt);
+  if(next===String(d.summary==null?'':d.summary).replace(/\s+$/,'')){toast('今日收尾已是最新');return}
+  d.summary=next;
   d.updatedAt=nowMs();scheduleSave();refreshAll();toast('已写入今日收尾');
 }
 
