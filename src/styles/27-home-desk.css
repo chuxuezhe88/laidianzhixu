@@ -228,8 +228,7 @@
   .home-tl-label{flex-basis:48px}
   .style-grid{grid-template-columns:1fr}
 }
-/* —— v134 行动提醒条：只放在首页日条与捕获之间 —— */
-.home-reminder{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:9px 11px;border:1px solid var(--bd2);background:var(--surface);border-radius:6px;font-size:12px;line-height:1.5;color:var(--tx2)}
+/* —— v134 行动提醒条：只放在首页日条与捕获之间 —— */.home-reminder{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:9px 11px;border:1px solid var(--bd2);background:var(--surface);border-radius:6px;font-size:12px;line-height:1.5;color:var(--tx2)}
 .home-reminder-ic{display:inline-flex;color:var(--amber);flex:0 0 auto}
 .home-reminder-ic .ic{width:15px;height:15px}
 .home-reminder-t{min-width:0;flex:1}

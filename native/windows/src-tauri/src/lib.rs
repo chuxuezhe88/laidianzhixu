@@ -406,7 +406,26 @@ struct BackgroundState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    // 应急入口：--repair-cache 只重建 WebView2 界面缓存，不碰数据文件。
+    if std::env::args().any(|a| a == "--repair-cache") {
+        repair_webview_cache_and_report();
+        return;
+    }
+
+    // Tauri/WebView2 在 setup 阶段的失败可能直接 panic，而不是从 build() 返回 Err。
+    // 这里只在「启动/WebView」相关 panic 时弹可读提示；运行期其它 panic 保留默认行为。
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let msg = format!("{info}");
+        let lower = msg.to_lowercase();
+        if lower.contains("failed to setup app") || lower.contains("webview") {
+            handle_startup_failure(&msg);
+            std::process::exit(0);
+        }
+        default_hook(info);
+    }));
+
+    let built = tauri::Builder::default()
         .manage(BackgroundState::default())
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             show_main(app);
@@ -484,8 +503,185 @@ pub fn run() {
             set_autostart,
             set_background_mode
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!());
+
+    match built {
+        Ok(app) => app.run(|_app, _event| {}),
+        Err(err) => handle_startup_failure(&err.to_string()),
+    }
+}
+
+/// 启动阶段失败时不让进程直接 panic/闪退；WebView2 缓存类错误给可读提示。
+fn handle_startup_failure(error: &str) {
+    eprintln!("startup failure: {error}");
+    log_startup_error(error);
+    let lower = error.to_lowercase();
+    let cache_related = lower.contains("webview")
+        || error.contains("0x800700AA")
+        || error.contains("800700aa");
+    let text = if cache_related {
+        "应用界面缓存无法启动，数据文件没有被修改。\n\n\
+         是否尝试重建界面缓存后重新启动？\n\
+         会先把 EBWebView 缓存改名备份；若自动重建失败，\n\
+         会打开缓存文件夹，让你手动改名。\n\
+         不会动 %APPDATA% 下的数据文件。"
+    } else {
+        "应用启动失败。\n\n数据文件不会被修改。\n\n如反复出现，请尝试以 --repair-cache 参数启动。"
+    };
+    #[cfg(windows)]
+    {
+        let retry = message_box(text, "来点秩序", true);
+        if cache_related && retry {
+            if repair_webview_cache() {
+                relaunch();
+            } else {
+                manual_cache_repair_prompt();
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        eprintln!("{text}\n\n{error}");
+    }
+}
+
+fn repair_webview_cache_and_report() {
+    let ok = repair_webview_cache();
+    #[cfg(windows)]
+    {
+        if ok {
+            message_box("界面缓存已重建。请重新打开来点秩序。\n数据文件没有被修改。", "来点秩序", false);
+        } else {
+            manual_cache_repair_prompt();
+        }
+    }
+    #[cfg(not(windows))]
+    eprintln!("cache repair: {ok}");
+}
+
+/// 应用进程内改名失败时的可操作退出路径：打开缓存目录，让用户手动改名。
+#[cfg(windows)]
+fn manual_cache_repair_prompt() {
+    let text = "自动重建界面缓存没有成功。数据文件没有被修改。\n\n\
+                请打开缓存所在文件夹，把 EBWebView 改名为 EBWebView.bak，\n\
+                然后重新打开来点秩序。\n\n\
+                是否现在打开缓存所在文件夹？";
+    if message_box(text, "来点秩序", true) {
+        open_cache_folder();
+    }
+}
+
+#[cfg(windows)]
+fn open_cache_folder() {
+    let Some(cache) = webview_cache_dir() else { return };
+    let dir = cache.parent().unwrap_or(&cache);
+    let ok = std::process::Command::new("explorer.exe")
+        .arg(dir)
+        .spawn()
+        .is_ok();
+    if !ok {
+        message_box(
+            &format!("无法自动打开文件夹。请手动打开：\n{}", dir.display()),
+            "来点秩序",
+            false,
+        );
+    }
+}
+
+fn webview_cache_dir() -> Option<PathBuf> {
+    let local = std::env::var_os("LOCALAPPDATA")?;
+    Some(PathBuf::from(local).join("com.xiren.worklife").join("EBWebView"))
+}
+
+fn log_startup_error(error: &str) {
+    let Some(local) = std::env::var_os("LOCALAPPDATA") else { return };
+    let dir = PathBuf::from(local).join("com.xiren.worklife");
+    let _ = fs::create_dir_all(&dir);
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let line = format!("[{stamp}] {error}\n");
+    let _ = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("startup-error.log"))
+        .and_then(|mut f| f.write_all(line.as_bytes()));
+}
+
+/// 仅改界面缓存；失败不删数据。旧缓存保留为 EBWebView.repair-*。
+fn repair_webview_cache() -> bool {
+    let Some(cache) = webview_cache_dir() else { return false };
+    if !cache.exists() {
+        return true;
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let backup = cache.with_file_name(format!("EBWebView.repair-{stamp}"));
+    // fs::rename/cmd move 在部分 Windows 占用场景返回 AccessDenied；
+    // PowerShell 的 Directory.Move 走不同路径，作为最后兜底。
+    let script = format!(
+        "Move-Item -LiteralPath '{}' -Destination '{}' -Force -ErrorAction Stop",
+        cache.display(),
+        backup.display()
+    );
+    let status = std::process::Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .status();
+    match status {
+        Ok(s) if s.success() => true,
+        Ok(s) => {
+            eprintln!("repair cache move exit={s}");
+            false
+        }
+        Err(e) => {
+            eprintln!("repair cache move failed: {e}");
+            false
+        }
+    }
+}
+
+fn relaunch() {
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = std::process::Command::new(exe).spawn();
+    }
+}
+
+#[cfg(windows)]
+fn message_box(text: &str, title: &str, retry: bool) -> bool {
+    use std::ffi::c_void;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ffi::OsStr;
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn MessageBoxW(
+            hwnd: *mut c_void,
+            text: *const u16,
+            caption: *const u16,
+            utype: u32,
+        ) -> i32;
+    }
+    const MB_OK: u32 = 0x0000_0000;
+    const MB_YESNO: u32 = 0x0000_0004;
+    const MB_ICONERROR: u32 = 0x0000_0010;
+    const MB_DEFBUTTON2: u32 = 0x0000_0100;
+    const IDYES: i32 = 6;
+
+    let to_wide = |s: &str| -> Vec<u16> {
+        OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
+    };
+    let t = to_wide(text);
+    let c = to_wide(title);
+    let flags = if retry {
+        MB_YESNO | MB_ICONERROR | MB_DEFBUTTON2
+    } else {
+        MB_OK | MB_ICONERROR
+    };
+    let r = unsafe { MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), flags) };
+    retry && r == IDYES
 }
 
 fn show_main(app: &tauri::AppHandle) {

@@ -105,7 +105,7 @@ function setRemindHTML(){
     '应用运行时发送 Windows / Android 系统通知；关闭时只有应用内提醒');
   h+=setRowHTML('后台提醒',
     setSelHTML('reminderBackground',yn,data.settings.reminderBackground),
-    'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知');
+    'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知；华为/荣耀还需在系统设置允许自启动');
   h+=setRowHTML('开机启动',
     setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
     '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');

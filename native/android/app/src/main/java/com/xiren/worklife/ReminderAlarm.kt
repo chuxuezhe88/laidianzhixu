@@ -6,12 +6,16 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -28,9 +32,11 @@ object ReminderAlarm {
     private const val PREFS = "wb_action_reminder_native_v1"
     private const val KEY_JSON = "snapshot_json"
     private const val KEY_NEXT = "next_at"
+    private const val KEY_LAST_POSTED = "last_posted_date"
     private const val CHANNEL = "action_reminders"
     private const val NOTIFY_ID = 7304
     private const val REQ = 7305
+    private const val JOB_ID = 7306
 
     fun setSchedule(ctx: Context, json: String, nextAt: Long) {
         val app = ctx.applicationContext
@@ -42,7 +48,9 @@ object ReminderAlarm {
             .putString(KEY_JSON, json)
             .putLong(KEY_NEXT, nextAt)
             .apply()
-        scheduleAt(app, if (nextAt <= System.currentTimeMillis()) next9().timeInMillis else nextAt)
+        val at = if (nextAt <= System.currentTimeMillis()) next9().timeInMillis else nextAt
+        scheduleAt(app, at)
+        scheduleJob(app, at)
     }
 
     fun cancel(ctx: Context) {
@@ -50,6 +58,10 @@ object ReminderAlarm {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(alarmIntent(app))
+        try {
+            (app.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler).cancel(JOB_ID)
+        } catch (_: Throwable) {
+        }
     }
 
     fun requestExact(ctx: Context) {
@@ -70,16 +82,32 @@ object ReminderAlarm {
     fun onBoot(ctx: Context) {
         val app = ctx.applicationContext
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (p.getString(KEY_JSON, "").isNullOrBlank()) return
-        scheduleAt(app, next9().timeInMillis)
+        val json = p.getString(KEY_JSON, "")
+        Log.i("WB.Reminder", "onBoot snapshot=" + (!json.isNullOrBlank()))
+        if (json.isNullOrBlank()) return
+        scheduleNext(app)
     }
 
     fun onAlarm(ctx: Context) {
         val app = ctx.applicationContext
         val json = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_JSON, "")
         if (!json.isNullOrBlank()) postFromSnapshot(app, json)
-        // 无论今天有没有候选，都排下一天；数据下次打开时会重写快照。
-        scheduleAt(app, next9().timeInMillis)
+        scheduleNext(app)
+    }
+
+    // JobScheduler 保底：被厂商拦截 BOOT_COMPLETED 时，persisted job 由系统恢复。
+    fun onJob(ctx: Context) {
+        val app = ctx.applicationContext
+        val json = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_JSON, "")
+        if (!json.isNullOrBlank()) postFromSnapshot(app, json)
+        scheduleNext(app)
+    }
+
+    private fun scheduleNext(ctx: Context) {
+        // 数据下次打开时会重写快照；这里只负责把两条路径都排到下一次 09:00。
+        val at = next9().timeInMillis
+        scheduleAt(ctx, at)
+        scheduleJob(ctx, at)
     }
 
     private fun scheduleAt(ctx: Context, at: Long) {
@@ -91,8 +119,9 @@ object ReminderAlarm {
             } else {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
             }
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
             // 权限/厂商限制：不崩溃；下次打开由页面补提醒
+            Log.w("WB.Reminder", "schedule failed", e)
         }
     }
 
@@ -104,6 +133,22 @@ object ReminderAlarm {
         )
     }
 
+    private fun scheduleJob(ctx: Context, at: Long) {
+        try {
+            val js = ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+            val delay = (at - System.currentTimeMillis()).coerceAtLeast(0L)
+            val info = JobInfo.Builder(JOB_ID, ComponentName(ctx, ReminderJobService::class.java))
+                .setPersisted(true)
+                .setMinimumLatency(delay)
+                .build()
+            js.schedule(info)
+            Log.i("WB.Reminder", "job scheduled delay=$delay")
+        } catch (e: Throwable) {
+            Log.w("WB.Reminder", "job schedule failed", e)
+        }
+    }
+
+    @Synchronized
     private fun postFromSnapshot(ctx: Context, json: String) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -124,6 +169,8 @@ object ReminderAlarm {
             }
         }
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getString(KEY_LAST_POSTED, "") == today) return
         var total = 0
         var overdue = 0
         for (i in 0 until actions.length()) {
@@ -166,6 +213,7 @@ object ReminderAlarm {
             .build()
         try {
             mgr.notify(NOTIFY_ID, n)
+            prefs.edit().putString(KEY_LAST_POSTED, today).apply()
         } catch (_: Throwable) {
             // 权限/厂商限制：不崩溃
         }

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>来点秩序 v130 · 用户 UAT 签收单</title>
+<style>
+:root{
+  --bg:#191919;--bg2:#202020;--surface:#252525;--tx:#E9E9E7;--tx2:#9B9A97;--tx3:#6F6E69;
+  --bd:#333331;--bd2:#444441;--blue:#4C9AFF;--green:#4DAB8A;--red:#E06C75;--amber:#D9A441;
+  --radius:10px;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+html[data-theme="light"]{
+  --bg:#FFFFFF;--bg2:#F7F7F5;--surface:#FFFFFF;--tx:#37352F;--tx2:#787774;--tx3:#9B9A97;
+  --bd:#E9E9E7;--bd2:#D3D1CB;--blue:#2383E2;--green:#0F7B6C;--red:#D44C47;--amber:#D9730D;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 var(--sans);padding:28px 20px 72px}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:22px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--tx2);font-size:14px;margin:0}
+.btn{border:1px solid var(--bd2);background:var(--surface);color:var(--tx);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.ghost{background:transparent}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--tx2)}
+.field input,.field select{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:6px;padding:7px 9px;font:inherit;min-width:0}
+.progress{display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.bar{height:8px;flex:1;background:var(--bg2);border:1px solid var(--bd);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--green);transition:width .18s}
+.pct{font-variant-numeric:tabular-nums;color:var(--tx2);font-size:13px;min-width:86px;text-align:right}
+section{margin:0 0 24px}
+h2{font-size:16px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+.note{color:var(--tx2);font-size:13px;margin:-2px 0 12px}
+.item{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:11px 13px;margin:0 0 9px}
+.item-head{display:flex;gap:10px;align-items:flex-start}
+.id{font:12px/1.6 var(--mono);color:var(--tx3);min-width:38px;padding-top:2px}
+.title{font-weight:600;flex:1;min-width:0}
+.expected{color:var(--tx2);font-size:13px;margin:5px 0 0 48px}
+.choices{display:flex;gap:12px;align-items:center;margin:8px 0 0 48px;flex-wrap:wrap}
+.choices label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;color:var(--tx2)}
+.choices input{width:17px;height:17px;accent-color:var(--blue)}
+.choices .pass input{accent-color:var(--green)}
+.choices .fail input{accent-color:var(--red)}
+.item textarea{display:block;width:calc(100% - 48px);margin:9px 0 0 48px;min-height:34px;resize:vertical;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 9px;font:13px/1.55 var(--sans)}
+.item textarea:focus{outline:none;border-color:var(--blue)}
+.item.bad{border-color:color-mix(in srgb,var(--red) 55%,var(--bd))}
+.item.good{border-color:color-mix(in srgb,var(--green) 50%,var(--bd))}
+.result-box{background:var(--surface);border:1px solid var(--bd);border-radius:var(--radius);padding:14px}
+.result-box .field{margin:0 0 12px}
+.result-box textarea{width:100%;min-height:44px;background:var(--bg2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font:inherit}
+.result-box textarea:focus{outline:none;border-color:var(--blue)}
+.out{white-space:pre-wrap;font:12.5px/1.7 var(--mono);background:var(--bg2);border:1px solid var(--bd);border-radius:6px;padding:12px;margin:12px 0 0;max-height:360px;overflow:auto;display:none}
+.foot{color:var(--tx3);font-size:12px;margin-top:22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:720px){
+  body{padding:18px 12px 56px}
+  header{flex-direction:column}
+  .top-actions{justify-content:flex-start}
+  .meta{grid-template-columns:1fr 1fr}
+  .expected,.choices,.item textarea{margin-left:0}
+  .item textarea{width:100%}
+  h1{font-size:23px}
+}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .top-actions,.progress,.out{display:none!important}
+  .item,.result-box{break-inside:avoid;border-color:#bbb}
+  .item textarea,.result-box textarea{border:0;background:transparent;color:#000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>来点秩序 v130 · 用户 UAT 签收单</h1>
+      <p class="sub">Android 伴侣版 · 勾选即保存到本机浏览器，不会上传</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="themeBtn" type="button">浅色</button>
+      <button class="btn ghost" id="clearBtn" type="button">清空</button>
+      <button class="btn primary" id="makeBtn" type="button">生成签收</button>
+    </div>
+  </header>
+
+  <div class="meta">
+    <div class="field"><label for="who">验收人</label><input id="who" placeholder="你的名字" autocomplete="name"></div>
+    <div class="field"><label for="day">日期</label><input id="day" type="date"></div>
+    <div class="field"><label for="device">设备 / 系统</label><input id="device" placeholder="如 Pixel 8 / Android 15"></div>
+    <div class="field"><label for="verdict">总判定</label>
+      <select id="verdict"><option value="">未判定</option><option value="pass">通过</option><option value="fail">不通过</option></select>
+    </div>
+  </div>
+
+  <div class="progress" aria-live="polite">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="pct" id="pct">通过 0 / 0</div>
+  </div>
+
+  <section>
+    <h2>准备</h2>
+    <p class="note">安装 <code>dist/v130/来点秩序-v130.apk</code>，导入 <code>uat-v130.json</code> 后再开始。A11 使用 release 签名包；签名材料先离线备份。</p>
+  </section>
+
+  <section>
+    <h2>v130 专项（A1–A14）</h2>
+    <div id="aItems"></div>
+  </section>
+
+  <section>
+    <h2>全局（G1–G10）</h2>
+    <div id="gItems"></div>
+  </section>
+
+  <section>
+    <h2>签收</h2>
+    <div class="result-box">
+      <div class="field"><label for="failNote">失败项 / 备注（没有就留空）</label><textarea id="failNote" placeholder="如：A8 导入损坏 JSON 后出现空库；复现步骤：…"></textarea></div>
+      <div class="field"><label for="sign">用户签名（输入姓名即视为签字）</label><input id="sign" placeholder="本人姓名"></div>
+      <button class="btn primary" id="makeBtn2" type="button">生成签收文本</button>
+      <pre class="out" id="out"></pre>
+      <div class="top-actions" style="justify-content:flex-start;margin-top:10px">
+        <button class="btn" id="copyBtn" type="button">复制签收文本</button>
+        <button class="btn" id="downloadBtn" type="button">下载 .md</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>v130.0.0 · release APK SHA256 26DFFDC8CF1A206574E7F5FA7944F945BA382B8E6C661F64F86C40A8CB8AF009</span>
+    <span>本页不联网，勾选只存在此浏览器</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY='wb_uat_v130_v1';
+  var A=[
+    ['A1','安装并打开','无白屏/崩溃；版本 130.0.0'],
+    ['A2','打开筛选 → 按返回键','只关闭筛选，不离开页面'],
+    ['A3','任务页筛选“进行中”','结果数 = 3，列表与计数一致'],
+    ['A4','清除筛选','恢复全量 6 条'],
+    ['A5','图书馆按类型筛选（书/剧集/电影）','2 / 1 / 1，无横向溢出'],
+    ['A6','快速新增行动/打卡','创建成功，刷新/重启仍在'],
+    ['A7','导出 JSON 到手机文件','文件可读，内容带 laidian / exportVersion=1，可再次导入'],
+    ['A8','导入损坏 JSON','报错，原数据不变'],
+    ['A9','旋转/切后台再回来','数据与筛选状态不丢'],
+    ['A10','APK 内检查','无个人数据、无测试账号、无调试菜单'],
+    ['A11','查看 APK 签名与版本','正式签名；versionCode/Name 与发布一致；非 debug'],
+    ['A12','杀进程 / 强制停止后重启','数据从主存储或私有影子恢复，不出现空库'],
+    ['A13','打开文件选择器后点取消','不导入、不清空、无报错循环'],
+    ['A14','首页切换五个视图','五个视图完整可见，内容可见、无横向溢出']
+  ];
+  var G=[
+    ['G1','版本与制品','版本/APK/页面 SHA 与发布记录一致'],
+    ['G2','安装/升级不丢数据','覆盖安装后数据仍在'],
+    ['G3','导出/导入往返','数据、设置、条数一致'],
+    ['G4','保存与快照','改动自动保存；导入/清空前有快照'],
+    ['G5','删除与恢复','v133 起适用；本版可跳过并注明'],
+    ['G6','全站导航与错误','页面可进入/返回；无持续报错'],
+    ['G7','响应式与键盘','窄屏无横向溢出；输入不被遮挡'],
+    ['G8','隐私与诊断脱敏','无真实个人信息；诊断无 token/密钥'],
+    ['G9','GitHub 仓库与 Pages','v131 起适用；本版可跳过并注明'],
+    ['G10','回滚可用','能装回上一版并恢复数据']
+  ];
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){state={}}
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function itemHTML(x,group){
+    var id=x[0], title=x[1], exp=x[2];
+    var st=state[id]||{};
+    return '<div class="item'+(st.pass?' good':'')+(st.fail?' bad':'')+'" data-item="'+id+'">'
+      +'<div class="item-head"><span class="id">'+id+'</span><span class="title">'+esc(title)+'</span></div>'
+      +'<div class="expected">'+esc(exp)+'</div>'
+      +'<div class="choices">'
+      +'<label class="pass"><input type="checkbox" data-id="'+id+'" data-k="pass"'+(st.pass?' checked':'')+'> 通过</label>'
+      +'<label class="fail"><input type="checkbox" data-id="'+id+'" data-k="fail"'+(st.fail?' checked':'')+'> 失败</label>'
+      +'<span style="font-size:12px;color:var(--tx3)">'+esc(group)+'</span>'
+      +'</div>'
+      +'<textarea data-id="'+id+'" data-k="note" placeholder="失败现象 / 复现步骤（可选）">'+esc(st.note||'')+'</textarea>'
+      +'</div>';
+  }
+  function render(){
+    document.getElementById('aItems').innerHTML=A.map(function(x){return itemHTML(x,'专项')}).join('');
+    document.getElementById('gItems').innerHTML=G.map(function(x){return itemHTML(x,'全局')}).join('');
+    ['who','day','device','verdict','failNote','sign'].forEach(function(k){
+      var el=document.getElementById(k);if(el)el.value=state[k]||'';
+    });
+    if(!state.day){var d=new Date();var z=n=>String(n).padStart(2,'0');var today=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());document.getElementById('day').value=today;state.day=today}
+    update();
+  }
+  function allItems(){return A.concat(G)}
+  function count(){var n=0,m=0,items=allItems();items.forEach(function(x){var s=state[x[0]]||{};if(s.pass)n++;if(s.fail)m++});return {pass:n,fail:m,total:items.length}}
+  function update(){
+    var c=count();
+    document.getElementById('bar').style.width=(c.total?Math.round(c.pass/c.total*100):0)+'%';
+    document.getElementById('pct').textContent='通过 '+c.pass+' / '+c.total+(c.fail?(' · 失败 '+c.fail):'');
+  }
+  function bind(){
+    document.addEventListener('change',function(e){
+      var el=e.target,id=el.getAttribute&&el.getAttribute('data-id');if(!id)return;
+      var k=el.getAttribute('data-k');
+      if(!state[id])state[id]={};
+      if(k==='pass'){state[id].pass=!!el.checked;if(el.checked)state[id].fail=false;var f=document.querySelector('input[data-id="'+id+'"][data-k="fail"]');if(f)f.checked=false}
+      else if(k==='fail'){state[id].fail=!!el.checked;if(el.checked)state[id].pass=false;var p=document.querySelector('input[data-id="'+id+'"][data-k="pass"]');if(p)p.checked=false}
+      save();render();return;
+    });
+    document.addEventListener('input',function(e){
+      var el=e.target,id=el.getAttribute&&el.getAttribute('data-id');
+      if(id&&el.getAttribute('data-k')==='note'){if(!state[id])state[id]={};state[id].note=el.value;save();return}
+      var k=el.id;if(k){state[k]=el.value;save()}
+    });
+    document.getElementById('who').addEventListener('input',function(){state.who=this.value;save()});
+    document.getElementById('day').addEventListener('change',function(){state.day=this.value;save()});
+    document.getElementById('device').addEventListener('input',function(){state.device=this.value;save()});
+    document.getElementById('verdict').addEventListener('change',function(){state.verdict=this.value;save()});
+    document.getElementById('failNote').addEventListener('input',function(){state.failNote=this.value;save()});
+    document.getElementById('sign').addEventListener('input',function(){state.sign=this.value;save()});
+    document.getElementById('makeBtn').onclick=make;
+    document.getElementById('makeBtn2').onclick=make;
+    document.getElementById('copyBtn').onclick=copy;
+    document.getElementById('downloadBtn').onclick=download;
+    document.getElementById('clearBtn').onclick=function(){if(confirm('清空本页所有勾选和备注？')){state={};localStorage.removeItem(KEY);render()}};
+    document.getElementById('themeBtn').onclick=function(){var h=document.documentElement;var n=h.getAttribute('data-theme')==='dark'?'light':'dark';h.setAttribute('data-theme',n);try{localStorage.setItem(KEY+'_theme',n)}catch(e){}this.textContent=n==='dark'?'浅色':'深色'};
+  }
+  function make(){
+    var c=count(),lines=[];
+    lines.push('# 来点秩序 v130 · 用户 UAT 签收单');
+    lines.push('');
+    lines.push('- 验收人：'+((document.getElementById('who').value||'').trim()||'（未填写）'));
+    lines.push('- 日期：'+(document.getElementById('day').value||'（未填写）'));
+    lines.push('- 设备/系统：'+((document.getElementById('device').value||'').trim()||'（未填写）'));
+    lines.push('- APK SHA256：26DFFDC8CF1A206574E7F5FA7944F945BA382B8E6C661F64F86C40A8CB8AF009');
+    lines.push('- 通过：'+c.pass+' / '+c.total+'；失败：'+c.fail);
+    lines.push('- 总判定：'+(document.getElementById('verdict').value==='pass'?'通过':(document.getElementById('verdict').value==='fail'?'不通过':'未判定')));
+    lines.push('');
+    lines.push('| 项 | 结果 | 备注 |');
+    lines.push('|---|---|---|');
+    allItems().forEach(function(x){var s=state[x[0]]||{};var r=s.pass?'通过':(s.fail?'失败':'未验');lines.push('| '+x[0]+' '+x[1]+' | '+r+' | '+String(s.note||'').replace(/\n/g,' ')+' |')});
+    var fn=(document.getElementById('failNote').value||'').trim();
+    if(fn){lines.push('');lines.push('## 失败项 / 备注');lines.push('');lines.push(fn)}
+    var sign=(document.getElementById('sign').value||'').trim();
+    lines.push('');lines.push('## 签字');lines.push('');
+    lines.push('- 用户签名：'+(sign||'（未填写）'));
+    lines.push('- 签字即表示本人已完成 A1–A14 与适用全局项，未由开发代理代操作或代判断。');
+    var out=document.getElementById('out');out.textContent=lines.join('\n');out.style.display='block';out.dataset.md=lines.join('\n');
+    return lines.join('\n');
+  }
+  async function copy(){
+    var md=make();try{await navigator.clipboard.writeText(md)}catch(e){var t=document.createElement('textarea');t.value=md;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
+  }
+  function download(){
+    var md=make();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='uat-v130-签收.md';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
+  }
+  try{var th=localStorage.getItem(KEY+'_theme');if(th){document.documentElement.setAttribute('data-theme',th);document.getElementById('themeBtn').textContent=th==='dark'?'浅色':'深色'}}catch(e){}
+  bind();render();
+})();
+</script>
+</body>
+</html>

@@ -106,7 +106,7 @@ node tools/release.mjs --dry-run   # 只预检 + 打印计划，零副作用
 | v106.2 | `0f4461a` | Tauri 版本注入 | `__VERSION__` 占位 + `build --check` 校验；exe/安装包名 = 106.2.0 |
 | v106.3 | `53cbae0` | 云同步 port9 清偿 | 104 条全绿；重新纳入 CORE + 快速门禁；门禁 32→33 步 |
 | v107 | `5c657d0` | 更新检查（只提示） | 关于页手动 + 24h 静默；版本比较只比主版本；`v107_update` 8 条；门禁 33→34 步 |
-| v130 | 50d0624 | Android 伴侣版 | 导出包装/UAT 夹具；移动筛选与卡片；SAF 导入导出；私有影子；签名 APK；用户真实设备 UAT 通过；APK SHA `26DFFDC8…8AF009`；快速 51/51 + 全量 2/2 |
+| v130 | 50d0624 | Android 伴侣版 | 导出包装/UAT 夹具；移动筛选与卡片；SAF 导入导出；私有影子；签名 APK；UAT 通过（陈小莲 / HUAWEI MATE40 / HarmonyOS 4.2.0）；APK SHA `26DFFDC8…8AF009`；快速 51/51 + 全量 2/2 |
 | v129 | 7ff5308 | 外观回 Notion | 删除流光玻璃皮肤与 blur，默认 notebook；浅色 Notion 令牌 |
 | v128 | 6654d4a | 去全部侧卡 | 右侧辅助卡全删，主区全宽 |
 | v127 | e155f85 | 主题页去侧卡 | 删除空主题侧栏，主题表全宽 |
