@@ -22,7 +22,7 @@ import java.util.Calendar
 import java.util.Locale
 
 /**
- * v135 Android 后台提醒。
+ * v136 Android 后台提醒。
  *
  * 页面只负责在数据变化时把「待办行动快照 + 下一次 09:00」写进来；
  * 这里负责落盘、闹钟、通知、重启重排。业务过滤口径与页面 reminderCandidates 对齐：

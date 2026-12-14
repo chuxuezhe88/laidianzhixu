@@ -15,7 +15,7 @@ function ck(n,ok,note){R.checks.push([n,!!ok,note||''])}
 function q(s){return document.querySelector(s)}function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function txt(e){return ((e&&e.textContent)||'').replace(/\\s+/g,' ').trim()}
 ready(function(){var A=window.__api;try{
-  A.stageImport(FIX,'uat-v130','');A.applyImport();
+  A.stageImport(FIX,'uat-v130','');A.applyImport('overwrite',{confirmed:true});
   A.setPage('task');A.refreshAll();
   var btn=q('#ntPage [data-act="mfilter"]');
   R.info.viewport=window.innerWidth;R.info.btn=!!btn&&getComputedStyle(btn).display!=='none';

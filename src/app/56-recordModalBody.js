@@ -117,7 +117,7 @@ var QUICK_OPTS=[
 
 // 弹窗基础框：标题 + 描述 + 关闭按钮 + 内容 + 底部
 function modalFrame(o){
-  return '<div class="modal-backdrop" data-mask="1">'
+  return '<div class="modal-backdrop'+(o.mobileFull?' modal-mobile-full':'')+'" data-mask="1">'
     +'<div class="modal'+(o.wide?' modal-wide':'')+'" role="dialog" aria-modal="true">'
     +'<div class="modal-header"><div class="modal-head-tx"><h2>'+esc(o.title)+'</h2>'+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+'</div>'
     +'<button class="nt-ibtn" data-act="modalclose" title="关闭">'+ic('close')+'</button></div>'
@@ -139,7 +139,7 @@ function recordModalHTML(m){
     +'<span class="sp"></span>'
     +'<button class="nt-tb" data-act="modalcancel">取消</button>'
     +'<button class="nt-new" data-act="modalsave">保存</button>';
-  return modalFrame({title:title,wide:true,body:recordModalBody(m.ds,r),footer:footer});
+  return modalFrame({title:title,wide:true,mobileFull:isMobileShell(),body:recordModalBody(m.ds,r),footer:footer});
 }
 function searchModalHTML(){
   var body='<div class="search-box">'+ic('search')+'<input id="searchInput" data-autofocus placeholder="输入关键词，搜索全部内容…" autocomplete="off"><kbd>Esc</kbd></div>'

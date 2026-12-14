@@ -66,4 +66,10 @@ select.npin{cursor:pointer}
 .reqrows{display:flex;flex-direction:column;gap:6px}
 .reqrow{display:flex;align-items:center;gap:6px}
 .reqrow .npin{flex:1}
+.reqrows-fold .reqfold{display:block;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;background:var(--bg2)}
+.reqfold summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
+.reqfold summary b{font-weight:600;color:var(--tx)}
+.reqfold summary em{margin-left:auto;font-style:normal;color:var(--tx3)}
+.reqfold .reqrow-body{display:flex;align-items:center;gap:6px;padding-top:8px}
+.reqfold .reqrow-body .npin{flex:1;min-width:0}
 

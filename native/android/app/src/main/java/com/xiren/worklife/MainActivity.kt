@@ -23,6 +23,7 @@ import android.webkit.WebView
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 
 /**
  * WebView 外壳。
@@ -66,6 +67,8 @@ class MainActivity : Activity() {
         private const val REQ_PICK_JSON = 7301
         private const val REQ_SAVE_JSON = 7302
         private const val REQ_NOTIFY = 7303
+        /** 导入文件上限：避免 SAF 选中超大文件时先 OOM 再报错 */
+        private const val MAX_JSON_BYTES = 32 * 1024 * 1024
         private const val NOTIFY_CHANNEL = "action_reminders"
         private const val NOTIFY_ID = 7304
         private val CALLBACK_ID = Regex("^[A-Za-z_$][A-Za-z0-9_$]{0,63}$")
@@ -220,7 +223,7 @@ class MainActivity : Activity() {
         } catch (t: Throwable) {
             Log.w(TAG, "无法打开文件选择器", t)
             clearPendingFile()
-            notifyFileCallback(cb, false, null)
+            notifyFileCallback(cb, false, null, "picker")
         }
     }
 
@@ -228,7 +231,7 @@ class MainActivity : Activity() {
     fun saveJsonFile(name: String?, content: String?, callback: String?) {
         val cb = sanitizeCallback(callback) ?: return
         if (content == null) {
-            notifyFileCallback(cb, false, null)
+            notifyFileCallback(cb, false, null, "empty_content")
             return
         }
         pendingFileCallback = cb
@@ -244,7 +247,7 @@ class MainActivity : Activity() {
         } catch (t: Throwable) {
             Log.w(TAG, "无法打开保存选择器", t)
             clearPendingFile()
-            notifyFileCallback(cb, false, null)
+            notifyFileCallback(cb, false, null, "picker")
         }
     }
 
@@ -258,12 +261,13 @@ class MainActivity : Activity() {
         pendingJsonText = null
     }
 
-    fun notifyFileCallback(callback: String?, ok: Boolean, text: String?) {
+    fun notifyFileCallback(callback: String?, ok: Boolean, text: String?, reason: String? = null) {
         if (!::webView.isInitialized) return
         val name = sanitizeCallback(callback) ?: return
         val payload = if (text == null) "null" else JSONObject.quote(text)
+        val reasonJson = if (reason == null) "null" else JSONObject.quote(reason)
         val js = "(function(){try{var f=window[" + JSONObject.quote(name) +
-            "];if(typeof f==='function')f(" + ok + "," + payload + ");}catch(e){}})();"
+            "];if(typeof f==='function')f(" + ok + "," + payload + "," + reasonJson + ");}catch(e){}})();"
         webView.evaluateJavascript(js, null)
     }
 
@@ -277,21 +281,19 @@ class MainActivity : Activity() {
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) {
             clearPendingFile()
-            notifyFileCallback(cb, false, null)
+            notifyFileCallback(cb, false, null, "canceled")
             return
         }
         try {
             if (requestCode == REQ_PICK_JSON) {
-                val text = contentResolver.openInputStream(uri)?.use { input ->
-                    input.bufferedReader(Charsets.UTF_8).readText()
-                }
+                val read = readJsonText(uri)
                 clearPendingFile()
-                notifyFileCallback(cb, !text.isNullOrBlank(), text)
+                notifyFileCallback(cb, read.second == null, read.first, read.second)
             } else {
                 val text = pendingJsonText
                 if (text == null) {
                     clearPendingFile()
-                    notifyFileCallback(cb, false, null)
+                    notifyFileCallback(cb, false, null, "empty_content")
                     return
                 }
                 contentResolver.openOutputStream(uri, "wt")?.use { out ->
@@ -303,7 +305,31 @@ class MainActivity : Activity() {
         } catch (t: Throwable) {
             Log.w(TAG, "SAF 读写失败", t)
             clearPendingFile()
-            notifyFileCallback(cb, false, null)
+            notifyFileCallback(cb, false, null, if (requestCode == REQ_PICK_JSON) "read" else "write")
+        }
+    }
+
+    /** 读文件并限制体积；返回 (正文, 失败原因)，原因为 null 表示成功。 */
+    private fun readJsonText(uri: Uri): Pair<String?, String?> {
+        val input = contentResolver.openInputStream(uri) ?: return null to "read"
+        return try {
+            input.use { ins ->
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val n = ins.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > MAX_JSON_BYTES) return null to "too_large"
+                    out.write(buf, 0, n)
+                }
+                val text = String(out.toByteArray(), Charsets.UTF_8)
+                if (text.isBlank()) "" to "empty" else text to null
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "SAF 读取失败", t)
+            null to "read"
         }
     }
 
@@ -367,7 +393,7 @@ class MainActivity : Activity() {
 
     /**
      * v134 行动提醒桥：只做两件事 —— 请求通知权限、发一条本地通知。
-     * v135：前台通知 + 后台闹钟调度桥；后台由 ReminderAlarm/ReminderReceiver 负责。
+     * v136：前台通知 + 后台闹钟调度桥；后台由 ReminderAlarm/ReminderReceiver 负责。
      */
     private inner class NotifyBridge {
         @JavascriptInterface

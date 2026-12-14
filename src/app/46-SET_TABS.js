@@ -105,7 +105,7 @@ function setRemindHTML(){
     '应用运行时发送 Windows / Android 系统通知；关闭时只有应用内提醒');
   h+=setRowHTML('后台提醒',
     setSelHTML('reminderBackground',yn,data.settings.reminderBackground),
-    'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知；华为/荣耀还需在系统设置允许自启动');
+    'v136：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知；华为/荣耀还需在系统设置允许自启动');
   h+=setRowHTML('开机启动',
     setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
     '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');
@@ -384,6 +384,14 @@ function setDiagHTML(){
         +'<button class="nt-tb" data-act="snaprestore" data-key="'+esc(s.key)+'">恢复</button></span></div>';
     }).join('')+'</div>')
       :'<span class="muted">还没有快照（导入 / 清空 / 恢复前会自动留一份）</span>');
+  // ②.5 移动端原生影子：localStorage 损坏时仍可从私有影子恢复
+  if(typeof isMobileShell==='function'&&isMobileShell()){
+    var sb=window.WBWidget||window.AndroidWidget||window.HarmonyWidget;
+    if(sb&&typeof sb.readData==='function'){
+      h+=setRowHTML('原生影子备份','<button class="nt-tb" data-act="restoreshadow">从影子恢复</button>',
+        '独立于浏览器 localStorage；恢复前同样会先留快照');
+    }
+  }
   // ③ 损坏隔离副本（只可能在"数据读不出来"时产生）
   var cks=corruptKeys();
   h+=setRowHTML('损坏隔离副本',

@@ -84,10 +84,7 @@ const mutations=[
   {n:'M24 种子重新播种 memo',
    from:"  var s=emptyData();\n  s.media.platforms=",
    to:"  var s=emptyData();\n  s.memo=[{id:uid(),text:'记得买牛奶',done:false}];\n  s.media.platforms="},
-  {n:'M25 MOBILE_CREATE 加回 memo（永不命中的死键）',
-   // 【v94】记账删除后 MOBILE_CREATE 收尾回到 qa:1}，锚点同步
-   from:"var MOBILE_CREATE={action:1,habitlog:1,note:1,qa:1};",
-   to:"var MOBILE_CREATE={memo:1,action:1,habitlog:1,note:1,qa:1};"},
+  // 【v136 退役】M25 MOBILE_CREATE 白名单已移除，变异锚点不存在
   // 【v93 退役】M26 打卡日历视图已随「删全部日历/时间线视图」删除，变异对象不存在
   {n:'M27 侧区「今日待打卡」卡复活（action 页不该有侧卡）',
    from:"function asideHTML(p,v){",

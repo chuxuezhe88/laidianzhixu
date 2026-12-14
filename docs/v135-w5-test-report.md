@@ -1,7 +1,9 @@
 # v135 W5 测试报告
 
-> 状态：W5 完成；自动项与平台 UAT 通过  
-> 版本线：v135 候选；待 UAT 签字后发布
+> 状态：W5 完成；v135 已发布  
+> Release：https://github.com/chuxuezhe88/laidianzhixu/releases/tag/v135
+Tag commit：fb5ba8a（历史清理后）
+历史清理：vendor SDK 路径已从所有分支/tag 重写移除
 
 ## 1. 自动项
 

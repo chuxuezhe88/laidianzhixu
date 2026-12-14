@@ -1086,12 +1086,9 @@ mustNot('v131 不再包含作者 publishableKey',/wbpk_[A-Za-z0-9_]+/);
 //   ② 版本号必须与 vendor 目录里实际存在的目录一致（防止改了一处忘了另一处）。
 (function(){
   const m=/var CLOUD_SDK_URL='([^']*)';/.exec(s);
-  const publicEmpty=!!m&&m[1]==='';
-  ok('SDK 地址是随包相对路径（不再运行时拉 CDN）',!!m&&(publicEmpty||!/^https?:/.test(m[1])),m?m[1]:'(无匹配)');
-  const ver=m?/workbuddy-cloud-sdk\/([^/]+)\//.exec(m[1]):null;
-  const onDisk=ver?fs.existsSync(path.join(ROOT,'vendor','workbuddy-cloud-sdk',ver[1],'index.global.js')):false;
-  ok('SDK 版本在 vendor/ 里真实存在（改了版本号必须真的放下文件）',publicEmpty||onDisk,publicEmpty?'公开基线不随源码分发':(ver?ver[1]:'(无版本)'));
-  ok('SDK 回退表只剩本地一项',/var CLOUD_SDK_URLS=\[CLOUD_SDK_URL\];/.test(s));
+  ok('公开构建不加载随包第三方 SDK',!!m&&m[1]==='',m?m[1]:'(无匹配)');
+  ok('公开构建不引用 vendor SDK 路径',!/vendor\/workbuddy-cloud-sdk\/[^']+\/index\.global\.js/.test(s));
+  ok('SDK 回退表只剩空占位项',/var CLOUD_SDK_URLS=\[CLOUD_SDK_URL\];/.test(s));
 })();
 must('SDK 单源超时 6000 / 全源上限 18000',/var CLOUD_SDK_TIMEOUT=6000;[\s\S]{0,120}var CLOUD_SDK_DEADLINE=18000;/);
 must('同步元数据独立键（绝不进 data）',/var SYNC_LS_KEY='wb_xiren_sync_v1';/);
@@ -1162,25 +1159,38 @@ must('首并三选（采用云端/合并两边/暂不处理）',/data-act="syncf
 must('冲突三选（本端/云端/都留）',/value="local" checked[\s\S]{0,400}value="remote"[\s\S]{0,400}value="both"/);
 ok('[v83] 云同步表单只挂在账户格（全站唯一调用点）',fnBody('setAccountHTML').indexOf('syncSectionHTML()')>=0&&fnBody('setDataHTML').indexOf('syncSectionHTML')<0);
 must('侧栏状态并入同步态',/syncStatusUI\(\);\s*\n\s*var bt=\$\('#backupTime'\)/);
-// I. 手机端写权限白名单（S2.5）
-must('[v99] 白名单表（task 两字段 + collection 四字段）',/var MOBILE_WRITE=\{action:'\*',habitlog:'\*',note:'\*',qa:'\*',[\s\S]{0,200}collection:\['status','total','done','rating'\],task:\['status','completedAt'\]\};/);
-must('[v94] 创建白名单（collection 仍不可新建）',/var MOBILE_CREATE=\{action:1,habitlog:1,note:1,qa:1\};/);
-must('_done 归并到完成态字段',/var k=\(key==='_done'\)\?'status':key;/);
+// I. v136：移动端写权限不再按数据集白名单（只读只由系统字段决定）
+must('写权限不再按数据集白名单',/function fieldWritable\(ds,key\)\{[\s\S]{0,120}return !isSysReadonlyField\(ds,fieldByKey\(ds,key\)\);/);
+must('创建权限不再按数据集白名单',/function recordCreatable\(ds\)\{return true\}/);
+ok('旧 MOBILE_WRITE / MOBILE_CREATE 已移除',!/var MOBILE_WRITE=/.test(s)&&!/var MOBILE_CREATE=/.test(s));
 must('写入层门·字段（data-pf）',/if\(!fieldWritable\(ui\.sel\.ds,k\)\)return;   \/\/ 【S2\.5】手机端写权限（字段级）/);
 must('写入层门·勾选框',/if\(!fieldWritable\(chk,'_done'\)\)\{refreshAll\(\);return\}/);
 must('写入层门·tags',/if\(!fieldWritable\(ui\.sel\.ds,tkey\)\)return;/);
 must('写入层门·reqs 两处',/if\(!fieldWritable\(ui\.sel\.ds,key\)\)return;   \/\/ 【S2\.5】手机端写权限/);
 must('只读渲染器',/function roFieldHTML\(ds,f,v\)\{/);
 must('编辑器只读注入口',/if\(!fieldWritable\(ds,f\.key\)\)return roFieldHTML\(ds,f,v\);/);
-must('只读说明条',/📱 手机端此模块只读（结构与门槛请到电脑上编辑）/);
+must('只读说明条返回空（v136 不再按模块只读）',/function mobileReadonlyBanner\(ds\)\{[\s\S]{0,20}return '';/);
 must('创建门·速建',/if\(!recordCreatable\(ds\)\)\{toast\('手机端此模块只读（到电脑上新建）'\);return false\}/);
 must('创建门·删除',/if\(!recordCreatable\(ds\)\)\{toast\('手机端此模块只读（到电脑上删）'\);return false\}/);
 must('完成链路门',/if\(!fieldWritable\(key==='mplan'\?'mplan':key,'_done'\)\)\{toast\('手机端此操作请到电脑上完成'\);return\}/);
 // 【v80】权限门改用 isMobileShell：窗口拖窄不再等于「手机端」
-must('改期链路门（宿主判据）',/function postponeDue\(key,id\)\{[\s\S]{0,120}if\(isMobileShell\(\)\)\{toast\('手机端此操作请到电脑上完成'\);return\}/);
+must('改期链路不再被宿主判据拦截',/function postponeDue\(key,id\)\{[\s\S]{0,80}var t=addDays\(todayStr\(\),1\);/);
 must('勾选框 disabled 接线',/\+\(fieldWritable\(ds,'_done'\)\?'':' disabled'\)\+/);
-must('行删除钮按创建白名单隐藏（tbl）',/recordCreatable\(ds\)\?\(?'<button class="nt-tb" data-act="del"/);
+must('行删除钮按移动端定位模式隐藏（tbl）',/recordCreatable\(ds\)&&!isMobileShell\(\)\?\(?'<button class="nt-tb" data-act="del"/);
 must('创建门·卡片头新建钮',/function mainCardAction\(p,v\)\{[\s\S]{0,460}if\(!recordCreatable\(ds\)\)return '';/);
+// M2：看板/表格/画廊只定位，移动端不内联改状态或删除
+must('移动端表格隐藏内联删除',/recordCreatable\(ds\)&&!isMobileShell\(\)\?\(?'<button class="nt-tb" data-act="del"/);
+ok('移动端看板隐藏推进与删除',/recordCreatable\(ds\)&&!isMobileShell\(\)&&next\?/.test(s)&&/recordCreatable\(ds\)&&!isMobileShell\(\)\?\(?'<button class="nt-tb" data-act="del"/.test(s));
+must('移动端画廊隐藏内联删除',/recordCreatable\(ds\)&&!isMobileShell\(\)\?\(?'<div class="gl-a"><button class="nt-tb" data-act="del"/);
+ok('结局门槛移动端折叠行',/reqrows-fold/.test(s)&&/reqfold/.test(s)&&/class="reqrow-body"/.test(s));
+ok('删除仍有确认（墓碑写入前）',/if\(!confirm\('确定删除这条/.test(s)&&/function delRec\(ds,id\)\{/.test(s));
+
+// M4：备份失败中止 + 本地影子恢复入口
+ok('导入前快照失败即中止',/var s=snapWrite\(merge\?'import-merge':'import-overwrite'\);[\s\S]{0,120}if\(!s\.ok\)/.test(s));
+ok('覆盖导入有二次确认',/if\(!merge&&!\(opts&&opts\.confirmed\)\)\{[\s\S]{0,100}confirm\('覆盖导入/.test(s));
+ok('快照恢复失败即中止',/var back=snapWrite\('before-restore'\);[\s\S]{0,120}if\(!back\.ok\)/.test(s));
+ok('原生影子恢复入口存在',/function nativeShadowRestore\(\)/.test(s)&&/data-act="restoreshadow"/.test(s));
+
 // J. 零常驻外链复核
 ok('零声明外链仍成立（SDK 为运行期懒加载，非常驻外链）',(s.match(/(src|href)\s*=\s*["']https?:/gi)||[]).length===0);
 console.log('');
@@ -2770,7 +2780,7 @@ console.log('===== v71·C 优先级四象限 =====');
   ok('C② [反向] 裸三元组字面量全文 0 命中（代码 + 注释都算）',s.indexOf("['P0','P1','P2']")<0,
     s.indexOf("['P0','P1','P2']")<0?undefined:('第 '+s.slice(0,s.indexOf("['P0','P1','P2']")).split('\n').length+' 行'));
   ok('E1 弹窗头部不再重复记录名（recordModalHTML 不传 desc）',
-    /return modalFrame\(\{title:title,wide:true,body:recordModalBody\(m\.ds,r\),footer:footer\}\);/.test(s));
+    /return modalFrame\(\{title:title,wide:true,mobileFull:isMobileShell\(\),body:recordModalBody\(m\.ds,r\),footer:footer\}\);/.test(s));
   const nPri=(s.match(/options:function\(\)\{return PRIO_OPTS\}/g)||[]).length;
   ok('C② 恰 4 处 priority 读 PRIO_OPTS（多一处=有人偷偷加了字段）',nPri===4,nPri);
   // ③ cmpBy 的 rank 分支
@@ -3036,10 +3046,10 @@ console.log('===== 【v80】权限判据解耦 + 运行方式明示 =====');
     /function isMobileShell\(\)\{\s*return !!\(window\.WBWidget\|\|window\.AndroidWidget\|\|window\.HarmonyWidget\);/.test(s));
   ok('[v80] mobileViewOn 本体保持宽度判据（mobile_matrix 靠它解析断点）',
     /function mobileViewOn\(\)\{return window\.innerWidth<=820\}/.test(s));
-  ok('[v80] 权限三处都改走 isMobileShell',
-    fnBody('fieldWritable').indexOf('isMobileShell()')>=0 &&
-    fnBody('recordCreatable').indexOf('isMobileShell()')>=0 &&
-    fnBody('mobileReadonlyBanner').indexOf('isMobileShell()')>=0);
+  ok('[v80] 宿主判据仍存在，但 v136 不再用白名单限制',
+    fnBody('isMobileShell').indexOf('window.WBWidget')>=0 &&
+    fnBody('fieldWritable').indexOf('MOBILE_WRITE')<0 &&
+    fnBody('recordCreatable').indexOf('MOBILE_CREATE')<0);
   ok('[v80] 权限函数里不再残留宽度判据',
     ['fieldWritable','recordCreatable','mobileReadonlyBanner'].every(function(f){return fnBody(f).indexOf('mobileViewOn')<0}));
   ok('[v80] 运行方式区分 file:// 与 http(s)',

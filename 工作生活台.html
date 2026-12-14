@@ -373,6 +373,12 @@ select.npin{cursor:pointer}
 .reqrows{display:flex;flex-direction:column;gap:6px}
 .reqrow{display:flex;align-items:center;gap:6px}
 .reqrow .npin{flex:1}
+.reqrows-fold .reqfold{display:block;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;background:var(--bg2)}
+.reqfold summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
+.reqfold summary b{font-weight:600;color:var(--tx)}
+.reqfold summary em{margin-left:auto;font-style:normal;color:var(--tx3)}
+.reqfold .reqrow-body{display:flex;align-items:center;gap:6px;padding-top:8px}
+.reqfold .reqrow-body .npin{flex:1;min-width:0}
 
 /* ===== 弹窗体系：记录编辑 / 搜索 / 快速新增 ===== */
 .modal-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,15,15,.42);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 24px;z-index:80;overflow-y:auto}
@@ -486,6 +492,11 @@ select.npin{cursor:pointer}
 .set-nav{flex-direction:row;position:static;overflow-x:auto;gap:6px;padding-bottom:6px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
 .set-navitem{flex:none;white-space:nowrap}
 .set-body{min-width:0}
+/* v136：移动端记录编辑统一全屏，看板/表格只负责定位 */
+.modal-backdrop.modal-mobile-full{padding:0;align-items:stretch}
+.modal-backdrop.modal-mobile-full .modal{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0}
+.modal-backdrop.modal-mobile-full .modal-header{padding-top:calc(12px + env(safe-area-inset-top))}
+.modal-backdrop.modal-mobile-full .modal-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 /* 窄屏（≤900px）：主区/侧区塌成单列；概览条随栅格同列展示 */
 @media(max-width:900px){
@@ -1091,7 +1102,7 @@ function prioShort(v){
 }
 // 应用版本号：此前版本号只活在注释里（对话里说 v70 而界面无从查证）。
 // 放在「关于」分区展示，也是排查「用户说的是哪一版」的唯一权威。
-var APP_VERSION='v135';
+var APP_VERSION='v136';
 // 产品名：用户看得见的名字只有一个来源，其余位置一律引用它。
 //   ⚠️ 静态首帧（<title> / 侧栏 DOM 字面量）引用不到常量，必须写死并靠 data.js 的一条
 //      「字面量 === APP_NAME」断言锁住 —— 否则改了常量 title 会永久停在旧名
@@ -2224,10 +2235,14 @@ function snapRestore(key){
   if(!raw){toast('快照不存在（可能已被更早的快照挤掉）');return false}
   var doc=null;
   try{doc=JSON.parse(raw)}catch(e){pushErr('snap.restore',e);toast('快照无法解析，未做任何改动');return false}
-  var back=snapWrite('before-restore');   // 恢复前先留一份：防"恢复即丢失当前状态"
-  data=normalize(doc);
+  // 恢复本身也会覆盖当前状态：先留一份，失败就中止。
+  var back=snapWrite('before-restore');
+  if(!back.ok){toast('当前状态备份失败（'+back.err+'），未恢复；现有数据未改动');return false}
+  var next=null;
+  try{next=normalize(doc)}catch(e){pushErr('snap.restore.normalize',e);toast('快照无法整理，未做任何改动');return false}
+  data=next;
   scheduleSave();refreshAll();
-  toast('已恢复快照'+(back.ok?'（当前状态也已留档）':''));
+  toast('已恢复快照（当前状态也已留档）');
   return true;
 }
 
@@ -2581,15 +2596,31 @@ function nativeFileBridge(){
 }
 function nativeFileExport(){
   var b=nativeFileBridge();if(!b)return false;
-  window.__wbFileCb=function(ok){toast(ok?'已导出到所选文件':'已取消导出')};
+  window.__wbFileCb=function(ok,text,reason){
+    if(ok){toast('已导出到所选文件');return}
+    if(reason==='canceled')toast('已取消导出');
+    else if(reason==='write')toast('写入文件失败，原文件可能未改动，请重试');
+    else if(reason==='picker')toast('无法打开保存选择器');
+    else toast('导出失败，请重试');
+  };
   try{b.saveJson('来点秩序-'+todayStr()+'.json',exportDocText(),'__wbFileCb')}catch(e){toast('导出失败：'+((e&&e.message)||e));return true}
   return true;
 }
 function nativeFileImport(){
   var b=nativeFileBridge();if(!b)return false;
-  window.__wbFileCb=function(ok,text){
-    if(!ok){toast('已取消导入');return}
+  window.__wbFileCb=function(ok,text,reason){
+    if(!ok){
+      if(reason==='empty')toast('文件为空，现有数据未改动');
+      else if(reason==='too_large')toast('文件过大（上限 32MB），现有数据未改动');
+      else if(reason==='read')toast('读取文件失败，现有数据未改动');
+      else if(reason==='picker')toast('无法打开文件选择器');
+      else if(reason==='canceled')toast('已取消导入');
+      else toast('导入失败，现有数据未改动');
+      return;
+    }
     var obj=null;try{obj=JSON.parse(String(text||''))}catch(e){toast('文件不是有效的数据 JSON，现有数据未改动');return}
+    var u=unwrapExportDoc(obj);
+    if(u.error){toast('这个导出文件版本过新，当前软件无法导入；现有数据未改动');return}
     if(!looksLikeDataDoc(obj)){toast('这个文件不像本应用的数据，现有数据未改动');return}
     stageImport(obj,'Android 文件',String(text||''));
   };
@@ -2702,16 +2733,33 @@ function mergeImportedDoc(inc){
   if(data&&data.settings)out.settings=syncCopy(data.settings)||data.settings;
   return out;
 }
-function applyImport(mode){
+function applyImport(mode,opts){
   var p=ui.impPending;
   if(!p){closeModal();return false}
   var merge=(mode==='merge');
+  // 覆盖是破坏性操作：预览之后再做一次明确确认；合并不替换现有数据，不额外弹。
+  if(!merge&&!(opts&&opts.confirmed)){
+    if(!confirm('覆盖导入会用文件内容替换当前全部数据。\n当前数据会先留一份快照，确定继续吗？'))return false;
+  }
+  // 备份失败必须中止：没有可回退快照时不允许改数据。
   var s=snapWrite(merge?'import-merge':'import-overwrite');
-  data=normalize(merge?mergeImportedDoc(p.doc):p.doc);
+  if(!s.ok){
+    toast('导入前的数据备份失败（'+s.err+'），已中止；现有数据未改动');
+    return false;
+  }
+  var next=null;
+  try{
+    next=normalize(merge?mergeImportedDoc(p.doc):p.doc);
+  }catch(e){
+    pushErr('import.normalize',e);
+    toast('导入数据无法整理，已中止；现有数据未改动');
+    return false;
+  }
+  data=next;
   ui.impPending=null;
   scheduleSave();refreshAll();closeModal();
   var what=merge?'已合并导入':'已覆盖导入';
-  toast(s.ok?(what+'（导入前的数据已留快照，可在「设置 → 诊断」回滚）'):(what+'（快照失败：'+s.err+'，请立刻导出备份）'));
+  toast(what+'（导入前的数据已留快照，可在「设置 → 诊断」回滚）');
   return true;
 }
 function cancelImport(){
@@ -3610,8 +3658,6 @@ function completeDue(key,id){
   toast(over?'今日已超 8 个番茄，本次完成不计分':'已处理');
 }
 function postponeDue(key,id){
-  // 【S2.5】手机端写权限：改期属于结构字段编辑（与编辑器里的日期字段只读一致），留在电脑端
-  if(isMobileShell()){toast('手机端此操作请到电脑上完成');return}   // 【v80】权限门
   var t=addDays(todayStr(),1);
   if(key==='task'){var b=findById(data.dev.tasks,id);if(b)b.due=t}
   else if(key==='release'){var d=findById(data.dev.releases,id);if(d)d.planDate=t}
@@ -5857,7 +5903,7 @@ function tblHTML(view){
         //   且 dispatchAction 里从来没有 foodadd 的处理器 —— 真渲染出来也是一颗点了没反应的死按钮。
         //   是 _qa/p3_actions.js 的「字面量必须有处理器」静态检查把它翻出来的。
         +'<button class="nt-tb" data-act="open" data-ds="'+ds+'" data-id="'+r.id+'">打开</button>'
-        +(recordCreatable(ds)?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'">'+ic('trash')+'</button>'):'')+'</td>';
+        +(recordCreatable(ds)&&!isMobileShell()?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'">'+ic('trash')+'</button>'):'')+'</td>';
       h2+='</tr>';
       if(sub&&exp){
         childrenOf(sub.ds,sub.fk,r.id).forEach(function(k){
@@ -5946,8 +5992,8 @@ function boardHTML(view){
       var cfB=cardColsHTML(view,r);   // null=没配（走默认），''/html=用户配了（按配置，哪怕全空）
       h+='<div class="cm">'+(cfB==null?cardMeta(ds,r):cfB)+'</div>';
       h+='<div class="ca">'
-        +(recordCreatable(ds)&&next?('<button class="nt-tb" data-act="adv" data-kind="'+view.advance+'" data-id="'+r.id+'" style="color:var(--green)">推进到'+esc(next)+'</button>'):'')
-        +(recordCreatable(ds)?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" style="color:var(--tx3)">'+ic('trash')+'</button>'):'')+'</div>';
+        +(recordCreatable(ds)&&!isMobileShell()&&next?('<button class="nt-tb" data-act="adv" data-kind="'+view.advance+'" data-id="'+r.id+'" style="color:var(--green)">推进到'+esc(next)+'</button>'):'')
+        +(recordCreatable(ds)&&!isMobileShell()?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" style="color:var(--tx3)">'+ic('trash')+'</button>'):'')+'</div>';
       h+='</div>';
     });
     h+='</div>';
@@ -5968,7 +6014,7 @@ function galleryCardHTML(view,ds,r){
   return '<div class="gl-card'+(dn?' done':'')+rowSel(ds,r.id)+'" data-open="1" data-ds="'+ds+'" data-id="'+r.id+'">'
     +'<div class="gl-t">'+esc(cut(recTitle(ds,r),46))+'</div>'
     +'<div class="gl-m">'+meta+'</div>'
-    +(recordCreatable(ds)?('<div class="gl-a"><button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" title="删除" style="color:var(--tx3)">'+ic('trash')+'</button></div>'):'')
+    +(recordCreatable(ds)&&!isMobileShell()?('<div class="gl-a"><button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" title="删除" style="color:var(--tx3)">'+ic('trash')+'</button></div>'):'')
     +'</div>';
 }
 function galleryHTML(view){
@@ -7536,7 +7582,7 @@ function setRemindHTML(){
     '应用运行时发送 Windows / Android 系统通知；关闭时只有应用内提醒');
   h+=setRowHTML('后台提醒',
     setSelHTML('reminderBackground',yn,data.settings.reminderBackground),
-    'v135：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知；华为/荣耀还需在系统设置允许自启动');
+    'v136：Android 使用系统闹钟，Windows 关闭窗口后托盘运行；需同时开启系统通知；华为/荣耀还需在系统设置允许自启动');
   h+=setRowHTML('开机启动',
     setSelHTML('reminderAutostart',yn,data.settings.reminderAutostart),
     '仅 Windows；与后台提醒一起使用时，登录后隐藏到托盘');
@@ -7815,6 +7861,14 @@ function setDiagHTML(){
         +'<button class="nt-tb" data-act="snaprestore" data-key="'+esc(s.key)+'">恢复</button></span></div>';
     }).join('')+'</div>')
       :'<span class="muted">还没有快照（导入 / 清空 / 恢复前会自动留一份）</span>');
+  // ②.5 移动端原生影子：localStorage 损坏时仍可从私有影子恢复
+  if(typeof isMobileShell==='function'&&isMobileShell()){
+    var sb=window.WBWidget||window.AndroidWidget||window.HarmonyWidget;
+    if(sb&&typeof sb.readData==='function'){
+      h+=setRowHTML('原生影子备份','<button class="nt-tb" data-act="restoreshadow">从影子恢复</button>',
+        '独立于浏览器 localStorage；恢复前同样会先留快照');
+    }
+  }
   // ③ 损坏隔离副本（只可能在"数据读不出来"时产生）
   var cks=corruptKeys();
   h+=setRowHTML('损坏隔离副本',
@@ -9054,17 +9108,23 @@ function panelInput(ds,f,v,rec){
   if(f.type==='reqs'){
     var rq=isArr(v)?v:[];
     var qopts=fieldOpts(f);
-    var rh='<div class="reqrows">';
+    var fold=isMobileShell();
+    var rh='<div class="reqrows'+(fold?' reqrows-fold':'')+'">';
     rq.forEach(function(it,i){
-      rh+='<div class="reqrow">'
-        // 【第八批·第五回】门槛行的属性下拉同样补空值首项（qualityId 为空时别假显示第一项）
-        +'<select class="npin" data-key="'+f.key+'" data-preq="qualityId" data-idx="'+i+'">'
+      var qlabel='未选属性';
+      qopts.forEach(function(o){if(String(o.value)===String(it.qualityId||''))qlabel=o.label});
+      var tlabel=(it.threshold==null||it.threshold==='')?'未设门槛':('≥ '+it.threshold);
+      var row='<select class="npin" data-key="'+f.key+'" data-preq="qualityId" data-idx="'+i+'">'
         +'<option value=""'+((it.qualityId===''||it.qualityId==null)?' selected':'')+'></option>'
         +qopts.map(function(o){return '<option value="'+esc(o.value)+'"'+(String(o.value)===String(it.qualityId||'')?' selected':'')+'>'+esc(o.label)+'</option>'}).join('')
         +'</select>'
         +'<input class="npin" type="number" style="width:84px" data-key="'+f.key+'" data-preq="threshold" data-idx="'+i+'" value="'+esc(it.threshold==null?'':it.threshold)+'" placeholder="门槛">'
-        +'<button class="nt-tb" data-act="reqdel" data-key="'+f.key+'" data-idx="'+i+'">'+ic('close')+'</button>'
-        +'</div>';
+        +'<button class="nt-tb" data-act="reqdel" data-key="'+f.key+'" data-idx="'+i+'">'+ic('close')+'</button>';
+      if(fold){
+        rh+='<details class="reqrow reqfold" open><summary><span>门槛 '+(i+1)+'</span><b>'+esc(qlabel)+'</b><em>'+esc(tlabel)+'</em></summary><div class="reqrow-body">'+row+'</div></details>';
+      }else{
+        rh+='<div class="reqrow">'+row+'</div>';
+      }
     });
     rh+='<button class="nt-tb" data-act="reqadd" data-key="'+f.key+'">＋ 添加门槛</button></div>';
     return rh;
@@ -9290,7 +9350,7 @@ var QUICK_OPTS=[
 
 // 弹窗基础框：标题 + 描述 + 关闭按钮 + 内容 + 底部
 function modalFrame(o){
-  return '<div class="modal-backdrop" data-mask="1">'
+  return '<div class="modal-backdrop'+(o.mobileFull?' modal-mobile-full':'')+'" data-mask="1">'
     +'<div class="modal'+(o.wide?' modal-wide':'')+'" role="dialog" aria-modal="true">'
     +'<div class="modal-header"><div class="modal-head-tx"><h2>'+esc(o.title)+'</h2>'+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+'</div>'
     +'<button class="nt-ibtn" data-act="modalclose" title="关闭">'+ic('close')+'</button></div>'
@@ -9312,7 +9372,7 @@ function recordModalHTML(m){
     +'<span class="sp"></span>'
     +'<button class="nt-tb" data-act="modalcancel">取消</button>'
     +'<button class="nt-new" data-act="modalsave">保存</button>';
-  return modalFrame({title:title,wide:true,body:recordModalBody(m.ds,r),footer:footer});
+  return modalFrame({title:title,wide:true,mobileFull:isMobileShell(),body:recordModalBody(m.ds,r),footer:footer});
 }
 function searchModalHTML(){
   var body='<div class="search-box">'+ic('search')+'<input id="searchInput" data-autofocus placeholder="输入关键词，搜索全部内容…" autocomplete="off"><kbd>Esc</kbd></div>'
@@ -9756,6 +9816,7 @@ function dispatchAction(a,act){
   if(a==='impmerge')return applyImport('merge');
   if(a==='impcancel')return cancelImport();
   if(a==='snaprestore')return snapRestore(act.getAttribute('data-key'));
+  if(a==='restoreshadow')return nativeShadowRestore();
   if(a==='corruptexport')return exportCorrupt(act.getAttribute('data-key'));
   if(a==='errclear'){errClear();refreshAll();toast('错误日志已清空');return}
   if(a==='noteclear'){noteClear();refreshAll();toast('预期内失败计数已清零');return}
@@ -11290,34 +11351,17 @@ function syncDataSet(o){data=normalize(o);scheduleSave();refreshAll();syncStatus
 // 其余（含 ending/level/quality/topic 的结构与门槛、以及各表的结构字段）手机上只读——
 // 控件层渲染为纯文本、写入层双重设防、新建/删除按 ds 再收紧。同一渲染器按宽度降级，不做两套代码。
 // ============================================================================
-var MOBILE_WRITE={action:'*',habitlog:'*',note:'*',qa:'*',
-  // 【v99】mobile 可写：进度已拆成 total/done，白名单跟着换（progress 已不是字段，gen-schema 会报错指）
-  collection:['status','total','done','rating'],task:['status','completedAt']};
-  // 【v94】记账模块删除：原「手机端可写流水」的 entry 例外随之移除
-var MOBILE_CREATE={action:1,habitlog:1,note:1,qa:1};
-
-// 【v80】宿主判据：只有**原生移动壳**才进受限模式。
-//   ⚠️ 权限判据绝对不能用 innerWidth，三个理由：
-//     1) 桌面窗口可缩放，拖到 820 以下会让整个应用静默变成「手机端只读」；
-//     2) innerWidth 是 CSS 像素 —— 1440 逻辑宽在 175% 系统缩放下 ≈ 823，不拖窗口也会进只读；
-//     3) 只读是给「没有键盘、没有鼠标」的壳用的，与窗口宽度无关。
-//   宽度仍然决定**交互形态**（拖柄是否渲染、删除是否用 confirm），那是 CSS 级的事，见下面三处。
-//   ⚠️ Windows 壳的桥名必须是 WBHost 之类，**不能**叫 WBWidget ——
-//      否则桌面端会被误判成移动壳，全应用只读。
+// v136：移动端不再按数据集限制写权限。
+// 桌面/移动共用同一套字段与系统字段规则；只读只由「系统生成字段」决定。
+// 旧 MOBILE_WRITE / MOBILE_CREATE 白名单已移除。
 function isMobileShell(){
   return !!(window.WBWidget||window.AndroidWidget||window.HarmonyWidget);
 }
 function mobileViewOn(){return window.innerWidth<=820}
 function fieldWritable(ds,key){
-  if(isSysReadonlyField(ds,fieldByKey(ds,key)))return false;
-  if(!isMobileShell())return true;   // 【v80】权限只看宿主，不看窗口宽度
-  var m=MOBILE_WRITE[ds];
-  if(m==null)return false;
-  if(m==='*')return true;
-  var k=(key==='_done')?'status':key;     // 勾选框对应完成态字段（status 型数据集）
-  return m.indexOf(k)>=0;
+  return !isSysReadonlyField(ds,fieldByKey(ds,key));
 }
-function recordCreatable(ds){return !isMobileShell()||!!MOBILE_CREATE[ds]}   // 【v80】同上
+function recordCreatable(ds){return true}
 function mobileBack(){
   var handled=true;
   if(ui.mfilterOpen){ui.mfilterOpen=false;refreshPage()}
@@ -11344,9 +11388,27 @@ function nativeShadowRead(){
     return JSON.parse(String(raw));
   }catch(e){note('native.shadow.read');return null}
 }
+function nativeShadowRestore(){
+  try{
+    var h=window.WBWidget||window.AndroidWidget||window.HarmonyWidget;
+    if(!h||typeof h.readData!=='function'){toast('当前移动端不支持原生影子恢复');return false}
+    var raw=h.readData();
+    if(!raw){toast('没有可用的原生影子备份');return false}
+    var doc=null;
+    try{doc=JSON.parse(String(raw))}catch(e){toast('原生影子备份无法解析，未做任何改动');return false}
+    if(!looksLikeDataDoc(doc)){toast('原生影子不像本应用数据，未做任何改动');return false}
+    if(!confirm('从原生影子恢复会替换当前数据。\n恢复前会先留一份浏览器快照，确定继续吗？'))return false;
+    var back=snapWrite('before-shadow-restore');
+    if(!back.ok){toast('当前数据备份失败（'+back.err+'），未恢复');return false}
+    var next=null;
+    try{next=normalize(doc)}catch(e){toast('原生影子无法整理，未做任何改动');return false}
+    data=next;scheduleSave();refreshAll();
+    toast('已从原生影子恢复（当前状态也已留档）');
+    return true;
+  }catch(e){pushErr('native.shadow.restore',e);toast('原生影子恢复失败，未做任何改动');return false}
+}
 function mobileReadonlyBanner(ds){
-  if(!isMobileShell()||MOBILE_WRITE[ds]!=null)return '';   // 【v80】同上
-  return '<div class="nt-hintbar">📱 手机端此模块只读（结构与门槛请到电脑上编辑）</div>';
+  return '';
 }
 // ============================================================================
 // 【v73·记账】money 字段的**唯一写回出口**（onChange / onInput 两处共用同一份语义）。

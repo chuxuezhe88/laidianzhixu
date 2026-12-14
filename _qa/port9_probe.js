@@ -375,27 +375,38 @@
     goto('task','tasks');
     var row=$('#ntPage tr.row[data-ds="task"]');
     R.taskCheckboxEnabled=!!(row&&row.querySelector('input[data-chk="task"]:not([disabled])'));
-    R.releaseDoneBlocked=S().recordCreatable('release')===false;
-    R.taskQuickAddHidden=!$('#ntPage [data-qadd="task"]');
-    R.taskNewBtnHidden=!$('#ntPage [data-act="new"]');
+    R.releaseCanCreate=S().recordCreatable('release')===true;
+    R.taskQuickAddVisible=!!$('#ntPage [data-qadd="task"]');
+    R.taskNewBtnVisible=!!$('#ntPage [data-act="new"]');
     // (b) 只读模块编辑器（关卡）：控件层全只读（无 data-pf 输入）+ 只读提示
     var lv=api.dsList('level')[0];
     api.openRecord('level',lv.id);
     R.levelModalOpen=!!$('#modalRoot .modal');
-    R.levelNoInputs=$$('#modalRoot [data-pf]').length===0;
+    R.levelEditableInputs=$$('#modalRoot [data-pf]').length>0;
     R.levelRoText=$$('#modalRoot .npcalc.ro').length>0;
-    R.levelHintbar=!!$('#modalRoot .nt-hintbar');
+    R.levelInputCount=$$('#modalRoot [data-pf]').length;
+    R.levelBodyText=(($('#modalRoot .modal-body')||{}).innerText||'').slice(0,200);
+    R.levelNoHintbar=!$('#modalRoot .nt-hintbar');
     api.closeModal();
     // (b2) 任务编辑器：仅白名单控件（status 下拉）可写，其余只读；非全只读 → 无说明条
     var t=api.dsList('task')[0];
     api.openRecord('task',t.id);
     R.taskModalOpen=!!$('#modalRoot .modal');
     R.taskPfList=$$('#modalRoot [data-pf]').map(function(e){return e.getAttribute('data-pf')});
-    R.taskOnlyStatus=R.taskPfList.every(function(k){return k==='status'||k==='completedAt'});
+    R.taskAllFieldsWritable=R.taskPfList.indexOf('title')>=0&&R.taskPfList.indexOf('status')>=0;
     R.taskHasStatusSel=!!$('#modalRoot select[data-pf="status"]');
-    R.taskTitleReadonly=!$('#modalRoot input[data-pf="title"]');
+    R.taskTitleWritable=!!$('#modalRoot input[data-pf="title"]');
     R.taskNoBanner=!$('#modalRoot .nt-hintbar');
     api.closeModal();
+    // (b3) 表格/看板在移动端只定位，不内联删除/推进
+    goto('task','tsk_tbl');
+    R.mobileTableDeleteHidden=$$('#ntPage [data-act="del"]').length===0;
+    goto('task','tsk_brd');
+    R.mobileBoardInlineHidden=$$('#ntPage [data-act="adv"],#ntPage [data-act="del"]').length===0;
+    goto('task','tsk_tbl');
+    // (b4) 结局属性门槛：移动端可折叠行
+    var en=api.dsList('ending')[0];
+    if(en){if(!en.qualityReqs||!en.qualityReqs.length)en.qualityReqs=[{qualityId:'',threshold:80}];api.openRecord('ending',en.id);R.reqfoldCount=$$('#modalRoot details.reqfold').length;api.closeModal();}
     // (c) 行动编辑器：可写（有输入）
     var a=api.dsList('action')[0];
     api.openRecord('action',a.id);
@@ -406,14 +417,14 @@
     var c=api.dsList('collection')[0];
     api.openRecord('collection',c.id);
     R.collectionStatusSelect=!!$('#modalRoot select[data-pf="status"]');
-    R.collectionKindReadonly=!$('#modalRoot select[data-pf="kind"]');
-    R.collectionNameReadonly=!$('#modalRoot input[data-pf="name"]');
+    R.collectionKindWritable=!!$('#modalRoot select[data-pf="kind"]');
+    R.collectionNameWritable=!!$('#modalRoot input[data-pf="name"]');
     api.closeModal();
     // (e) 写作层设防：直呼创建入口被拦
     var before=api.dsList('task').length;
-    R.quickAddBlocked=api.quickAddCommit('task','手机加任务')===false;
-    R.taskCountUnchanged=api.dsList('task').length===before;
-    R.checkinGate=S().recordCreatable('level')===false&&S().recordCreatable('action')===true;
+    R.quickAddAllowed=api.quickAddCommit('task','手机加任务')===true;
+    R.taskCountIncreased=api.dsList('task').length===before+1;
+    R.allModulesCreate=S().recordCreatable('level')===true&&S().recordCreatable('action')===true&&S().recordCreatable('release')===true;
     // (f) 恢复桌面宽度：任务编辑器恢复输入（桌面 >1080 走右栏面板，两容器都要查）
     fakeW(origIW);
     api.openRecord('task',t.id);

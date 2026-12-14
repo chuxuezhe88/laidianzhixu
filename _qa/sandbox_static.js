@@ -324,11 +324,11 @@ console.log('\n===== 4b. 导出只剩一条实现（备份已并入导出，唯�
   // （HAS_FS 为真时后面那段 showSaveFilePicker 不会被求值，未定义的依赖不会报错。）
   function callEntry(fnName, hasFS, sandboxed) {
     const calls = { panel: [], toast: [] };
-    const f = new Function('HAS_FS', 'inSandbox', 'openJsonPanel', 'toast', 'store', 'HOST',
+    const f = new Function('HAS_FS', 'inSandbox', 'openJsonPanel', 'toast', 'store', 'HOST', 'nativeFileImport',
       'return (' + body(fnName) + ')')(
       hasFS, function () { return sandboxed },
       function (m) { calls.panel.push(m) }, function (m) { calls.toast.push(m) },
-      {}, {});
+      {}, {}, function () { return false });
     f();
     return calls;
   }

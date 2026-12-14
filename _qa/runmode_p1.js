@@ -66,20 +66,20 @@ const PROBE = String.raw`
         // 移动壳：立刻只读
         window.WBWidget={publish:function(){}};
         chk('注入 WBWidget 后 isMobileShell() 为真',A.isMobileShell()===true,A.isMobileShell());
-        chk('移动壳：collection 标题不可写',A.fieldWritable('collection','title')===false,A.fieldWritable('collection','title'));
-        chk('移动壳：task 不可建',A.recordCreatable('task')===false,A.recordCreatable('task'));
+        chk('移动壳：collection 标题可写（v136）',A.fieldWritable('collection','title')===true,A.fieldWritable('collection','title'));
+        chk('移动壳：task 可建（v136）',A.recordCreatable('task')===true,A.recordCreatable('task'));
         // 横幅只挂在「整块没进白名单」的数据集上（level）；collection 是半可写，
         //   挂横幅反而制造噪音 —— 这是既有的口径，这里把它钉住，避免以后被"统一化"改坏。
-        chk('移动壳：整块只读的数据集出横幅',A.mobileReadonlyBanner('level').indexOf('只读')>=0,A.mobileReadonlyBanner('level').slice(0,40));
-        chk('移动壳：半可写数据集不出横幅（避免噪音）',A.mobileReadonlyBanner('collection')==='',A.mobileReadonlyBanner('collection'));
-        chk('移动壳：action 仍按白名单可写',A.fieldWritable('action','status')===true,A.fieldWritable('action','status'));
+        chk('移动壳：不再按模块显示只读横幅（v136）',A.mobileReadonlyBanner('level')==='',A.mobileReadonlyBanner('level').slice(0,40));
+        chk('移动壳：collection 不出只读横幅',A.mobileReadonlyBanner('collection')==='',A.mobileReadonlyBanner('collection'));
+        chk('移动壳：action 仍可写',A.fieldWritable('action','status')===true,A.fieldWritable('action','status'));
         delete window.WBWidget;
         chk('移除宿主后恢复可写',A.fieldWritable('collection','title')===true,A.fieldWritable('collection','title'));
 
         // 宽窗 + 移动壳（平板横屏）：仍然是受限，因为判据是宿主不是宽度
         setW(1440);
         window.WBWidget={};
-        chk('宽屏移动壳仍受限（判据是宿主）',A.fieldWritable('collection','title')===false,A.fieldWritable('collection','title'));
+        chk('宽屏移动壳仍可写（v136）',A.fieldWritable('collection','title')===true,A.fieldWritable('collection','title'));
         delete window.WBWidget;
         setW(1440);
 

@@ -176,7 +176,7 @@ var setKeys=topKeys(setBlk);
 sec('6 周报 + 纪念日 登记');
 ok('QUICK_OPTS 含 collection 且 label=图书馆', S.indexOf("{ds:'collection',icon:'db',label:'图书馆'")>0);
 ok('recordModalHTML 不再给头部传 desc',
-  /return modalFrame\(\{title:title,wide:true,body:recordModalBody\(m\.ds,r\),footer:footer\}\);/.test(S));
+  /return modalFrame\(\{title:title,wide:true,mobileFull:isMobileShell\(\),body:recordModalBody\(m\.ds,r\),footer:footer\}\);/.test(S));
 ok('modalFrame 仍支持 desc（搜索/快速新增/中转面板还要用）',
   /\(o\.desc\?'<p>'\+esc\(o\.desc\)\+'<\/p>':''\)/.test(S));
 ok('标题字段走 .nprow-title 大号行',/nprow-title/.test(S)&&/\.nprow-title \.npin\{[^}]*font-size:19px/.test(S));

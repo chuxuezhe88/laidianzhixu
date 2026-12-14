@@ -288,10 +288,14 @@ function snapRestore(key){
   if(!raw){toast('快照不存在（可能已被更早的快照挤掉）');return false}
   var doc=null;
   try{doc=JSON.parse(raw)}catch(e){pushErr('snap.restore',e);toast('快照无法解析，未做任何改动');return false}
-  var back=snapWrite('before-restore');   // 恢复前先留一份：防"恢复即丢失当前状态"
-  data=normalize(doc);
+  // 恢复本身也会覆盖当前状态：先留一份，失败就中止。
+  var back=snapWrite('before-restore');
+  if(!back.ok){toast('当前状态备份失败（'+back.err+'），未恢复；现有数据未改动');return false}
+  var next=null;
+  try{next=normalize(doc)}catch(e){pushErr('snap.restore.normalize',e);toast('快照无法整理，未做任何改动');return false}
+  data=next;
   scheduleSave();refreshAll();
-  toast('已恢复快照'+(back.ok?'（当前状态也已留档）':''));
+  toast('已恢复快照（当前状态也已留档）');
   return true;
 }
 

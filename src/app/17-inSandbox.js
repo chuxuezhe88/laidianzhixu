@@ -151,15 +151,31 @@ function nativeFileBridge(){
 }
 function nativeFileExport(){
   var b=nativeFileBridge();if(!b)return false;
-  window.__wbFileCb=function(ok){toast(ok?'已导出到所选文件':'已取消导出')};
+  window.__wbFileCb=function(ok,text,reason){
+    if(ok){toast('已导出到所选文件');return}
+    if(reason==='canceled')toast('已取消导出');
+    else if(reason==='write')toast('写入文件失败，原文件可能未改动，请重试');
+    else if(reason==='picker')toast('无法打开保存选择器');
+    else toast('导出失败，请重试');
+  };
   try{b.saveJson('来点秩序-'+todayStr()+'.json',exportDocText(),'__wbFileCb')}catch(e){toast('导出失败：'+((e&&e.message)||e));return true}
   return true;
 }
 function nativeFileImport(){
   var b=nativeFileBridge();if(!b)return false;
-  window.__wbFileCb=function(ok,text){
-    if(!ok){toast('已取消导入');return}
+  window.__wbFileCb=function(ok,text,reason){
+    if(!ok){
+      if(reason==='empty')toast('文件为空，现有数据未改动');
+      else if(reason==='too_large')toast('文件过大（上限 32MB），现有数据未改动');
+      else if(reason==='read')toast('读取文件失败，现有数据未改动');
+      else if(reason==='picker')toast('无法打开文件选择器');
+      else if(reason==='canceled')toast('已取消导入');
+      else toast('导入失败，现有数据未改动');
+      return;
+    }
     var obj=null;try{obj=JSON.parse(String(text||''))}catch(e){toast('文件不是有效的数据 JSON，现有数据未改动');return}
+    var u=unwrapExportDoc(obj);
+    if(u.error){toast('这个导出文件版本过新，当前软件无法导入；现有数据未改动');return}
     if(!looksLikeDataDoc(obj)){toast('这个文件不像本应用的数据，现有数据未改动');return}
     stageImport(obj,'Android 文件',String(text||''));
   };
@@ -272,16 +288,33 @@ function mergeImportedDoc(inc){
   if(data&&data.settings)out.settings=syncCopy(data.settings)||data.settings;
   return out;
 }
-function applyImport(mode){
+function applyImport(mode,opts){
   var p=ui.impPending;
   if(!p){closeModal();return false}
   var merge=(mode==='merge');
+  // 覆盖是破坏性操作：预览之后再做一次明确确认；合并不替换现有数据，不额外弹。
+  if(!merge&&!(opts&&opts.confirmed)){
+    if(!confirm('覆盖导入会用文件内容替换当前全部数据。\n当前数据会先留一份快照，确定继续吗？'))return false;
+  }
+  // 备份失败必须中止：没有可回退快照时不允许改数据。
   var s=snapWrite(merge?'import-merge':'import-overwrite');
-  data=normalize(merge?mergeImportedDoc(p.doc):p.doc);
+  if(!s.ok){
+    toast('导入前的数据备份失败（'+s.err+'），已中止；现有数据未改动');
+    return false;
+  }
+  var next=null;
+  try{
+    next=normalize(merge?mergeImportedDoc(p.doc):p.doc);
+  }catch(e){
+    pushErr('import.normalize',e);
+    toast('导入数据无法整理，已中止；现有数据未改动');
+    return false;
+  }
+  data=next;
   ui.impPending=null;
   scheduleSave();refreshAll();closeModal();
   var what=merge?'已合并导入':'已覆盖导入';
-  toast(s.ok?(what+'（导入前的数据已留快照，可在「设置 → 诊断」回滚）'):(what+'（快照失败：'+s.err+'，请立刻导出备份）'));
+  toast(what+'（导入前的数据已留快照，可在「设置 → 诊断」回滚）');
   return true;
 }
 function cancelImport(){

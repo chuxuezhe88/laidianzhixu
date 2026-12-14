@@ -82,7 +82,8 @@
   function importConfirm() {
     var m = window.__api && window.__api.ui && window.__api.ui.modal;
     if (!m || m.type !== 'imp') return false;
-    click('impok', true);
+    var old=window.confirm;
+    try{window.confirm=function(){return true};click('impok', true);}finally{window.confirm=old;}
     return true;
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)) }

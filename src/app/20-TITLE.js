@@ -71,8 +71,6 @@ function completeDue(key,id){
   toast(over?'今日已超 8 个番茄，本次完成不计分':'已处理');
 }
 function postponeDue(key,id){
-  // 【S2.5】手机端写权限：改期属于结构字段编辑（与编辑器里的日期字段只读一致），留在电脑端
-  if(isMobileShell()){toast('手机端此操作请到电脑上完成');return}   // 【v80】权限门
   var t=addDays(todayStr(),1);
   if(key==='task'){var b=findById(data.dev.tasks,id);if(b)b.due=t}
   else if(key==='release'){var d=findById(data.dev.releases,id);if(d)d.planDate=t}

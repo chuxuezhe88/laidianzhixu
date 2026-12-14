@@ -102,6 +102,7 @@ function dispatchAction(a,act){
   if(a==='impmerge')return applyImport('merge');
   if(a==='impcancel')return cancelImport();
   if(a==='snaprestore')return snapRestore(act.getAttribute('data-key'));
+  if(a==='restoreshadow')return nativeShadowRestore();
   if(a==='corruptexport')return exportCorrupt(act.getAttribute('data-key'));
   if(a==='errclear'){errClear();refreshAll();toast('错误日志已清空');return}
   if(a==='noteclear'){noteClear();refreshAll();toast('预期内失败计数已清零');return}

@@ -67,7 +67,7 @@ const PROBE = `
 
       // ⑦ 确认 → 快照 → 回滚
       Q.stageImport(doc,'测试','');
-      Q.applyImport();
+      Q.applyImport('overwrite',{confirmed:true});
       var after=Q.getData().dev.tasks.length;
       var top=Q.snapList()[0]||{};
       var restored=Q.snapRestore(top.key);

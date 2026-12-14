@@ -103,7 +103,7 @@ function tblHTML(view){
         //   且 dispatchAction 里从来没有 foodadd 的处理器 —— 真渲染出来也是一颗点了没反应的死按钮。
         //   是 _qa/p3_actions.js 的「字面量必须有处理器」静态检查把它翻出来的。
         +'<button class="nt-tb" data-act="open" data-ds="'+ds+'" data-id="'+r.id+'">打开</button>'
-        +(recordCreatable(ds)?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'">'+ic('trash')+'</button>'):'')+'</td>';
+        +(recordCreatable(ds)&&!isMobileShell()?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'">'+ic('trash')+'</button>'):'')+'</td>';
       h2+='</tr>';
       if(sub&&exp){
         childrenOf(sub.ds,sub.fk,r.id).forEach(function(k){
@@ -192,8 +192,8 @@ function boardHTML(view){
       var cfB=cardColsHTML(view,r);   // null=没配（走默认），''/html=用户配了（按配置，哪怕全空）
       h+='<div class="cm">'+(cfB==null?cardMeta(ds,r):cfB)+'</div>';
       h+='<div class="ca">'
-        +(recordCreatable(ds)&&next?('<button class="nt-tb" data-act="adv" data-kind="'+view.advance+'" data-id="'+r.id+'" style="color:var(--green)">推进到'+esc(next)+'</button>'):'')
-        +(recordCreatable(ds)?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" style="color:var(--tx3)">'+ic('trash')+'</button>'):'')+'</div>';
+        +(recordCreatable(ds)&&!isMobileShell()&&next?('<button class="nt-tb" data-act="adv" data-kind="'+view.advance+'" data-id="'+r.id+'" style="color:var(--green)">推进到'+esc(next)+'</button>'):'')
+        +(recordCreatable(ds)&&!isMobileShell()?('<button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" style="color:var(--tx3)">'+ic('trash')+'</button>'):'')+'</div>';
       h+='</div>';
     });
     h+='</div>';
@@ -214,7 +214,7 @@ function galleryCardHTML(view,ds,r){
   return '<div class="gl-card'+(dn?' done':'')+rowSel(ds,r.id)+'" data-open="1" data-ds="'+ds+'" data-id="'+r.id+'">'
     +'<div class="gl-t">'+esc(cut(recTitle(ds,r),46))+'</div>'
     +'<div class="gl-m">'+meta+'</div>'
-    +(recordCreatable(ds)?('<div class="gl-a"><button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" title="删除" style="color:var(--tx3)">'+ic('trash')+'</button></div>'):'')
+    +(recordCreatable(ds)&&!isMobileShell()?('<div class="gl-a"><button class="nt-tb" data-act="del" data-ds="'+ds+'" data-id="'+r.id+'" title="删除" style="color:var(--tx3)">'+ic('trash')+'</button></div>'):'')
     +'</div>';
 }
 function galleryHTML(view){

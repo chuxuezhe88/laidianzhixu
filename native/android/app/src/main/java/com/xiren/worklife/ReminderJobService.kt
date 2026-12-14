@@ -5,7 +5,7 @@ import android.app.job.JobService
 import android.util.Log
 
 /**
- * v135 persisted 保底：即使 BOOT_COMPLETED 被厂商拦截，
+ * v136 persisted 保底：即使 BOOT_COMPLETED 被厂商拦截，
  * JobScheduler 仍有机会在系统重启后恢复这个 job。
  */
 class ReminderJobService : JobService() {

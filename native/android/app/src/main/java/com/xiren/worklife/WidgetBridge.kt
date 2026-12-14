@@ -34,7 +34,7 @@ class WidgetBridge(private val activity: MainActivity, context: Context) {
             activity.pickJsonFile(callback)
         } catch (t: Throwable) {
             Log.w(TAG, "pickJson 失败", t)
-            activity.notifyFileCallback(callback, false, null)
+            activity.notifyFileCallback(callback, false, null, "picker")
         }
     }
 
@@ -45,7 +45,7 @@ class WidgetBridge(private val activity: MainActivity, context: Context) {
             activity.saveJsonFile(name, content, callback)
         } catch (t: Throwable) {
             Log.w(TAG, "saveJson 失败", t)
-            activity.notifyFileCallback(callback, false, null)
+            activity.notifyFileCallback(callback, false, null, "picker")
         }
     }
 

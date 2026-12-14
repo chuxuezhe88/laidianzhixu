@@ -25,6 +25,11 @@
 .set-nav{flex-direction:row;position:static;overflow-x:auto;gap:6px;padding-bottom:6px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
 .set-navitem{flex:none;white-space:nowrap}
 .set-body{min-width:0}
+/* v136：移动端记录编辑统一全屏，看板/表格只负责定位 */
+.modal-backdrop.modal-mobile-full{padding:0;align-items:stretch}
+.modal-backdrop.modal-mobile-full .modal{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border:0}
+.modal-backdrop.modal-mobile-full .modal-header{padding-top:calc(12px + env(safe-area-inset-top))}
+.modal-backdrop.modal-mobile-full .modal-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 /* 窄屏（≤900px）：主区/侧区塌成单列；概览条随栅格同列展示 */
 @media(max-width:900px){

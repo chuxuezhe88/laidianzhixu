@@ -418,17 +418,23 @@ function panelInput(ds,f,v,rec){
   if(f.type==='reqs'){
     var rq=isArr(v)?v:[];
     var qopts=fieldOpts(f);
-    var rh='<div class="reqrows">';
+    var fold=isMobileShell();
+    var rh='<div class="reqrows'+(fold?' reqrows-fold':'')+'">';
     rq.forEach(function(it,i){
-      rh+='<div class="reqrow">'
-        // 【第八批·第五回】门槛行的属性下拉同样补空值首项（qualityId 为空时别假显示第一项）
-        +'<select class="npin" data-key="'+f.key+'" data-preq="qualityId" data-idx="'+i+'">'
+      var qlabel='未选属性';
+      qopts.forEach(function(o){if(String(o.value)===String(it.qualityId||''))qlabel=o.label});
+      var tlabel=(it.threshold==null||it.threshold==='')?'未设门槛':('≥ '+it.threshold);
+      var row='<select class="npin" data-key="'+f.key+'" data-preq="qualityId" data-idx="'+i+'">'
         +'<option value=""'+((it.qualityId===''||it.qualityId==null)?' selected':'')+'></option>'
         +qopts.map(function(o){return '<option value="'+esc(o.value)+'"'+(String(o.value)===String(it.qualityId||'')?' selected':'')+'>'+esc(o.label)+'</option>'}).join('')
         +'</select>'
         +'<input class="npin" type="number" style="width:84px" data-key="'+f.key+'" data-preq="threshold" data-idx="'+i+'" value="'+esc(it.threshold==null?'':it.threshold)+'" placeholder="门槛">'
-        +'<button class="nt-tb" data-act="reqdel" data-key="'+f.key+'" data-idx="'+i+'">'+ic('close')+'</button>'
-        +'</div>';
+        +'<button class="nt-tb" data-act="reqdel" data-key="'+f.key+'" data-idx="'+i+'">'+ic('close')+'</button>';
+      if(fold){
+        rh+='<details class="reqrow reqfold" open><summary><span>门槛 '+(i+1)+'</span><b>'+esc(qlabel)+'</b><em>'+esc(tlabel)+'</em></summary><div class="reqrow-body">'+row+'</div></details>';
+      }else{
+        rh+='<div class="reqrow">'+row+'</div>';
+      }
     });
     rh+='<button class="nt-tb" data-act="reqadd" data-key="'+f.key+'">＋ 添加门槛</button></div>';
     return rh;
