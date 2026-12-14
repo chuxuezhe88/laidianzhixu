@@ -59,6 +59,15 @@
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />
+        <!-- v136.2：系统时间/时区变更后自动按新时间重排 -->
+        <receiver
+            android:name=".ReminderTimeChangeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

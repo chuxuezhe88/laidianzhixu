@@ -88,6 +88,17 @@ object ReminderAlarm {
         scheduleNext(app)
     }
 
+    fun onTimeChanged(ctx: Context) {
+        val app = ctx.applicationContext
+        val json = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_JSON, "")
+        Log.i("WB.Reminder", "onTimeChanged snapshot=" + (!json.isNullOrBlank()))
+        if (json.isNullOrBlank()) return
+        if (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) >= 9) {
+            postFromSnapshot(app, json)
+        }
+        scheduleNext(app)
+    }
+
     fun onAlarm(ctx: Context) {
         val app = ctx.applicationContext
         val json = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_JSON, "")
