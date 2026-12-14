@@ -95,6 +95,12 @@ object ReminderAlarm {
         scheduleNext(app)
     }
 
+    /** 页面在 09:00 后打开时的补发入口；last_posted_date 负责当天去重。 */
+    fun postNow(ctx: Context, json: String) {
+        if (json.isBlank()) return
+        postFromSnapshot(ctx.applicationContext, json)
+    }
+
     // JobScheduler 保底：被厂商拦截 BOOT_COMPLETED 时，persisted job 由系统恢复。
     fun onJob(ctx: Context) {
         val app = ctx.applicationContext
@@ -170,7 +176,11 @@ object ReminderAlarm {
         }
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (prefs.getString(KEY_LAST_POSTED, "") == today) return
+        val lastPosted = prefs.getString(KEY_LAST_POSTED, "") ?: ""
+        if (lastPosted == today) {
+            Log.i("WB.Reminder", "skip: already posted today=$today")
+            return
+        }
         var total = 0
         var overdue = 0
         for (i in 0 until actions.length()) {
@@ -187,7 +197,11 @@ object ReminderAlarm {
             total++
             if (due < today) overdue++
         }
-        if (total <= 0) return
+        if (total <= 0) {
+            Log.i("WB.Reminder", "skip: no due action today=$today")
+            return
+        }
+        Log.i("WB.Reminder", "post total=$total overdue=$overdue today=$today")
 
         val mgr = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26 && mgr.getNotificationChannel(CHANNEL) == null) {

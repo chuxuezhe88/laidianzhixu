@@ -80,6 +80,16 @@ function reminderScheduleSync(){
     window.WBNotify.setSchedule(reminderSchedulePayload(data),reminderNextAt(new Date()).getTime());
   }catch(e){note('reminder.schedule')}
 }
+// 09:00 后打开应用时补一次：闹钟被系统延后/杀掉时，用户仍能看到原生通知。
+// 原生层用 last_posted_date 去重，同一天不会重复；09:00 前不补。
+function reminderCatchUp(){
+  try{
+    if(!window.WBNotify||typeof window.WBNotify.postNow!=='function')return;
+    if(!(reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled()))return;
+    if(new Date().getHours()<REMINDER_HOUR)return;
+    window.WBNotify.postNow(reminderSchedulePayload(data));
+  }catch(e){note('reminder.catchup')}
+}
 // Windows：后台模式开关/开机启动交给 Tauri 命令；Web 与 Android 无操作。
 function reminderSyncBackgroundMode(){
   try{

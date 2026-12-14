@@ -5,7 +5,7 @@ function wstr(v,n){
 }
 // 单卡兜底：一张卡算炸了只让这张卡变 null，不许拖垮整包
 function widgetCard(fn){
-  try{return fn()}catch(e){return null}
+  try{return fn()}catch(e){pushErr('widget.card',e);return null}
 }
 function widgetSnapshot(){
   var nowMs=Date.now();
@@ -18,7 +18,7 @@ function widgetSnapshot(){
   snap.today=widgetCard(function(){
     var acts=0;
     (data.dev.actions||[]).forEach(function(a){if(actTodayFilter(a))acts++});
-    var hab=liveRows('habit');
+    var hab=liveRows(data.habit.defs);
     var hd=0;
     hab.forEach(function(h){if(hasLogToday(h.id))hd++});
     var td=taskDueTotal();

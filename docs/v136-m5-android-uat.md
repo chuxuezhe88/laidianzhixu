@@ -1,7 +1,7 @@
 # v136 M5 Android UAT
 
 > 设备：`emulator-5554`（Android 17，1080×2400）  
-> 构建：`135.0.0` debug（M4 代码）  
+> 构建：`136.0.0` debug / release
 > 日期：2026-12-14
 
 ## 1. 数据集增删改矩阵

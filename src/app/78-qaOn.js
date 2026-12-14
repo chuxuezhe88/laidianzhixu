@@ -83,6 +83,7 @@ function boot(){
   refreshAll();
   reminderNotifySystem();
   reminderScheduleSync();            // W2：启动即同步后台调度
+  reminderCatchUp();                 // 09:00 后打开应用补发当天提醒
   reminderBindNativeEvents();        // W3：托盘「立即检查」事件
   reminderSyncBackgroundMode();      // W3：Windows 后台模式/关窗行为
   reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动

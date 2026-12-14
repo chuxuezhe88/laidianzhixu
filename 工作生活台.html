@@ -11527,7 +11527,7 @@ function wstr(v,n){
 }
 // 单卡兜底：一张卡算炸了只让这张卡变 null，不许拖垮整包
 function widgetCard(fn){
-  try{return fn()}catch(e){return null}
+  try{return fn()}catch(e){pushErr('widget.card',e);return null}
 }
 function widgetSnapshot(){
   var nowMs=Date.now();
@@ -11540,7 +11540,7 @@ function widgetSnapshot(){
   snap.today=widgetCard(function(){
     var acts=0;
     (data.dev.actions||[]).forEach(function(a){if(actTodayFilter(a))acts++});
-    var hab=liveRows('habit');
+    var hab=liveRows(data.habit.defs);
     var hd=0;
     hab.forEach(function(h){if(hasLogToday(h.id))hd++});
     var td=taskDueTotal();
@@ -11777,6 +11777,16 @@ function reminderScheduleSync(){
     window.WBNotify.setSchedule(reminderSchedulePayload(data),reminderNextAt(new Date()).getTime());
   }catch(e){note('reminder.schedule')}
 }
+// 09:00 后打开应用时补一次：闹钟被系统延后/杀掉时，用户仍能看到原生通知。
+// 原生层用 last_posted_date 去重，同一天不会重复；09:00 前不补。
+function reminderCatchUp(){
+  try{
+    if(!window.WBNotify||typeof window.WBNotify.postNow!=='function')return;
+    if(!(reminderEnabled()&&reminderSystemEnabled()&&reminderBackgroundEnabled()))return;
+    if(new Date().getHours()<REMINDER_HOUR)return;
+    window.WBNotify.postNow(reminderSchedulePayload(data));
+  }catch(e){note('reminder.catchup')}
+}
 // Windows：后台模式开关/开机启动交给 Tauri 命令；Web 与 Android 无操作。
 function reminderSyncBackgroundMode(){
   try{
@@ -12003,6 +12013,7 @@ function boot(){
   refreshAll();
   reminderNotifySystem();
   reminderScheduleSync();            // W2：启动即同步后台调度
+  reminderCatchUp();                 // 09:00 后打开应用补发当天提醒
   reminderBindNativeEvents();        // W3：托盘「立即检查」事件
   reminderSyncBackgroundMode();      // W3：Windows 后台模式/关窗行为
   reminderBindTimer();               // 【v134】09:00 后到点补提醒；应用关闭时错过则下次启动

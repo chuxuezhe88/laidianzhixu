@@ -439,6 +439,11 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun postNow(payload: String) {
+            ReminderAlarm.postNow(this@MainActivity, payload)
+        }
+
+        @JavascriptInterface
         fun cancel() {
             ReminderAlarm.cancel(this@MainActivity)
         }
