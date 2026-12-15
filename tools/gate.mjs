@@ -49,6 +49,8 @@ const FAST = [
   { name: '动作分派 p3_actions.js', file: '_qa/p3_actions.js', budget: 120, expect: /结果:\s*3\s*通过\s*\/\s*0\s*失败/ },
   // 【P3-C】导航语义：<a> + aria-current + 键盘可达 + 点击仍走 SPA（地址栏不变）
   { name: '导航无障碍 p3_a11y.js', file: '_qa/p3_a11y.js', budget: 240, expect: /结果:\s*5\s*通过\s*\/\s*0\s*失败/ },
+  // 【v136.4】真实渲染对比度扫描：深浅两主题 × 全部页面，普通文字 AA 4.5 / 大字 3.0
+  { name: '对比度扫描 contrast_scan.js', file: '_qa/contrast_scan.js', budget: 300, expect: /结果:\s*2\s*通过\s*\/\s*0\s*失败/ },
   { name: '动态全量遍历 run.js', file: '_qa/run.js', budget: 600, expect: /BAD\s*=\s*0/ },
   { name: '手机端矩阵 mobile_matrix.js', file: '_qa/mobile_matrix.js', budget: 300, expect: /./ },
   { name: 'CSP 冒烟 csp_smoke.js', file: '_qa/csp_smoke.js', budget: 240, expect: /CSP 下页面可用/ },
@@ -133,6 +135,7 @@ const FAST = [
 
 const FULL_STEPS = [
   { name: '全量套件 _runall.js core', file: '_qa/_runall.js', args: ['core'], budget: 3600, expect: /套件通过/ },
+  { name: '对比度扫描 contrast_scan.js', file: '_qa/contrast_scan.js', budget: 300, expect: /结果:\s*2\s*通过\s*\/\s*0\s*失败/ },
   { name: '变异总审计 mut_audit --strict', file: '_qa/mut_audit.js', args: ['--strict'], budget: 3600, expect: /./ },
 ];
 

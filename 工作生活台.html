@@ -9,10 +9,10 @@
      若浏览器不支持，则自动降级为浏览器本地存储 + 导出/导入备份。 -->
 <style>
 :root{
---bg:#FFFFFF;--bg2:#F7F7F5;--bg3:#F0F0EE;--tx:#37352F;--tx2:#787774;--tx3:#9B9A97;
---bd:#EAEAE8;--bd2:#E1E0DE;--blue:#2383E2;--bluebg:#E7F1FB;
---red:#C4554D;--redbg:#FBECEC;--green:#448361;--greenbg:#EDF3EC;
---amber:#B07D2B;--amberbg:#FBF3DB;--purple:#6940A5;--purplebg:#F6F3F9;
+--bg:#FFFFFF;--bg2:#F7F7F5;--bg3:#F0F0EE;--tx:#37352F;--tx2:#5F5E5B;--tx3:#6A6966;
+--bd:#EAEAE8;--bd2:#E1E0DE;--blue:#1B6BC0;--bluebg:#E7F1FB;
+--red:#B23F37;--redbg:#FBECEC;--green:#2F6B4A;--greenbg:#EDF3EC;
+--amber:#8A5E18;--amberbg:#FBF3DB;--purple:#6940A5;--purplebg:#F6F3F9;
 --graybg:#F1F1EF;
 /* 【2026-10-28·三态主题】把原先写死的浅色抽成令牌，深色只换令牌、不逐条改规则。
    surface=卡片/输入框实底；topbar=顶栏半透底；hover/hover-2=悬停与选中叠加。 */
@@ -27,13 +27,13 @@ color-scheme:light;
 /* ===== 【2026-10-28】深色主题（data-theme="dark"）=====
    亮度层与皮肤层正交：data-appearance 决定「哪套皮肤」，data-theme 决定「亮/暗」。
    【2026-10-30】配色改用 Notion 官方深色的中性灰：页面 #191919 / 卡片与侧栏 #202020 /
-   次级面 #252525 / 三级面 #2A2A2A。文字同步去蓝调（#E9E9E7 / #A4A4A1 / #9A9A96）。
-   实测对比度：#E9E9E7 vs #191919 = 14.5:1；#A4A4A1 = 7.0:1；#9A9A96 = 6.2:1
-   （最差组合 #9A9A96 on #2A2A2A = 5.1:1，仍高于 4.5 的正文门槛）。
+   次级面 #252525 / 三级面 #2A2A2A。文字同步去蓝调（#E9E9E7 / #A4A4A1 / #A8A8A4）。
+   实测对比度（v136.4 对比度扫描）：#E9E9E7 vs #191919 = 14.5:1；#A4A4A1 = 7.0:1；
+   #A8A8A4 on #393939 = 4.84:1（侧栏计数实际底色），高于 4.5 的正文门槛。
    ⚠️ 只覆盖令牌，不改结构；浅色令牌见 22-style.css。 */
 :root[data-theme="dark"]{
   --bg:#191919;--bg2:#202020;--bg3:#2A2A2A;
-  --tx:#E9E9E7;--tx2:#A4A4A1;--tx3:#9A9A96;
+  --tx:#E9E9E7;--tx2:#A4A4A1;--tx3:#A8A8A4;
   --bd:rgba(255,255,255,.10);--bd2:rgba(255,255,255,.18);
   --blue:#5EA8E8;--bluebg:rgba(94,168,232,.16);
   --red:#E0837C;--redbg:rgba(224,131,124,.15);
