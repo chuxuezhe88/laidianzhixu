@@ -367,7 +367,17 @@ v130 与 v136.4 的数据模型迁移
 - 一端修改，另一端拉取
 - 断网/退出登录不阻塞本地
 
-**当前停在 Gate 0 的 CORS 环节；凭据层已经通过。**
+**当前状态：凭据层通过；CORS 阻塞；两个旧邮箱登录成功但旧云端 `wb_sync_docs` 均无文档。**
+
+旧数据探测结果：
+
+```text
+3985293754@qq.com      verify 成功，session 成功，doc exists:false
+15280879007@163.com    verify 成功，session 成功，doc exists:false
+两个邮箱 isExistingUser 均为 false
+```
+
+因此即使补上原生传输，B 也只能做**未来新同步**，不能恢复旧数据。
 
 ## 12. 待确认
 

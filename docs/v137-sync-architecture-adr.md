@@ -162,7 +162,11 @@ HTTP/1.1 400 Bad Request
 
 - 因此 B Android/Windows 打包版失败的直接原因是 **旧云端 CORS 只放行三组 Origin，手机与 Windows Tauri 的 Origin 不在其中**。登录页显示的“网络不可用”是客户端统一错误文案。
 - 旧 v130 的 Android/Windows 打包壳同样使用这些被拒绝的 Origin；v130 旧账户同步很可能只在 WorkBuddy 托管的 web origin 下工作。这一点需要用户确认之前使用方式。
-- 测试期间未成功登录、未拉取或覆盖任何本地数据；手机已恢复公开 v136.4；私有 B 包已删除。
+- 后续用旧 SDK 原生传输（Node，无 CORS）验证两个邮箱：
+  - 3985293754@qq.com：验证码验证成功、取得会话、`wb_sync_docs` exists:false
+  - 15280879007@163.com：验证码验证成功、取得会话、`wb_sync_docs` exists:false
+  - 两个邮箱 `isExistingUser` 均为 false，旧云端没有这两个账号下的文档
+- 测试期间未成功登录客户端同步、未拉取或覆盖任何本地数据；手机已恢复公开 v136.4；私有 B 包已删除。
 - 要让 B 在 Windows/Android 恢复，需要**原生传输层绕过浏览器 CORS**（Tauri HTTP 插件/命令，Android 原生 HTTP bridge），或让页面运行在旧云端允许的 Origin。当前 v130 直接回退不解决 CORS。
 - 以 v130 为基线的私有恢复设计见 `v137-b-private-restore-design.md`。
 - 后续设计仍需在 A（自建）与 B（原生传输适配）之间决策；不把 vendor SDK 放回公开源码。
