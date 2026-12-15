@@ -125,3 +125,26 @@ C. local-only：移除同步承诺，只保留导入导出
 ```
 
 决定前，v137 不写同步代码；P4 HLC / P2-C / 加密 PIN 继续等待。
+
+## 9. B 实测结果（2026-12-15）
+
+**结论：旧账户同步无法恢复，B 关闭。**
+
+- 从 git 历史恢复 SDK 0.1.4，SHA256 校验一致：
+  `fd82877f6c3ac9836e604ad400ac5d84b26a39e98d1d871536781046a7ac3d27`
+- 从历史恢复旧 `CLOUD_CFG` 与 v130 APK 中同一套配置。
+- 构建并安装私有 B Android 测试包（不改公开源码）；登录界面正常出现。
+- 实际请求旧云认证接口：
+
+```text
+POST https://work-life-desk-01613.app.workbuddy.host/.cloud/auth/v1/verification
+HTTP/1.1 401 Unauthorized
+{"error":"invalid_client","error_description":"the client credential is invalid or revoked"}
+```
+
+旧应用的客户端凭据已被吊销/撤销；登录页显示的“网络不可用”是客户端统一错误文案。
+
+- 旧 endpoint 根路径同时为 403/501；旧账户无法通过该 app 重新登录。
+- 测试期间未成功登录、未拉取或覆盖任何本地数据；手机已恢复公开 v136.4。
+- B 只有在 WorkBuddy 开发者侧重新签发有效凭据并确认服务可用后才可能重试；当前不可行。
+- 后续仍按 **A（自建同步网关）** 或 **C（local-only）** 决策，不把 vendor SDK 放回公开源码。
