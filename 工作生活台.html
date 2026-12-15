@@ -2345,9 +2345,10 @@ function doSave(){
         .catch(function(e){store.error=saveErrText(e,'写入文件失败')});
     } else p=Promise.resolve();
   }
+  // v136.3：先落完整影子，再推快照。影子失败时 shadow_ok=false，原生不会拿旧数据投影。
+  nativeShadowWrite(json); // 【v130】Android 私有影子：主存储之外再留一份完整 JSON
   widgetPublish('save');   // 【v74】同步 void，刻意不进下面这条 Promise 链（宿主卡住不能拖住“保存中”）
   try{reminderScheduleSync()}catch(e){note('reminder.schedule.save')}   // W2：数据变化后重排原生提醒
-  nativeShadowWrite(json); // 【v130】Android 私有影子：主存储之外再留一份完整 JSON
   return Promise.resolve(p).then(function(){store.lastSaved=new Date();store.saving=false;statusUI()});
 }
 // 【E2 · 2026-11-18】墓碑（删除标记）治理。
@@ -3638,14 +3639,18 @@ function publishPlan(id){
   scheduleSave();refreshAll();toast('已标记发布，去「数据复盘」补数据');
 }
 
-function collectDue(){
-  var t=todayStr(),lim=addDays(t,3),out=[];
+function collectDueFor(doc,t){
+  t=t||todayStr();
+  var lim=addDays(t,3),out=[];
   // 【2026-10-11 删待办/缺陷】原 today 分支与 bug 分支已删；key:'today' / key:'bug' 也不再产生。
-  data.dev.tasks.forEach(function(x){if(!isGone(x)&&x.status!=='已完成'&&x.due&&x.due<=lim)out.push({key:'task',id:x.id,title:x.title,src:'开发工作',date:x.due})});
-  data.dev.releases.forEach(function(x){if(!isGone(x)&&x.status!=='已发布'&&x.planDate&&x.planDate<=lim)out.push({key:'release',id:x.id,title:x.version+' 计划发布',src:'开发工作 · 版本',date:x.planDate})});
-  data.media.schedule.forEach(function(x){if(!isGone(x)&&x.status==='待发布'&&x.planAt&&x.planAt<=lim)out.push({key:'mplan',id:x.id,title:'发布：'+x.title,src:(mediaPlatName(x.platformId)||'自媒体'),date:x.planAt})});
+  ((doc&&doc.dev&&doc.dev.tasks)||[]).forEach(function(x){if(!isGone(x)&&x.status!=='已完成'&&x.due&&x.due<=lim)out.push({key:'task',id:x.id,title:x.title,src:'开发工作',date:x.due})});
+  ((doc&&doc.dev&&doc.dev.releases)||[]).forEach(function(x){if(!isGone(x)&&x.status!=='已发布'&&x.planDate&&x.planDate<=lim)out.push({key:'release',id:x.id,title:x.version+' 计划发布',src:'开发工作 · 版本',date:x.planDate})});
+  ((doc&&doc.media&&doc.media.schedule)||[]).forEach(function(x){if(!isGone(x)&&x.status==='待发布'&&x.planAt&&x.planAt<=lim)out.push({key:'mplan',id:x.id,title:'发布：'+x.title,src:(mediaPlatName(x.platformId)||'自媒体'),date:x.planAt})});
   out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});
   return out;
+}
+function collectDue(){
+  return collectDueFor(data,todayStr());
 }
 function completeDue(key,id){
   // 【S2.5】手机端写权限：任务可完成（status 白名单）；版本/排期等完成动作留在电脑端
@@ -4183,10 +4188,13 @@ function streakOf(habitId){
 }
 // 【2026-10-21 本周习惯】「某习惯某天是否已打卡」的唯一判定：跳过墓碑（已删除的打卡不算）。
 //   hasLogToday 复用它，保证「今日」与「本周矩阵」两处口径只有一个实现。
-function hasLogOn(habitId,date){
+function hasLogOnFor(doc,habitId,date){
   var has=false;
-  data.habit.logs.forEach(function(l){if(!isGone(l)&&l.habitId===habitId&&l.date===date)has=true});
+  (((doc&&doc.habit&&doc.habit.logs)||[])).forEach(function(l){if(!isGone(l)&&l.habitId===habitId&&l.date===date)has=true});
   return has;
+}
+function hasLogOn(habitId,date){
+  return hasLogOnFor(data,habitId,date);
 }
 function hasLogToday(habitId){return hasLogOn(habitId,todayStr())}
 // 【v108】打卡只有「打没打」两态：档位/实际关机/券池/周统计全部移除。
@@ -6222,10 +6230,13 @@ function ovItem(label,value,unit,pct){
 // 今天到期 / 已逾期 且未完成的任务 —— 任务页侧区「今日到期任务」卡片与仪表盘共用这一条口径。
 
 // 今日到期任务的完成度：分母＝今天到期/已逾期（含已完成），分子＝其中已完成。
-function taskDueTotal(){
-  var t=todayStr();
-  var due=liveRows(data.dev.tasks).filter(function(x){return x.due&&x.due<=t});
+function taskDueTotalFor(doc,t){
+  t=t||todayStr();
+  var due=liveRows(((doc&&doc.dev&&doc.dev.tasks)||[])).filter(function(x){return x.due&&x.due<=t});
   return {done:due.filter(function(x){return isDone('task',x)}).length,total:due.length};
+}
+function taskDueTotal(){
+  return taskDueTotalFor(data,todayStr());
 }
 // 校准区「待补挂类型」：ORPHAN_SETS 各检查点里非空的类数（与校准区五视图同源）
 function orphanKinds(){
@@ -11529,26 +11540,33 @@ function wstr(v,n){
 function widgetCard(fn){
   try{return fn()}catch(e){pushErr('widget.card',e);return null}
 }
-function widgetSnapshot(){
-  var nowMs=Date.now();
-  var today=todayStr();
+function widgetTodayStat(doc,today){
+  doc=doc||data;
+  var acts=0;
+  ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){if(actTodayFilter(a))acts++});
+  var hab=liveRows((doc.habit&&doc.habit.defs)||[]);
+  var hd=0;
+  hab.forEach(function(h){if(hasLogOnFor(doc,h.id,today))hd++});
+  var td=taskDueTotalFor(doc,today);
+  return {actions:acts,habitsDone:hd,habitsTotal:hab.length,
+    tasksDone:td.done,tasksTotal:td.total,due3:collectDueFor(doc,today).length};
+}
+function widgetSnapshotFor(doc,now){
+  var nowMs=(now&&now.getTime)?now.getTime():(typeof now==='number'?now:Date.now());
+  var today=ymd(new Date(nowMs));
   var nowHM=fcHHMM(nowMs);
   var snap={v:1,generatedAt:nowMs,date:today,time:nowHM};
 
   // 【v94】snap.billing（记账小组件卡）随记账模块删除
 
   snap.today=widgetCard(function(){
-    var acts=0;
-    (data.dev.actions||[]).forEach(function(a){if(actTodayFilter(a))acts++});
-    var hab=liveRows(data.habit.defs);
-    var hd=0;
-    hab.forEach(function(h){if(hasLogToday(h.id))hd++});
-    var td=taskDueTotal();
-    return {actions:acts,habitsDone:hd,habitsTotal:hab.length,
-      tasksDone:td.done,tasksTotal:td.total,due3:collectDue().length};
+    return widgetTodayStat(doc,today);
   });
 
   return snap;
+}
+function widgetSnapshot(){
+  return widgetSnapshotFor(data,Date.now());
 }
 // 找原生宿主。每次调用都**重新读** window，绝不缓存：
 //   ① 原生注入可能晚于脚本执行；② 测试会在 boot 之后塞假宿主，缓存会让它永远看不见。

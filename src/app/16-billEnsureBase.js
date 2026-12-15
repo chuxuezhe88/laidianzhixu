@@ -398,9 +398,10 @@ function doSave(){
         .catch(function(e){store.error=saveErrText(e,'写入文件失败')});
     } else p=Promise.resolve();
   }
+  // v136.3：先落完整影子，再推快照。影子失败时 shadow_ok=false，原生不会拿旧数据投影。
+  nativeShadowWrite(json); // 【v130】Android 私有影子：主存储之外再留一份完整 JSON
   widgetPublish('save');   // 【v74】同步 void，刻意不进下面这条 Promise 链（宿主卡住不能拖住“保存中”）
   try{reminderScheduleSync()}catch(e){note('reminder.schedule.save')}   // W2：数据变化后重排原生提醒
-  nativeShadowWrite(json); // 【v130】Android 私有影子：主存储之外再留一份完整 JSON
   return Promise.resolve(p).then(function(){store.lastSaved=new Date();store.saving=false;statusUI()});
 }
 // 【E2 · 2026-11-18】墓碑（删除标记）治理。

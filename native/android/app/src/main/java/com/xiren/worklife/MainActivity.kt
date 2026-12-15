@@ -88,6 +88,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        // v136.3：即使用户安装后不再改时间，也要有下一次零点补底。
+        try { WidgetRefreshScheduler.scheduleNext(this) } catch (_: Throwable) {
+        }
 
         webView = findViewById(R.id.web_view)
         // 深色底，避免 WebView 首帧白闪（页面本身就是深色皮肤）

@@ -32,8 +32,8 @@ android {
         applicationId = "com.xiren.worklife"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1360200
-        versionName = "136.2.0"
+        versionCode = 1360300
+        versionName = "136.3.0"
     }
 
     buildFeatures {
@@ -72,4 +72,7 @@ dependencies {
     // 不引 appcompat：MainActivity 用 framework Activity + framework Material 主题，
     // 少一个依赖就少一份 APK 体积与 Theme 冲突风险。
     // 不引 Gson/Moshi：快照用 Android 自带的 org.json 解析。
+    // v136.3：投影器与 JS 共用黄金夹具的 JVM 单测。
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }

@@ -7,26 +7,33 @@ function wstr(v,n){
 function widgetCard(fn){
   try{return fn()}catch(e){pushErr('widget.card',e);return null}
 }
-function widgetSnapshot(){
-  var nowMs=Date.now();
-  var today=todayStr();
+function widgetTodayStat(doc,today){
+  doc=doc||data;
+  var acts=0;
+  ((doc.dev&&doc.dev.actions)||[]).forEach(function(a){if(actTodayFilter(a))acts++});
+  var hab=liveRows((doc.habit&&doc.habit.defs)||[]);
+  var hd=0;
+  hab.forEach(function(h){if(hasLogOnFor(doc,h.id,today))hd++});
+  var td=taskDueTotalFor(doc,today);
+  return {actions:acts,habitsDone:hd,habitsTotal:hab.length,
+    tasksDone:td.done,tasksTotal:td.total,due3:collectDueFor(doc,today).length};
+}
+function widgetSnapshotFor(doc,now){
+  var nowMs=(now&&now.getTime)?now.getTime():(typeof now==='number'?now:Date.now());
+  var today=ymd(new Date(nowMs));
   var nowHM=fcHHMM(nowMs);
   var snap={v:1,generatedAt:nowMs,date:today,time:nowHM};
 
   // 【v94】snap.billing（记账小组件卡）随记账模块删除
 
   snap.today=widgetCard(function(){
-    var acts=0;
-    (data.dev.actions||[]).forEach(function(a){if(actTodayFilter(a))acts++});
-    var hab=liveRows(data.habit.defs);
-    var hd=0;
-    hab.forEach(function(h){if(hasLogToday(h.id))hd++});
-    var td=taskDueTotal();
-    return {actions:acts,habitsDone:hd,habitsTotal:hab.length,
-      tasksDone:td.done,tasksTotal:td.total,due3:collectDue().length};
+    return widgetTodayStat(doc,today);
   });
 
   return snap;
+}
+function widgetSnapshot(){
+  return widgetSnapshotFor(data,Date.now());
 }
 // 找原生宿主。每次调用都**重新读** window，绝不缓存：
 //   ① 原生注入可能晚于脚本执行；② 测试会在 boot 之后塞假宿主，缓存会让它永远看不见。

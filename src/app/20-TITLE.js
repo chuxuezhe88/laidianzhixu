@@ -51,14 +51,18 @@ function publishPlan(id){
   scheduleSave();refreshAll();toast('已标记发布，去「数据复盘」补数据');
 }
 
-function collectDue(){
-  var t=todayStr(),lim=addDays(t,3),out=[];
+function collectDueFor(doc,t){
+  t=t||todayStr();
+  var lim=addDays(t,3),out=[];
   // 【2026-10-11 删待办/缺陷】原 today 分支与 bug 分支已删；key:'today' / key:'bug' 也不再产生。
-  data.dev.tasks.forEach(function(x){if(!isGone(x)&&x.status!=='已完成'&&x.due&&x.due<=lim)out.push({key:'task',id:x.id,title:x.title,src:'开发工作',date:x.due})});
-  data.dev.releases.forEach(function(x){if(!isGone(x)&&x.status!=='已发布'&&x.planDate&&x.planDate<=lim)out.push({key:'release',id:x.id,title:x.version+' 计划发布',src:'开发工作 · 版本',date:x.planDate})});
-  data.media.schedule.forEach(function(x){if(!isGone(x)&&x.status==='待发布'&&x.planAt&&x.planAt<=lim)out.push({key:'mplan',id:x.id,title:'发布：'+x.title,src:(mediaPlatName(x.platformId)||'自媒体'),date:x.planAt})});
+  ((doc&&doc.dev&&doc.dev.tasks)||[]).forEach(function(x){if(!isGone(x)&&x.status!=='已完成'&&x.due&&x.due<=lim)out.push({key:'task',id:x.id,title:x.title,src:'开发工作',date:x.due})});
+  ((doc&&doc.dev&&doc.dev.releases)||[]).forEach(function(x){if(!isGone(x)&&x.status!=='已发布'&&x.planDate&&x.planDate<=lim)out.push({key:'release',id:x.id,title:x.version+' 计划发布',src:'开发工作 · 版本',date:x.planDate})});
+  ((doc&&doc.media&&doc.media.schedule)||[]).forEach(function(x){if(!isGone(x)&&x.status==='待发布'&&x.planAt&&x.planAt<=lim)out.push({key:'mplan',id:x.id,title:'发布：'+x.title,src:(mediaPlatName(x.platformId)||'自媒体'),date:x.planAt})});
   out.sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0)});
   return out;
+}
+function collectDue(){
+  return collectDueFor(data,todayStr());
 }
 function completeDue(key,id){
   // 【S2.5】手机端写权限：任务可完成（status 白名单）；版本/排期等完成动作留在电脑端

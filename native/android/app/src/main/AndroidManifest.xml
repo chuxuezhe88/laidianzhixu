@@ -66,8 +66,13 @@
             <intent-filter>
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- v136.3：每天零点后的组件事务补底 -->
+        <receiver
+            android:name=".WidgetNightReceiver"
+            android:exported="false" />
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

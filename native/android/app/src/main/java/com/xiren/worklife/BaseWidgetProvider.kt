@@ -28,6 +28,7 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
     ) {
         if (appWidgetIds.isEmpty()) return
         try {
+            WidgetRefresh.projectNow(context.applicationContext, "provider:update")
             val views = WidgetViews.build(context.applicationContext, kind, DayMath.today())
             appWidgetManager.updateAppWidget(appWidgetIds, views)
         } catch (t: Throwable) {
@@ -42,6 +43,7 @@ abstract class BaseWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle?
     ) {
         try {
+            WidgetRefresh.projectNow(context.applicationContext, "provider:options")
             val views = WidgetViews.build(context.applicationContext, kind, DayMath.today())
             appWidgetManager.updateAppWidget(appWidgetId, views)
         } catch (t: Throwable) {

@@ -52,14 +52,21 @@ class WidgetBridge(private val activity: MainActivity, context: Context) {
     /** 私有影子：整份 data JSON，app-private，不写公共存储。 */
     @JavascriptInterface
     fun saveData(json: String?): Boolean {
-        if (json.isNullOrBlank()) return false
+        if (json.isNullOrBlank()) {
+            dataPrefs.edit().putBoolean(KEY_SHADOW_OK, false).commit()
+            return false
+        }
         return try {
             org.json.JSONObject(json) // 只接受合法 JSON，防止半截写入覆盖上一份
-            dataPrefs.edit()
+            val ok = dataPrefs.edit()
                 .putString(KEY_DATA, json)
                 .putLong(KEY_DATA_AT, System.currentTimeMillis())
+                .putBoolean(KEY_SHADOW_OK, true)
                 .commit()
+            if (!ok) dataPrefs.edit().putBoolean(KEY_SHADOW_OK, false).commit()
+            ok
         } catch (t: Throwable) {
+            dataPrefs.edit().putBoolean(KEY_SHADOW_OK, false).commit()
             Log.w(TAG, "saveData 拒绝写入", t)
             false
         }
@@ -77,20 +84,22 @@ class WidgetBridge(private val activity: MainActivity, context: Context) {
     @JavascriptInterface
     fun publish(json: String?) {
         try {
-            when (val result = SnapshotCodec.decode(json)) {
-                is ParseResult.Accepted -> {
-                    val raw = json
-                    if (raw == null) {
-                        // decode 已经拒掉了 null，走不到这里；留着是为了让「存什么」这件事显式
-                        Log.w(TAG, "Accepted 但 json 为空，不落盘")
-                    } else {
-                        SnapshotStore(appContext).saveAccepted(raw)
-                        WidgetUpdater.refreshAll(appContext)
+            synchronized(WidgetSnapshotLock.lock) {
+                when (val result = SnapshotCodec.decode(json)) {
+                    is ParseResult.Accepted -> {
+                        val raw = json
+                        if (raw == null) {
+                            // decode 已经拒掉了 null，走不到这里；留着是为了让「存什么」这件事显式
+                            Log.w(TAG, "Accepted 但 json 为空，不落盘")
+                        } else {
+                            SnapshotStore(appContext).saveAccepted(raw)
+                            WidgetUpdater.refreshAll(appContext)
+                        }
                     }
-                }
-                is ParseResult.Rejected -> {
-                    // 只记日志、不抛出：页面无从处理这个错误，报错只会变成噪音
-                    Log.w(TAG, "丢弃快照：${result.reason}")
+                    is ParseResult.Rejected -> {
+                        // 只记日志、不抛出：页面无从处理这个错误，报错只会变成噪音
+                        Log.w(TAG, "丢弃快照：${result.reason}")
+                    }
                 }
             }
         } catch (t: Throwable) {
@@ -103,5 +112,6 @@ class WidgetBridge(private val activity: MainActivity, context: Context) {
         const val DATA_PREFS = "wb_data_shadow"
         const val KEY_DATA = "data"
         const val KEY_DATA_AT = "savedAt"
+        const val KEY_SHADOW_OK = "shadow_ok"
     }
 }

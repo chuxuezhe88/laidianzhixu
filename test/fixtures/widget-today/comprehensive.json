@@ -1,0 +1,62 @@
+{
+  "today": "2026-12-15",
+  "expected": {
+    "actions": 3,
+    "habitsDone": 2,
+    "habitsTotal": 2,
+    "tasksDone": 1,
+    "tasksTotal": 2,
+    "due3": 8
+  },
+  "data": {
+    "settings": {},
+    "dev": {
+      "actions": [
+        {"id": "a1", "status": "待办"},
+        {"id": "a2", "status": "推进中"},
+        {"id": "a3", "status": "已完成"},
+        {"id": "a4", "status": "放弃"},
+        {"id": "a5", "status": "暂停"},
+        {"id": "a6", "status": "待办", "deletedAt": "2026-12-01"}
+      ],
+      "tasks": [
+        {"id": "t1", "title": "due yesterday", "due": "2026-12-14", "status": "进行中"},
+        {"id": "t2", "title": "due today done", "due": "2026-12-15", "status": "已完成"},
+        {"id": "t3", "title": "due tomorrow", "due": "2026-12-16", "status": "待开始"},
+        {"id": "t4", "title": "due boundary", "due": "2026-12-18", "status": "待开始"},
+        {"id": "t5", "title": "outside", "due": "2026-12-19", "status": "待开始"},
+        {"id": "t6", "title": "abandoned", "due": "2026-12-15", "status": "放弃"},
+        {"id": "t7", "title": "deleted", "due": "2026-12-15", "status": "进行中", "deletedAt": "2026-12-01"}
+      ],
+      "releases": [
+        {"id": "r1", "version": "v1", "planDate": "2026-12-15", "status": "待发布"},
+        {"id": "r2", "version": "v2", "planDate": "2026-12-15", "status": "已发布"},
+        {"id": "r3", "version": "v3", "planDate": "2026-12-18", "status": "待开始"},
+        {"id": "r4", "version": "v4", "planDate": "2026-12-19", "status": "待开始"}
+      ]
+    },
+    "media": {
+      "schedule": [
+        {"id": "m1", "planAt": "2026-12-16", "status": "待发布"},
+        {"id": "m2", "planAt": "2026-12-16", "status": "已发布"},
+        {"id": "m3", "planAt": "2026-12-18", "status": "待发布"},
+        {"id": "m4", "planAt": "2026-12-19", "status": "待发布"}
+      ]
+    },
+    "habit": {
+      "defs": [
+        {"id": "h1", "name": "active"},
+        {"id": "h2", "name": "abandoned", "status": "放弃"},
+        {"id": "h3", "name": "deleted", "deletedAt": "2026-12-01"},
+        {"id": "h4", "name": "active2"}
+      ],
+      "logs": [
+        {"habitId": "h1", "date": "2026-12-15"},
+        {"habitId": "h4", "date": "2026-12-15"},
+        {"habitId": "h2", "date": "2026-12-15"},
+        {"habitId": "h1", "date": "2026-12-14"},
+        {"habitId": "h4", "date": "2026-12-15", "deletedAt": "2026-12-01"}
+      ]
+    }
+  }
+}

@@ -156,10 +156,13 @@ function streakOf(habitId){
 }
 // 【2026-10-21 本周习惯】「某习惯某天是否已打卡」的唯一判定：跳过墓碑（已删除的打卡不算）。
 //   hasLogToday 复用它，保证「今日」与「本周矩阵」两处口径只有一个实现。
-function hasLogOn(habitId,date){
+function hasLogOnFor(doc,habitId,date){
   var has=false;
-  data.habit.logs.forEach(function(l){if(!isGone(l)&&l.habitId===habitId&&l.date===date)has=true});
+  (((doc&&doc.habit&&doc.habit.logs)||[])).forEach(function(l){if(!isGone(l)&&l.habitId===habitId&&l.date===date)has=true});
   return has;
+}
+function hasLogOn(habitId,date){
+  return hasLogOnFor(data,habitId,date);
 }
 function hasLogToday(habitId){return hasLogOn(habitId,todayStr())}
 // 【v108】打卡只有「打没打」两态：档位/实际关机/券池/周统计全部移除。

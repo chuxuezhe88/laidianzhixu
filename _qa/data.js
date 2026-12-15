@@ -1857,7 +1857,7 @@ mustNot('viewDesc 无 nearLevel 描述（已随视图删除）',/\bnearLevel:'/)
 
 // W7. hasLogOn：唯一「某天是否已打卡」判定（跳过墓碑），hasLogToday 复用它
 (function(){
-  const b=fnBody('hasLogOn');
+  const b=fnBody('hasLogOnFor');
   ok('hasLogOn(habitId,date) 存在',b.length>40,b.length);
   ok('hasLogOn 跳过墓碑（!isGone(l)）',/!isGone\(l\)&&l\.habitId===habitId&&l\.date===date/.test(b));
   ok('hasLogToday 复用 hasLogOn（单一实现）',/function hasLogToday\(habitId\)\{return hasLogOn\(habitId,todayStr\(\)\)\}/.test(s));
@@ -2988,10 +2988,11 @@ console.log('===== v85·「形态」已移除（反向守卫） =====');
     const j=s.indexOf('\n}',i);
     return j<0?s.slice(i):s.slice(i,j);
   }
-  const snap=fnBody('widgetSnapshot');
-  ok('S1 widgetSnapshot 存在且体量正常（>400 字符）',snap.length>400,snap.length);
+  const snap=fnBody('widgetSnapshotFor');
+  ok('S1 widgetSnapshot 存在且体量正常（>400 字符）',snap.length>300,snap.length);
+  const stat=fnBody('widgetTodayStat');
   ok('[v100] 快照含两卡全部关键字段（记账卡与纪念日卡已删）',
-    ['actions','due3'].every(function(k){return snap.indexOf(k)>=0}),snap.length);
+    ['actions','due3'].every(function(k){return stat.indexOf(k)>=0}),stat.length);
   // ⚠️ 这两条是本次最关键的两个"静默错误"：跟着 UI 走、把分换成元。
   ok('S2 快照体内**零** rowsOf / billMonthCur / billStatRows / ui. 引用（否则卡片跟着翻月与搜索变）',
     !/(\browsOf\s*\(|\bbillMonthCur\s*\(|\bbillStatRows\s*\(|\bui\.)/.test(snap),

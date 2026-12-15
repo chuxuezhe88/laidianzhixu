@@ -16,10 +16,13 @@ function ovItem(label,value,unit,pct){
 // 今天到期 / 已逾期 且未完成的任务 —— 任务页侧区「今日到期任务」卡片与仪表盘共用这一条口径。
 
 // 今日到期任务的完成度：分母＝今天到期/已逾期（含已完成），分子＝其中已完成。
-function taskDueTotal(){
-  var t=todayStr();
-  var due=liveRows(data.dev.tasks).filter(function(x){return x.due&&x.due<=t});
+function taskDueTotalFor(doc,t){
+  t=t||todayStr();
+  var due=liveRows(((doc&&doc.dev&&doc.dev.tasks)||[])).filter(function(x){return x.due&&x.due<=t});
   return {done:due.filter(function(x){return isDone('task',x)}).length,total:due.length};
+}
+function taskDueTotal(){
+  return taskDueTotalFor(data,todayStr());
 }
 // 校准区「待补挂类型」：ORPHAN_SETS 各检查点里非空的类数（与校准区五视图同源）
 function orphanKinds(){

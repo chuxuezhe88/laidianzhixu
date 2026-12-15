@@ -223,3 +223,20 @@ if (d < 0) → 显示"已过期 · 打开 App 刷新"（不再递减）
 | 变异 | `_qa/mut34.js` / `mut34_dyn.js` | 8 + 6 | 每条都能变红，且只打红对应那条 |
 
 **未覆盖（必须真机）**：卡片布局与刷新延迟、Launcher 进程被杀后的恢复、两端 `publish` 的实际时延。
+
+---
+
+## 十一、v136.3 原生投影（更新）
+
+> 本节更新第九节的「页面不开就不更新」限制；v136.3 起 Android 不再只有页面推送一条路。
+
+- 页面推送仍是权威：`WBWidget.publish()` 成功后覆盖 `wb_widget.snapshot`。
+- Android 额外维护 app-private 完整数据影子 `wb_data_shadow`（`data` + `savedAt` + `shadow_ok`）。
+- `WidgetProjector` 从影子按 `widgetTodayStat()` 同口径计算今日卡片；`WidgetRefresh` 校验后写回 `wb_widget`，再刷卡片。
+- 触发：`TIME_SET`、`TIMEZONE_CHANGED`、`DATE_CHANGED`、每日 00:00:05 零点闹钟、`BOOT_COMPLETED`、Widget `onUpdate`。
+- 快照协议仍为 `v:1`，Envelope 不改。
+- `shadow_ok`：页面保存先写影子，成功才推快照；影子写入失败时原生投影拒绝覆盖旧快照。
+- 所有失败保留旧快照；`WidgetCard` 的「截至 M-D / 数据过期」降级不变。
+- 业务口径以 `src/app/75-wstr.js` 的 `widgetTodayStat()` 为准（当前 actions 计数不额外套 `liveRows`；夹具 `test/fixtures/widget-today/comprehensive.json` 锁定）。
+- 测试：JS `test/widget-today.test.mjs`、Kotlin `WidgetProjectorTest`（同一夹具）、JS/Kotlin 对照。
+- 设计全文：`docs/v136.3-widget-refresh-design.md`。
